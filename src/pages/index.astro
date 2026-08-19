@@ -17,10 +17,10 @@
    ========================================================= */
 
 const FILMS = [
+  { id: 'DVPIOJl-NAQ', title: 'Il Flaneur pt.01', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
   { id: 'vkaV-urzMhU', title: 'Il Flaneur pt.02', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'DVPIOJl-NAQ', title: 'Il Flaneur pt.03', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'ZAyb5q0P3gg', title: 'Il Flaneur pt.04', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'dP7Z6fe8ZmY', title: 'Il Flaneur pt.05', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
+  { id: 'ZAyb5q0P3gg', title: 'Il Flaneur pt.03', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
+  { id: 'dP7Z6fe8ZmY', title: 'Il Flaneur pt.04', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
   { id: 'j_qfKA9K01M', title: 'Roma',             eyebrow: 'Frammenti',      sub: '', ratio: 1.7778 },
   { id: 'VVhXygKJsMU', title: 'La Trappola',      eyebrow: '',               sub: '', ratio: 1 },
   { id: 'jY_ud0PCIqk', title: 'La Lezione',       eyebrow: '',               sub: '', ratio: 1 },
@@ -792,14 +792,18 @@ body.menu-open{ overflow:hidden; }
 
 .card__meta{ padding:12px 2px 0; }
 .card__eyebrow{
-  margin:0 0 5px;
-  font-size:10px; font-weight:400;
-  text-transform:uppercase; letter-spacing:.2em;
+  margin:0 0 4px;
+  font-size:9px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.18em;
   color:var(--ink-faint);
 }
+/* Piu' leggeri dell'intestazione di sezione: prima erano 15px/500 contro un
+   titolo di sezione 25px/200, quindi risultavano otticamente piu' pesanti
+   e rubavano attenzione a chi guida la pagina. */
 .card__title{
   margin:0;
-  font-size:15px; font-weight:500; line-height:1.28;
+  font-size:13px; font-weight:400; line-height:1.3;
+  color:var(--ink);
 }
 .card__dur{
   margin:5px 0 0;
@@ -1014,23 +1018,53 @@ body.menu-open{ overflow:hidden; }
    breakpoint mobile, ma e' basso ~375px. Senza questa regola lo spazio
    riservato a header + didascalia divora tutta l'altezza e il player
    si riduce a pochi pixel (o sparisce) sotto la piega. */
-@media (max-height:560px){
+/* TELEFONO IN ORIZZONTALE (e finestre basse e larghe).
+   Impilando player e didascalia, header + testo si mangiavano meta' dei
+   ~390px di altezza; con un video 16:9 l'altezza residua strozzava anche la
+   larghezza, lasciando un riquadro piccolo in mezzo a due fasce vuote.
+   Qui il testo va A FIANCO: il player si prende quasi tutta l'altezza. */
+@media (max-height:560px) and (orientation:landscape){
+  /* La riga di navigazione occuperebbe una fascia intera di un'altezza gia'
+     scarsa: qui resta solo il menu a tutto schermo dell'hamburger. */
+  .site-header__nav{ display:none; }
+
   :root{
-    --header-top:64px;
-    --header-nav:40px;
-    --header-h:104px;
+    --header-top:48px;
+    --header-nav:0px;
+    --header-h:48px;
   }
 
-  .hero{ padding:10px 0 18px; }
+  .hero{
+    flex-direction:row;
+    align-items:center;
+    justify-content:center;
+    gap:26px;
+    padding:10px 22px;
+  }
+
+  .hero__row{ width:auto; flex:0 1 auto; }
+
   .hero__stage{
-    --avail-h:calc(100svh - var(--header-h) - 96px);
+    --avail-h:calc(100svh - var(--header-h) - 24px);
+    --avail-w:calc(100vw - 330px);
   }
-  .hero__caption{ padding:12px 20px 0; }
-  .hero__eyebrow{ margin-bottom:6px; }
-  .hero__title{ font-size:20px; }
-  .hero__sub{ font-size:14px; }
 
-  .play-btn--hero svg{ width:48px; height:48px; }
+  .hero__caption{
+    width:auto;
+    max-width:26ch;
+    padding:0;
+    text-align:left;
+  }
+  .hero__eyebrow{ margin-bottom:6px; font-size:10px; }
+  .hero__title{ font-size:clamp(17px, 2.4vw, 24px); }
+  .hero__sub{ font-size:13px; margin-top:6px; }
+
+  .play-btn--hero svg{ width:46px; height:46px; }
+
+  /* In orizzontale lo spazio e' poco: frecce piu' piccole, cosi' coprono
+     meno immagine restando comunque toccabili. */
+  .hero__nav-btn{ width:32px; height:32px; }
+  .hero__nav-btn svg{ width:13px; height:13px; }
 }
 </style>
 
