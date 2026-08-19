@@ -17,6 +17,7 @@
    ========================================================= */
 
 const FILMS = [
+  { id: 'i94Uz55KDoI', title: 'Lerici',           eyebrow: 'Frammenti',      sub: '', ratio: 1.7778 },
   { id: 'DVPIOJl-NAQ', title: 'Il Flaneur pt.01', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
   { id: 'vkaV-urzMhU', title: 'Il Flaneur pt.02', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
   { id: 'ZAyb5q0P3gg', title: 'Il Flaneur pt.03', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
@@ -36,11 +37,12 @@ const ratioOf = (f) => (Number(f.ratio) > 0 ? Number(f.ratio) : 1);
 const isWide = (f) => ratioOf(f) > 1.4;
 
 /* Quale miniatura chiedere a YouTube dipende dal formato del video:
-   - 16:9  -> maxresdefault e' il fotogramma pieno; oardefault NON esiste e
-             YouTube risponde con un placeholder grigio 120x90 (che si carica
-             senza errore, quindi onerror non scatterebbe mai);
+   - 16:9  -> hq720 e' il fotogramma pieno 1280x720 ed e' disponibile SUBITO
+             dopo il caricamento, mentre maxresdefault a volte manca per ore
+             sui video appena pubblicati (e oardefault non esiste affatto:
+             YouTube risponde con un placeholder grigio 120x90);
    - quadrati/verticali -> oardefault e' l'unico col formato originale. */
-const thumbUrl = (f) => `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'oardefault'}.jpg`;
+const thumbUrl = (f) => `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'oardefault'}.jpg`;
 
 const hero = FILMS[0];
 const year = new Date().getFullYear();
@@ -1102,9 +1104,9 @@ body.menu-open{ overflow:hidden; }
   const isWide  = (f) => ratioOf(f) > 1.4;
 
   const thumbUrl = (f) =>
-    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'oardefault'}.jpg`;
+    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'oardefault'}.jpg`;
   const thumbBackup = (f) =>
-    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'hqdefault'}.jpg`;
+    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'hqdefault'}.jpg`;
   const embedUrl = (f) =>
     `https://www.youtube-nocookie.com/embed/${f.id}` +
     `?autoplay=1&rel=0&modestbranding=1&playsinline=1&color=white`;
@@ -1123,6 +1125,17 @@ body.menu-open{ overflow:hidden; }
   const heroNext    = $('#heroNext');
 
   let current = FILMS[0];
+
+  /* Stessa rete di sicurezza per il fermo immagine dell'hero, anch'esso
+     generato dalla build. */
+  if (heroPoster.complete && heroPoster.naturalWidth === 0) {
+    heroPoster.src = thumbBackup(current);
+  } else {
+    heroPoster.addEventListener('error', function once() {
+      heroPoster.removeEventListener('error', once);
+      heroPoster.src = thumbBackup(current);
+    });
+  }
 
   function setHero(film, { play = false } = {}) {
     current = film;
@@ -1228,7 +1241,27 @@ body.menu-open{ overflow:hidden; }
     });
   }
 
+  /* Le miniature arrivano gia' nell'HTML generato dalla build, quindi non
+     passano dal codice che imposta onerror sulle immagini create al volo.
+     Senza questa rete, un video appena caricato — per cui YouTube non ha
+     ancora prodotto quella variante — mostrerebbe un'immagine rotta. */
+  function armaRipiego(img, film) {
+    if (!film || img.dataset.ripiego) return;
+    const fallback = () => {
+      if (img.dataset.ripiego) return;
+      img.dataset.ripiego = '1';
+      img.src = thumbBackup(film);
+    };
+    // gia' fallita prima che questo script partisse?
+    if (img.complete && img.naturalWidth === 0) fallback();
+    else img.addEventListener('error', fallback, { once: true });
+  }
+
   $$('.card').forEach((card) => {
+    const film = FILMS.find((f) => f.id === card.dataset.id);
+    const img = card.querySelector('img');
+    if (img) armaRipiego(img, film);
+
     card.addEventListener('click', () => {
       const film = FILMS.find((f) => f.id === card.dataset.id);
       if (!film) return;
