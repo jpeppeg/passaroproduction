@@ -1,0 +1,15 @@
+# Gli asset in /_astro/ hanno l'hash nel nome: cambiano nome a ogni build,
+# quindi possono restare in cache per sempre senza rischio di versioni vecchie.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=604800
+
+# L'HTML invece va sempre riconvalidato, altrimenti dopo un aggiornamento
+# i visitatori continuerebbero a vedere la pagina precedente.
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
