@@ -27,7 +27,7 @@ const FILMS = [
 ];
 
 const SOCIAL = {
-  youtube: 'https://www.youtube.com/@PassaroProduction',
+  youtube: 'https://www.youtube.com/@Jpeppeg',
   instagram: 'https://www.instagram.com/jpeppeg/',
   email: 'giuseppepassarofoto@gmail.com',
 };
@@ -43,8 +43,13 @@ const isWide = (f) => ratioOf(f) > 1.4;
 const thumbUrl = (f) => `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'oardefault'}.jpg`;
 
 const hero = FILMS[0];
-const top10 = FILMS.slice(0, 10);
 const year = new Date().getFullYear();
+
+/* La Top 10 mostra al massimo dieci lavori, mescolati ogni giorno dal
+   browser. Qui vengono impaginati tutti: cosi' il sorteggio giornaliero
+   puo' pescare da tutto l'archivio, e chi ha JavaScript disattivato vede
+   comunque i primi dieci in ordine di lista. */
+const TOP_MAX = 10;
 ---
 
 <!doctype html>
@@ -170,7 +175,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
     <div class="strip__track" id="stripTrack" tabindex="0" aria-label="Top 10 di oggi">
-      {top10.map((f, i) => (
+      {FILMS.map((f, i) => (
         <button
           type="button"
           class:list={['card', { 'is-playing': i === 0 }]}
@@ -178,6 +183,7 @@ const year = new Date().getFullYear();
           aria-current={i === 0 ? 'true' : 'false'}
           aria-label={`Riproduci ${f.title}`}
           style={`--ratio:${ratioOf(f)}`}
+          hidden={i >= TOP_MAX}
         >
           <div class="card__thumb">
             <img src={thumbUrl(f)} alt="" loading="lazy" decoding="async" />
@@ -187,7 +193,7 @@ const year = new Date().getFullYear();
             <p class="card__rank" aria-hidden="true">{i + 1}</p>
           </div>
           <div class="card__meta">
-            {f.eyebrow && <p class="card__eyebrow">{f.eyebrow}</p>}
+            <p class="card__eyebrow">{f.eyebrow}</p>
             <h3 class="card__title">{f.title}</h3>
           </div>
         </button>
@@ -225,7 +231,7 @@ const year = new Date().getFullYear();
             </span>
           </div>
           <div class="card__meta">
-            {f.eyebrow && <p class="card__eyebrow">{f.eyebrow}</p>}
+            <p class="card__eyebrow">{f.eyebrow}</p>
             <h3 class="card__title">{f.title}</h3>
           </div>
         </button>
@@ -735,7 +741,13 @@ body.menu-open{ overflow:hidden; }
   width:calc(var(--thumb-h) * var(--ratio, 1));
   scroll-snap-align:start;
   text-align:left;
-  display:block;
+  /* I <button> centrano verticalmente il proprio contenuto: le card con meno
+     testo scendevano di qualche pixel rispetto alle altre. Con flex-start il
+     contenuto resta ancorato in alto e le miniature si allineano tutte. */
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
 }
 
 .card__thumb{
@@ -791,8 +803,12 @@ body.menu-open{ overflow:hidden; }
 .card:hover .card__rank{ color:rgba(255,255,255,.8); }
 
 .card__meta{ padding:12px 2px 0; }
+/* min-height riserva la riga anche quando l'etichetta e' vuota: senza,
+   le card senza occhiello avevano il titolo piu' in alto delle altre.
+   E' in em, quindi segue la dimensione del carattere a ogni breakpoint. */
 .card__eyebrow{
   margin:0 0 4px;
+  min-height:1.45em;
   font-size:9px; font-weight:400;
   text-transform:uppercase; letter-spacing:.18em;
   color:var(--ink-faint);
@@ -1242,6 +1258,62 @@ body.menu-open{ overflow:hidden; }
 
   const updateStripArrows   = setupScroller(stripTrack,   $('#stripPrev'),   $('#stripNext'));
   const updateArchiveArrows = setupScroller(archiveTrack, $('#archivePrev'), $('#archiveNext'));
+
+  /* ------------------------------------------- TOP 10 DEL GIORNO */
+
+  const TOP_MAX = 10;
+
+  /* Generatore pseudo-casuale con seme: a parita' di seme produce sempre la
+     stessa sequenza. Serve perche' l'ordine deve essere identico per tutti i
+     visitatori nello stesso giorno, non diverso a ogni ricaricamento. */
+  function seededRandom(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Il seme e' la data odierna: cambia a mezzanotte, quindi l'ordine si
+     rimescola una volta al giorno e resta stabile per tutta la giornata. */
+  function todaySeed() {
+    const d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
+
+  function shuffleTop10() {
+    const cards = [...stripTrack.querySelectorAll('.card')];
+    if (!cards.length) return;
+
+    const rnd = seededRandom(todaySeed());
+    const order = cards.map((c, i) => i);
+
+    // mescolamento di Fisher-Yates, guidato dal seme del giorno
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+
+    order.forEach((cardIndex, position) => {
+      const card = cards[cardIndex];
+      const dentro = position < TOP_MAX;
+
+      // l'ordine visivo si cambia con la proprieta' order: nessuno
+      // spostamento nel DOM, quindi niente perdita di focus o di stato
+      card.style.order = String(position);
+      card.hidden = !dentro;
+
+      const rank = card.querySelector('.card__rank');
+      if (rank) rank.textContent = String(position + 1);
+    });
+
+    stripTrack.scrollLeft = 0;
+    updateStripArrows();
+  }
+
+  shuffleTop10();
 
   /* -------------------------------------------------------- HEADER */
 
