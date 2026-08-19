@@ -19,8 +19,8 @@ quindi al visitatore non arriva mai il file originale intero.
 
 NOTA SUL TAGLIO
 ---------------
-Nella griglia le miniature sono in formato 3:2 e vengono ritagliate al
-centro per tenere le righe allineate. Aprendo la foto si vede sempre
-l'immagine intera, senza tagli.
+Le miniature seguono il formato 16:9 dei tuoi fotogrammi, quindi non
+vengono ritagliate. Foto di altri formati verranno ritagliate al centro
+per tenere le righe allineate; aprendole si vedono comunque intere.
 
 Questo file non finisce sul sito, puoi lasciarlo dov'e'.

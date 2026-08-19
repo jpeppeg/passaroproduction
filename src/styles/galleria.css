@@ -30,7 +30,10 @@
   border:0;
   background:#0d0d0d;
   overflow:hidden;
-  aspect-ratio:3/2;
+  /* 16:9 come i fotogrammi: cosi' la miniatura non taglia niente e mostra
+     l'inquadratura intera. Se un giorno carichi foto di altro formato,
+     quelle verranno ritagliate al centro per tenere le righe allineate. */
+  aspect-ratio:16/9;
   cursor:pointer;
 }
 
