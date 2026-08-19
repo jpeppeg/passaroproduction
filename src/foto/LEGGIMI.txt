@@ -1,0 +1,26 @@
+COME AGGIUNGERE LE FOTOGRAFIE
+=============================
+
+Trascina qui dentro i file JPEG (vanno bene anche PNG, WEBP, AVIF).
+Poi ricostruisci il sito: compaiono da soli nella pagina Fotografie.
+Non serve toccare il codice.
+
+ORDINE
+------
+Le foto vengono ordinate per nome del file. Per decidere tu la sequenza,
+numerale:  01-lerici.jpg, 02-roma.jpg, 03-porto.jpg ...
+Il numero non viene mostrato sul sito, serve solo a ordinarle.
+
+DIMENSIONI
+----------
+Carica pure i file grandi come escono dalla macchina: Astro genera da solo
+le versioni ridotte per la griglia e una versione da 2000px per il visore,
+quindi al visitatore non arriva mai il file originale intero.
+
+NOTA SUL TAGLIO
+---------------
+Nella griglia le miniature sono in formato 3:2 e vengono ritagliate al
+centro per tenere le righe allineate. Aprendo la foto si vede sempre
+l'immagine intera, senza tagli.
+
+Questo file non finisce sul sito, puoi lasciarlo dov'e'.

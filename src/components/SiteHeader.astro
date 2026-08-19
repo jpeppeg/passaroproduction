@@ -1,0 +1,63 @@
+---
+import { SOCIAL, NAV } from '../data/sito.js';
+
+/* `attiva` indica quale voce di menu evidenziare, e `ricerca` se mostrare
+   la lente: la ricerca filtra l'archivio video, quindi ha senso solo in home. */
+const { attiva = 'lavori', ricerca = true } = Astro.props;
+---
+
+<a class="skip-link" href="#main">Vai al contenuto</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="site-header__bar">
+    <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Apri il menu" aria-expanded="false" aria-controls="menuOverlay">
+      <span class="burger"><i></i><i></i><i></i></span>
+    </button>
+
+    <a class="wordmark" href="/">
+      <span class="wordmark__nome">Passaro</span>
+      <span class="wordmark__coda">Production</span>
+    </a>
+
+    <div class="site-header__actions">
+      {ricerca && (
+        <button class="icon-btn" id="searchToggle" aria-label="Cerca" aria-expanded="false" aria-controls="siteSearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><line x1="15.4" y1="15.4" x2="21" y2="21"></line></svg>
+        </button>
+      )}
+      <a class="icon-btn" id="reelBtn" href="/" aria-label="Vai al player">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="7,4 21,12 7,20" class="filled"></polygon></svg>
+      </a>
+    </div>
+  </div>
+
+  <nav class="site-header__nav" id="mainNav" aria-label="Navigazione principale">
+    <ul>
+      {NAV.map((v) => (
+        <li>
+          <a href={v.href} class:list={{ 'is-active': v.id === attiva }}>{v.testo}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  {ricerca && (
+    <form class="site-search" id="siteSearch" role="search" hidden>
+      <input type="search" id="searchInput" placeholder="Cerca un lavoro…" aria-label="Cerca un lavoro" />
+    </form>
+  )}
+</header>
+
+<div class="menu-overlay" id="menuOverlay" hidden>
+  <nav class="menu-overlay__inner" aria-label="Menu">
+    <ul class="menu-overlay__list">
+      <li><a href="/">Home</a></li>
+      {NAV.map((v) => <li><a href={v.href}>{v.testo}</a></li>)}
+    </ul>
+    <ul class="menu-overlay__social">
+      <li><a href={SOCIAL.youtube} target="_blank" rel="noopener noreferrer">YouTube</a></li>
+      <li><a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      <li><a href={`mailto:${SOCIAL.email}`}>Email</a></li>
+    </ul>
+  </nav>
+</div>

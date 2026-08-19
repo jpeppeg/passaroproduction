@@ -1,0 +1,18 @@
+---
+import { SOCIAL } from '../data/sito.js';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <img class="site-footer__logo" src="/assets/logo.jpg" alt="Passaro Production" width="1400" height="1050" loading="lazy" decoding="async" />
+
+    <ul class="site-footer__links">
+      <li><a href={SOCIAL.youtube} target="_blank" rel="noopener noreferrer">YouTube</a></li>
+      <li><a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+      <li><a href={`mailto:${SOCIAL.email}`}>Email</a></li>
+    </ul>
+
+    <p class="site-footer__copy">© {year} Passaro Production</p>
+  </div>
+</footer>

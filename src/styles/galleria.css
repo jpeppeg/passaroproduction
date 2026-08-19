@@ -1,0 +1,189 @@
+/* =========================================================
+   Pagina Fotografie: griglia a cascata + visore a schermo intero
+   ========================================================= */
+
+.galleria{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:34px 30px 90px;
+}
+
+.galleria__intro{
+  max-width:60ch;
+  margin:20px 0 34px;
+  font-size:16px; font-weight:300; line-height:1.65;
+  color:var(--ink-soft);
+}
+
+/* Quattro per riga, poi si scende. Le colonne calano con lo schermo:
+   sotto una certa larghezza quattro miniature sarebbero francobolli. */
+.galleria__griglia{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:14px;
+}
+
+.scatto{
+  position:relative;
+  display:block;
+  padding:0;
+  border:0;
+  background:#0d0d0d;
+  overflow:hidden;
+  aspect-ratio:3/2;
+  cursor:pointer;
+}
+
+.scatto img{
+  width:100%; height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .6s var(--ease), opacity .35s var(--ease);
+}
+.scatto:hover img{ transform:scale(1.045); }
+
+.scatto::after{
+  content:"";
+  position:absolute; inset:0;
+  background:rgba(0,0,0,.18);
+  opacity:0;
+  transition:opacity .3s var(--ease);
+}
+.scatto:hover::after{ opacity:1; }
+
+.scatto__num{
+  position:absolute; left:10px; bottom:8px;
+  z-index:2;
+  margin:0;
+  font-size:11px; font-weight:400; letter-spacing:.16em;
+  color:rgba(255,255,255,.85);
+  text-shadow:0 1px 10px rgba(0,0,0,.7);
+  opacity:0;
+  transition:opacity .3s var(--ease);
+  pointer-events:none;
+}
+.scatto:hover .scatto__num{ opacity:1; }
+
+/* Nessuna foto ancora caricata */
+.galleria__vuota{
+  border:1px dashed var(--line);
+  padding:46px 34px;
+  text-align:center;
+}
+.galleria__vuota p{
+  margin:0 0 10px;
+  font-size:15px; font-weight:300; line-height:1.7;
+  color:var(--ink-soft);
+}
+.galleria__vuota code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size:13px;
+  background:#f2f2f2;
+  padding:2px 7px;
+}
+
+/* =========================================================
+   VISORE
+   ========================================================= */
+
+.visore{
+  position:fixed; inset:0; z-index:200;
+  background:rgba(8,8,8,.97);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0;
+  transition:opacity .28s var(--ease);
+}
+.visore.is-open{ opacity:1; }
+
+body.visore-aperto{ overflow:hidden; }
+
+.visore__figura{
+  margin:0;
+  max-width:calc(100vw - 190px);
+  max-height:calc(100svh - 130px);
+  display:flex; align-items:center; justify-content:center;
+}
+.visore__img{
+  max-width:100%;
+  max-height:calc(100svh - 130px);
+  width:auto; height:auto;
+  object-fit:contain;
+  display:block;
+}
+
+.visore__chiudi{
+  position:absolute; top:18px; right:20px;
+  width:42px; height:42px;
+  display:grid; place-items:center;
+  color:#fff; opacity:.7;
+  background:none; border:0; cursor:pointer;
+  transition:opacity .25s var(--ease);
+}
+.visore__chiudi:hover{ opacity:1; }
+.visore__chiudi svg{
+  width:22px; height:22px;
+  fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round;
+}
+
+/* Indicatori ai due bordi dello schermo */
+.visore__freccia{
+  position:absolute; top:50%;
+  transform:translateY(-50%);
+  width:54px; height:54px;
+  display:grid; place-items:center;
+  background:none;
+  border:1px solid rgba(255,255,255,.32);
+  border-radius:50%;
+  color:#fff;
+  cursor:pointer;
+  transition:background .25s var(--ease), border-color .25s var(--ease), opacity .25s var(--ease);
+}
+.visore__freccia--prec{ left:26px; }
+.visore__freccia--succ{ right:26px; }
+.visore__freccia:hover:not(:disabled){ background:rgba(255,255,255,.14); border-color:#fff; }
+.visore__freccia:disabled{ opacity:.22; cursor:default; }
+.visore__freccia svg{
+  width:20px; height:20px;
+  fill:none; stroke:currentColor; stroke-width:1.5;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+
+.visore__conta{
+  position:absolute; bottom:26px; left:50%;
+  transform:translateX(-50%);
+  margin:0;
+  font-size:12px; font-weight:300; letter-spacing:.22em;
+  color:rgba(255,255,255,.72);
+  font-variant-numeric:tabular-nums;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width:1100px){
+  .galleria__griglia{ grid-template-columns:repeat(3, 1fr); }
+}
+
+@media (max-width:760px){
+  .galleria{ padding:24px 18px 64px; }
+  .galleria__intro{ font-size:15px; margin:16px 0 26px; }
+  .galleria__griglia{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+
+  /* Sullo schermo stretto le frecce laterali mangerebbero la foto:
+     scendono in basso, affiancate al contatore. */
+  .visore__figura{ max-width:calc(100vw - 24px); max-height:calc(100svh - 150px); }
+  .visore__img{ max-height:calc(100svh - 150px); }
+  .visore__freccia{
+    top:auto; bottom:18px; transform:none;
+    width:46px; height:46px;
+  }
+  .visore__freccia--prec{ left:calc(50% - 96px); }
+  .visore__freccia--succ{ right:calc(50% - 96px); }
+  .visore__conta{ bottom:32px; }
+  .visore__chiudi{ top:10px; right:10px; }
+}
+
+@media (max-width:420px){
+  .galleria__griglia{ grid-template-columns:repeat(2, 1fr); gap:8px; }
+}
