@@ -1034,36 +1034,42 @@ body.menu-open{ overflow:hidden; }
     --header-h:48px;
   }
 
+  /* Il player prende quasi tutta l'altezza disponibile e la scritta resta
+     sotto: si riserva solo il minimo indispensabile sopra e sotto. */
   .hero{
-    flex-direction:row;
+    flex-direction:column;
     align-items:center;
-    justify-content:center;
-    gap:26px;
-    padding:10px 22px;
+    padding:6px 0 14px;
   }
 
-  .hero__row{ width:auto; flex:0 1 auto; }
-
   .hero__stage{
-    --avail-h:calc(100svh - var(--header-h) - 24px);
-    --avail-w:calc(100vw - 330px);
+    --avail-h:calc(100svh - var(--header-h) - 30px);
+    --avail-w:calc(100vw - 130px);
   }
 
   .hero__caption{
-    width:auto;
-    max-width:26ch;
-    padding:0;
-    text-align:left;
+    width:100%;
+    max-width:none;
+    padding:10px 20px 0;
+    text-align:center;
   }
-  .hero__eyebrow{ margin-bottom:6px; font-size:10px; }
-  .hero__title{ font-size:clamp(17px, 2.4vw, 24px); }
-  .hero__sub{ font-size:13px; margin-top:6px; }
+  .hero__eyebrow{ margin-bottom:5px; font-size:10px; }
+  .hero__title{ font-size:clamp(17px, 2.3vw, 23px); }
+  .hero__sub{ font-size:13px; margin-top:5px; }
 
   .play-btn--hero svg{ width:46px; height:46px; }
 
-  /* In orizzontale lo spazio e' poco: frecce piu' piccole, cosi' coprono
-     meno immagine restando comunque toccabili. */
-  .hero__nav-btn{ width:32px; height:32px; }
+  /* Frecce al bordo della pagina, non sopra il video: col player piu' stretto
+     dello schermo restano ai lati liberi, in chiaro come sul desktop. */
+  .hero__nav{ left:auto; right:16px; }
+  .hero__nav-btn{
+    width:34px; height:34px;
+    background:var(--paper);
+    border-color:var(--ink);
+    color:var(--ink);
+  }
+  .hero__nav-btn:hover:not(:disabled){ background:var(--ink); color:var(--paper); }
+  .hero__nav-btn:disabled{ border-color:var(--line); color:var(--ink-faint); }
   .hero__nav-btn svg{ width:13px; height:13px; }
 }
 </style>
