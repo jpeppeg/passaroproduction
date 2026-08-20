@@ -33,7 +33,7 @@ export const SOCIAL = {
 /* Voci del menu: usate sia dalla barra in alto sia dal menu a tutto schermo.
    `id` serve solo a evidenziare la voce della pagina corrente. */
 export const NAV = [
-  { id: 'lavori',     testo: 'Lavori',      href: '/#lavori' },
+  { id: 'lavori',     testo: 'Cineteca',    href: '/#lavori' },
   { id: 'archivio',   testo: 'Archivio',    href: '/#tutti' },
   { id: 'fotografie', testo: 'Rullino',     href: '/fotografie' },
   { id: 'studio',     testo: 'Studio',      href: '/#studio' },

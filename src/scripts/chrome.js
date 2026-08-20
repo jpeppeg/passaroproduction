@@ -27,7 +27,31 @@ if (header) {
   const headerRO = new ResizeObserver(syncHeaderH);
   headerRO.observe(header);
   window.addEventListener('resize', syncHeaderH);
+
+  /* Il ResizeObserver non sempre scatta quando a cambiare l'altezza
+     dell'header e' una media query (per esempio ruotando il telefono):
+     la variabile restava al valore vecchio e sotto la barra si apriva un
+     vuoto. Qui ci si aggancia direttamente ai punti di rottura del CSS,
+     che sono esattamente i momenti in cui l'altezza cambia. */
+  [
+    '(max-width:760px)',
+    '(max-width:980px)',
+    '(max-height:560px) and (orientation:landscape)',
+  ].forEach((q) => {
+    const mq = matchMedia(q);
+    if (mq.addEventListener) mq.addEventListener('change', syncHeaderH);
+    else mq.addListener(syncHeaderH);
+  });
+
+  window.addEventListener('orientationchange', () => {
+    syncHeaderH();
+    setTimeout(syncHeaderH, 250); // dopo che il browser ha finito di ruotare
+  });
+
   syncHeaderH();
+  /* I caratteri web cambiano l'altezza della barra quando finiscono di
+     caricare: senza questo la misura resterebbe quella del fallback. */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeaderH);
 
   let lastY = window.scrollY;
   window.addEventListener('scroll', () => {
