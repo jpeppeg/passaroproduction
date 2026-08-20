@@ -620,13 +620,16 @@ body.menu-open .site-header__nav{ display:none; }
    ED e' quanto bisogna scorrere prima che arrivi la successiva. Tenuta
    bassa e in pixel (non in vh) la sezione resta compatta come il vecchio
    blocco Studio, e le schede si scambiano in fretta. */
+/* La scheda si ferma A META' SCHERMO, non contro il bordo alto: sale
+   normalmente finche' arriva li', poi si blocca e sono le successive a
+   salirle sopra. max() la tiene comunque sotto l'header sugli schermi
+   bassi, dove meta' viewport cadrebbe dentro la barra. */
 .metodo__scheda{
   position:sticky;
-  top:calc(var(--header-h) + 26px);
+  top:max(calc(var(--header-h) + 16px), calc(50vh - 118px));
   min-height:200px;
   padding-top:4px;
   background:var(--paper);
-  transition:top .4s var(--ease);
 }
 
 /* L'ultima scheda ha bisogno della stessa corsa delle altre: con altezza
@@ -634,11 +637,12 @@ body.menu-open .site-header__nav{ display:none; }
    accanto alla penultima. */
 .metodo__scheda:last-child{ min-height:200px; }
 
-/* Quando l'header si ritrae scorrendo, la scheda resterebbe agganciata alla
-   vecchia quota lasciando sopra una fascia bianca vuota: sembra scesa da
-   sola. Qui segue l'header, con la stessa durata della sua animazione. */
-body:has(.site-header.is-hidden) .metodo__scheda{
-  top:26px;
+/* Il testo si dissolve mentre la scheda viene coperta. Vive in un
+   contenitore a parte perche' il fondo bianco della scheda deve restare
+   pieno: e' quello che nasconde la scheda sotto. L'opacita' la calcola
+   il JavaScript in base a quanto e' avanzata la successiva. */
+.metodo__corpo{
+  will-change:opacity, transform;
 }
 
 /* Il testo della scheda sotto non viene tagliato da una linea netta: questa
@@ -702,11 +706,10 @@ body:has(.site-header.is-hidden) .metodo__scheda{
 
 @media (max-width:760px){
   .metodo__scheda{
-    top:calc(var(--header-h) + 18px);
+    top:max(calc(var(--header-h) + 18px), calc(50vh - 105px));
     min-height:192px;
   }
   .metodo__scheda:last-child{ min-height:192px; }
-  body:has(.site-header.is-hidden) .metodo__scheda{ top:18px; }
   .metodo__scheda::before{ height:26px; }
   .metodo__etichetta{ margin-bottom:14px; font-size:11px; letter-spacing:.2em; }
   .metodo__titolo{ max-width:none; }
@@ -717,11 +720,10 @@ body:has(.site-header.is-hidden) .metodo__scheda{
    e fondo, quindi si accorcia ancora. */
 @media (max-height:560px) and (orientation:landscape){
   .metodo__scheda{
-    top:calc(var(--header-h) + 12px);
+    top:max(calc(var(--header-h) + 12px), calc(50vh - 92px));
     min-height:178px;
   }
   .metodo__scheda:last-child{ min-height:178px; }
-  body:has(.site-header.is-hidden) .metodo__scheda{ top:12px; }
 }
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
 .contact__inner{
