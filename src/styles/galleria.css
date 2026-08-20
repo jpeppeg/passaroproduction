@@ -2,11 +2,12 @@
    Pagina Fotografie: griglia a cascata + visore a schermo intero
    ========================================================= */
 
-/* L'header e' fixed: senza questo margine il titolo e la prima fila di foto
-   finiscono sotto la barra e si vedono tagliati a meta'. */
+/* Lo scostamento dall'header fisso sta su <main> nella pagina: qui servirebbe
+   solo alla prima sezione, e sommandosi a quello della giostra spingerebbe
+   la griglia troppo in basso. */
 .galleria{
   max-width:var(--wrap);
-  margin:var(--header-h) auto 0;
+  margin:0 auto;
   padding:34px 30px 90px;
 }
 

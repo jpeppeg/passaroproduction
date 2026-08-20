@@ -3,8 +3,9 @@
    che gira trascinando col mouse o col dito.
    ========================================================= */
 
+/* Lo scostamento dall'header fisso sta su <main>: qui la giostra e' la prima
+   sezione, ma non deve portarselo dietro se un domani finisse altrove. */
 .giostra{
-  margin-top:var(--header-h);
   padding:26px 0 40px;
   overflow:hidden;
 }

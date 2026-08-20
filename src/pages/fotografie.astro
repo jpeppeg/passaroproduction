@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/galleria.css';
+import '../styles/giostra.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { Image, getImage } from 'astro:assets';
@@ -13,19 +14,18 @@ const moduli = import.meta.glob('../foto/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,avif}
 
 const scatti = Object.entries(moduli)
   .sort(([a], [b]) => a.localeCompare(b, 'it', { numeric: true, sensitivity: 'base' }))
-  .map(([percorso, mod]) => ({
-    immagine: mod.default,
-    nome: percorso.split('/').pop().replace(/\.[^.]+$/, ''),
-  }));
+  .map(([percorso, mod]) => ({ immagine: mod.default }));
 
-/* Due versioni per ogni scatto: una piccola per la griglia e una grande
-   per il visore. Senza, il visore scaricherebbe il file originale intero
-   (spesso diversi megabyte) a ogni apertura. */
+/* Due versioni per ogni scatto: una piccola per griglia e giostra, una
+   grande per il visore. Senza, il visore scaricherebbe il file originale
+   intero (spesso diversi megabyte) a ogni apertura. */
 const grandi = await Promise.all(
   scatti.map((s) =>
     getImage({ src: s.immagine, width: Math.min(2000, s.immagine.width), format: 'webp', quality: 82 })
   )
 );
+
+const datiFoto = grandi.map((g) => ({ grande: g.src }));
 ---
 
 <!doctype html>
@@ -45,19 +45,26 @@ const grandi = await Promise.all(
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+
+<style>
+  /* L'header e' fixed: senza questo scostamento la giostra ci finirebbe
+     sotto. Sta qui e non sulle singole sezioni perche' con due sezioni
+     i due margini si sommerebbero. */
+  main { padding-top: var(--header-h); }
+</style>
 </head>
 <body>
 
 <SiteHeader attiva="fotografie" ricerca={false} />
 
 <main id="main">
-  <section class="galleria" aria-labelledby="galleriaHead">
-    {/* Il titolo resta nel codice ma non si vede: serve ai motori di ricerca
-        e a chi naviga con lo screen reader, che altrimenti troverebbe una
-        pagina senza intestazione. A schermo la griglia parte diretta. */}
-    <h1 class="solo-lettori-schermo" id="galleriaHead">Rullino</h1>
+  {/* Il titolo resta nel codice ma non si vede: serve ai motori di ricerca
+      e a chi naviga con lo screen reader, che altrimenti troverebbe una
+      pagina senza intestazione. */}
+  <h1 class="solo-lettori-schermo">Rullino</h1>
 
-    {scatti.length === 0 ? (
+  {scatti.length === 0 ? (
+    <section class="galleria">
       <div class="galleria__vuota">
         <p>Non c'è ancora nessuna fotografia.</p>
         <p>
@@ -65,57 +72,87 @@ const grandi = await Promise.all(
           e ricostruisci il sito: compaiono qui da soli, in ordine alfabetico.
         </p>
       </div>
-    ) : (
-      <div class="galleria__griglia" id="griglia">
-        {scatti.map((s, i) => (
-          <button
-            type="button"
-            class="scatto"
-            data-indice={i}
-            data-grande={grandi[i].src}
-            data-larghezza={s.immagine.width}
-            data-altezza={s.immagine.height}
-            aria-label={`Apri la fotografia ${i + 1} di ${scatti.length}`}
-          >
-            <Image
-              src={s.immagine}
-              alt=""
-              widths={[400, 700]}
-              sizes="(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 25vw"
-              quality={78}
-              loading={i < 8 ? 'eager' : 'lazy'}
-              decoding="async"
-            />
-            <p class="scatto__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-          </button>
-        ))}
-      </div>
-    )}
-  </section>
+    </section>
+  ) : (
+    <>
+      {/* ============ GIOSTRA ============ */}
+      <section class="giostra" aria-label="Fotografie su giostra girevole">
+        <div class="giostra__scena" id="scena">
+          <div class="giostra__anello" id="anello">
+            {scatti.map((s, i) => (
+              <button
+                type="button"
+                class="giostra__carta"
+                style={`--i:${i}`}
+                data-indice={i}
+                aria-label={`Apri la fotografia ${i + 1} di ${scatti.length}`}
+              >
+                <Image
+                  src={s.immagine}
+                  alt=""
+                  widths={[400, 700]}
+                  sizes="(max-width: 760px) 60vw, 340px"
+                  quality={78}
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+        <p class="giostra__aiuto" id="aiuto">Trascina per girare</p>
+      </section>
+
+      {/* ============ GRIGLIA ============ */}
+      <section class="galleria" aria-label="Tutte le fotografie">
+        <div class="galleria__griglia" id="griglia">
+          {scatti.map((s, i) => (
+            <button
+              type="button"
+              class="scatto"
+              data-indice={i}
+              aria-label={`Apri la fotografia ${i + 1} di ${scatti.length}`}
+            >
+              <Image
+                src={s.immagine}
+                alt=""
+                widths={[400, 700]}
+                sizes="(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 25vw"
+                quality={78}
+                loading="lazy"
+                decoding="async"
+              />
+              <p class="scatto__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            </button>
+          ))}
+        </div>
+      </section>
+    </>
+  )}
 </main>
 
 <SiteFooter />
 
 {scatti.length > 0 && (
-  <div class="visore" id="visore" role="dialog" aria-modal="true" aria-label="Fotografia a schermo intero" hidden>
-    <button class="visore__chiudi" id="visoreChiudi" aria-label="Chiudi">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
-    </button>
+  <>
+    <script type="application/json" id="foto-data" set:html={JSON.stringify(datiFoto)}></script>
 
-    <button class="visore__freccia visore__freccia--prec" id="visorePrec" aria-label="Fotografia precedente">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,4 7,12 15,20"></polyline></svg>
-    </button>
-
-    <figure class="visore__figura">
-      <img class="visore__img" id="visoreImg" src="" alt="" />
-    </figure>
-
-    <button class="visore__freccia visore__freccia--succ" id="visoreSucc" aria-label="Fotografia successiva">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,4 17,12 9,20"></polyline></svg>
-    </button>
-
-    <p class="visore__conta" id="visoreConta"></p>
-  </div>
+    <div class="visore" id="visore" role="dialog" aria-modal="true" aria-label="Fotografia a schermo intero" hidden>
+      <button class="visore__chiudi" id="visoreChiudi" aria-label="Chiudi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+      </button>
+      <button class="visore__freccia visore__freccia--prec" id="visorePrec" aria-label="Fotografia precedente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,4 7,12 15,20"></polyline></svg>
+      </button>
+      <figure class="visore__figura">
+        <img class="visore__img" id="visoreImg" src="" alt="" />
+      </figure>
+      <button class="visore__freccia visore__freccia--succ" id="visoreSucc" aria-label="Fotografia successiva">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,4 17,12 9,20"></polyline></svg>
+      </button>
+      <p class="visore__conta" id="visoreConta"></p>
+    </div>
+  </>
 )}
 
 <script>
@@ -124,149 +161,283 @@ const grandi = await Promise.all(
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-  /* ------------------------------- ORDINE DEL GIORNO -------------
-     Le foto si rimescolano una volta al giorno. Il seme e' la data, quindi
-     l'ordine e' identico per tutti i visitatori nella stessa giornata e
-     cambia a mezzanotte, invece di ballare a ogni ricaricamento. */
-  function seededRandom(seed) {
-    let a = seed >>> 0;
-    return function () {
-      a = (a + 0x6d2b79f5) >>> 0;
-      let t = Math.imul(a ^ (a >>> 15), 1 | a);
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
+  const nodoDati = $('#foto-data');
+  const FOTO = nodoDati ? JSON.parse(nodoDati.textContent) : [];
+  const carte  = $$('.giostra__carta');
+  const scatti = $$('.scatto');
 
-  function ordineDelGiorno(n) {
+  if (FOTO.length) {
+    /* ------------------------------- ORDINE DEL GIORNO -------------
+       Foto rimescolate una volta al giorno. Il seme e' la data, quindi
+       l'ordine e' identico per tutti nella stessa giornata e cambia a
+       mezzanotte, invece di ballare a ogni ricaricamento. Giostra e
+       griglia condividono lo stesso ordine. */
+    function seededRandom(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const N = FOTO.length;
     const d = new Date();
     const rnd = seededRandom(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
-    const o = Array.from({ length: n }, (_, i) => i);
-    for (let i = o.length - 1; i > 0; i--) {
+
+    /* sequenza[posizione] = indice del file: e' l'ordine che si vede,
+       ed e' anche quello che seguono le frecce del visore. */
+    const sequenza = Array.from({ length: N }, (_, i) => i);
+    for (let i = N - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
-      [o[i], o[j]] = [o[j], o[i]];
+      [sequenza[i], sequenza[j]] = [sequenza[j], sequenza[i]];
     }
-    return o;
-  }
+    const posizioneDi = new Map(sequenza.map((indiceFile, pos) => [indiceFile, pos]));
 
-  const originali = $$('.scatto');
-
-  /* L'ordine visivo si cambia con la proprieta' CSS order, senza toccare il
-     DOM. `scatti` viene pero' riordinato di conseguenza, cosi' le frecce del
-     visore seguono l'ordine che si vede, non quello del codice. */
-  const scatti = [];
-  if (originali.length) {
-    const ordine = ordineDelGiorno(originali.length);
-    ordine.forEach((indiceCard, posizione) => {
-      const card = originali[indiceCard];
-      card.style.order = String(posizione);
-      scatti[posizione] = card;
-      const n = card.querySelector('.scatto__num');
-      if (n) n.textContent = String(posizione + 1).padStart(2, '0');
-      card.setAttribute('aria-label', `Apri la fotografia ${posizione + 1} di ${originali.length}`);
+    /* Nella giostra la posizione decide l'angolo sul cerchio; nella griglia
+       decide l'ordine di impaginazione. */
+    carte.forEach((c) => c.style.setProperty('--i', String(posizioneDi.get(+c.dataset.indice))));
+    scatti.forEach((s) => {
+      const pos = posizioneDi.get(+s.dataset.indice);
+      s.style.order = String(pos);
+      const n = s.querySelector('.scatto__num');
+      if (n) n.textContent = String(pos + 1).padStart(2, '0');
+      s.setAttribute('aria-label', `Apri la fotografia ${pos + 1} di ${N}`);
     });
-  }
-
-  const visore = $('#visore');
-
-  if (scatti.length && visore) {
-    const img     = $('#visoreImg');
-    const conta   = $('#visoreConta');
-    const prec    = $('#visorePrec');
-    const succ    = $('#visoreSucc');
-    const chiudi  = $('#visoreChiudi');
-    const sfondo  = [$('main'), $('.site-footer'), $('#siteHeader')];
-
-    let indice = 0;
-    let apertoDa = null;
-    let hideTimer = 0;
-
-    /* Precarica la foto adiacente: passando da una all'altra con le frecce
-       l'immagine e' gia' in cache e non si vede il vuoto. */
-    function precarica(i) {
-      const s = scatti[i];
-      if (!s) return;
-      const pre = new Image();
-      pre.src = s.dataset.grande;
-    }
-
-    function mostra(i) {
-      indice = Math.max(0, Math.min(i, scatti.length - 1));
-      const s = scatti[indice];
-
-      img.src = s.dataset.grande;
-      img.alt = `Fotografia ${indice + 1} di ${scatti.length}`;
-      img.width = s.dataset.larghezza;
-      img.height = s.dataset.altezza;
-
-      conta.textContent = `${indice + 1} / ${scatti.length}`;
-      prec.disabled = indice === 0;
-      succ.disabled = indice === scatti.length - 1;
-
-      precarica(indice + 1);
-      precarica(indice - 1);
-    }
-
-    function apri(i, origine) {
-      apertoDa = origine || null;
-      clearTimeout(hideTimer);
-      mostra(i);
-
-      visore.hidden = false;
-      requestAnimationFrame(() => visore.classList.add('is-open'));
-      document.body.classList.add('visore-aperto');
-      sfondo.forEach((el) => { if (el) el.inert = true; });
-      chiudi.focus();
-    }
-
-    function chiudiVisore() {
-      visore.classList.remove('is-open');
-      document.body.classList.remove('visore-aperto');
-      sfondo.forEach((el) => { if (el) el.inert = false; });
-
-      /* La chiusura e' differita per la dissolvenza: va annullata se il
-         visore viene riaperto prima, altrimenti nasconderebbe una foto
-         appena aperta lasciando la pagina bloccata. */
-      clearTimeout(hideTimer);
-      hideTimer = setTimeout(() => {
-        if (!visore.classList.contains('is-open')) visore.hidden = true;
-      }, 320);
-
-      /* Il focus torna sulla miniatura da cui si era partiti, non in cima
-         alla pagina: chi naviga da tastiera riprende da dov'era. */
-      if (apertoDa) apertoDa.focus({ preventScroll: true });
-    }
-
-    scatti.forEach((s, i) => {
-      s.addEventListener('click', () => apri(i, s));
+    carte.forEach((c) => {
+      const pos = posizioneDi.get(+c.dataset.indice);
+      c.setAttribute('aria-label', `Apri la fotografia ${pos + 1} di ${N}`);
     });
 
-    prec.addEventListener('click', () => mostra(indice - 1));
-    succ.addEventListener('click', () => mostra(indice + 1));
-    chiudi.addEventListener('click', chiudiVisore);
+    /* =============================================== GIOSTRA ===== */
 
-    /* Un clic sullo sfondo scuro chiude, ma non se il clic e' sulla foto
-       o sui comandi. */
-    visore.addEventListener('click', (e) => {
-      if (e.target === visore || e.target.classList.contains('visore__figura')) chiudiVisore();
-    });
+    const scena  = $('#scena');
+    const anello = $('#anello');
+    let mossoDi = 0;
 
-    document.addEventListener('keydown', (e) => {
-      if (visore.hidden) return;
-      if (e.key === 'Escape')     { chiudiVisore(); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); mostra(indice + 1); }
-      if (e.key === 'ArrowLeft')  { e.preventDefault(); mostra(indice - 1); }
-    });
+    if (scena && anello && carte.length) {
+      const passo = 360 / N;
+      const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* Scorrimento col dito: sul telefono le frecce non bastano. */
-    let xInizio = null;
-    visore.addEventListener('touchstart', (e) => { xInizio = e.touches[0].clientX; }, { passive: true });
-    visore.addEventListener('touchend', (e) => {
-      if (xInizio === null) return;
-      const dx = e.changedTouches[0].clientX - xInizio;
-      if (Math.abs(dx) > 45) mostra(indice + (dx < 0 ? 1 : -1));
-      xInizio = null;
-    }, { passive: true });
+      let rotazione = 0;      // gradi
+      let velocita = 0;       // gradi al secondo
+      let trascinando = false;
+      let fermoPerMano = false;
+
+      /* Il raggio si ricava dalla formula del poligono regolare: le carte si
+         sfiorano senza sovrapporsi qualunque sia il numero di foto. */
+      function calcolaMisure() {
+        const largo = innerWidth;
+        const larghezzaCarta = largo <= 760 ? Math.min(240, largo * 0.62)
+                             : largo <= 1100 ? 280
+                             : 340;
+        const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / N) * 1.12;
+
+        /* L'altezza della scena segue quella delle carte invece di essere un
+           numero fisso: altrimenti sotto la ruota resterebbe una fascia vuota
+           diversa da schermo a schermo. */
+        const altezzaCarta = larghezzaCarta * 9 / 16;
+        scena.style.setProperty('--altezza-scena', Math.round(altezzaCarta * 1.85) + 'px');
+        scena.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
+
+        carte.forEach((c) => {
+          c.style.setProperty('--raggio', Math.round(raggio) + 'px');
+          c.style.setProperty('--passo', passo + 'deg');
+          c.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
+        });
+        anello.style.setProperty('--raggio', Math.round(raggio) + 'px');
+      }
+
+      /* Le carte dietro vengono schiarite: senza, la ruota sembra piatta e
+         non si capisce quale foto sia davanti. */
+      function disegna() {
+        anello.style.setProperty('--rotazione', rotazione.toFixed(2) + 'deg');
+        carte.forEach((c) => {
+          const i = Number(c.style.getPropertyValue('--i')) || 0;
+          const angolo = (rotazione + i * passo) * Math.PI / 180;
+          const davanti = Math.cos(angolo);
+          c.style.setProperty('--velo', ((1 - (davanti + 1) / 2) * 0.72).toFixed(3));
+          c.style.zIndex = String(Math.round((davanti + 1) * 100));
+        });
+      }
+
+      /* Tutto e' legato al TEMPO, non ai fotogrammi: su uno schermo a 120Hz
+         un'animazione a fotogramma girerebbe al doppio della velocita' che ha
+         su uno a 60Hz. */
+      let ultimoIstante = 0;
+      function ciclo(istante) {
+        const dt = ultimoIstante ? Math.min((istante - ultimoIstante) / 1000, 0.05) : 0;
+        ultimoIstante = istante;
+
+        if (!trascinando) {
+          if (Math.abs(velocita) > 0.15) {
+            rotazione += velocita * dt;
+            velocita *= Math.pow(0.06, dt);
+          } else if (!menoAnimazioni && !fermoPerMano) {
+            rotazione += 2.6 * dt;                  // deriva lenta: 2,6 gradi al secondo
+          }
+        }
+        disegna();
+        requestAnimationFrame(ciclo);
+      }
+
+      const GRADI_PER_PIXEL = 0.28;
+      let xPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0;
+
+      scena.addEventListener('pointerdown', (e) => {
+        trascinando = true;
+        mossoDi = 0;
+        xPartenza = xUltimo = e.clientX;
+        tUltimo = performance.now();
+        rotPartenza = rotazione;
+        velocita = 0;
+        scena.classList.add('sta-trascinando');
+        scena.setPointerCapture(e.pointerId);
+        $('#aiuto')?.classList.add('sparisci');
+      });
+
+      scena.addEventListener('pointermove', (e) => {
+        if (!trascinando) return;
+        const ora = performance.now();
+        const dx = e.clientX - xPartenza;
+        mossoDi = Math.max(mossoDi, Math.abs(dx));
+        rotazione = rotPartenza + dx * GRADI_PER_PIXEL;
+
+        /* Velocita' in gradi al SECONDO: cosi' la spinta finale e' la stessa
+           su ogni dispositivo, comunque generi gli eventi. */
+        const dt = (ora - tUltimo) / 1000;
+        if (dt > 0.001) {
+          velocita = ((e.clientX - xUltimo) * GRADI_PER_PIXEL) / dt;
+          xUltimo = e.clientX;
+          tUltimo = ora;
+        }
+      });
+
+      function fineTrascinamento(e) {
+        if (!trascinando) return;
+        trascinando = false;
+        scena.classList.remove('sta-trascinando');
+        try { scena.releasePointerCapture(e.pointerId); } catch (_) {}
+      }
+      scena.addEventListener('pointerup', fineTrascinamento);
+      scena.addEventListener('pointercancel', fineTrascinamento);
+
+      /* La deriva si ferma col puntatore sopra: girare da sola sotto il mouse
+         renderebbe difficile centrare una foto da cliccare. */
+      scena.addEventListener('pointerenter', () => { fermoPerMano = true; });
+      scena.addEventListener('pointerleave', () => { fermoPerMano = false; });
+
+      /* Solo lo scorrimento orizzontale gira la ruota: quello verticale deve
+         restare libero di scorrere la pagina. */
+      scena.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          e.preventDefault();
+          velocita += e.deltaX * 1.6;
+          $('#aiuto')?.classList.add('sparisci');
+        }
+      }, { passive: false });
+
+      scena.setAttribute('tabindex', '0');
+      scena.setAttribute('role', 'group');
+      scena.setAttribute('aria-label', 'Giostra delle fotografie: usa le frecce per girarla');
+      scena.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); velocita = -260; }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); velocita =  260; }
+      });
+
+      calcolaMisure();
+      window.addEventListener('resize', calcolaMisure);
+      requestAnimationFrame(ciclo);
+    }
+
+    /* ================================================ VISORE ===== */
+
+    const visore = $('#visore');
+    if (visore) {
+      const img    = $('#visoreImg');
+      const conta  = $('#visoreConta');
+      const prec   = $('#visorePrec');
+      const succ   = $('#visoreSucc');
+      const chiudi = $('#visoreChiudi');
+      const sfondo = [$('main'), $('.site-footer'), $('#siteHeader')];
+
+      let posizione = 0, apertoDa = null, timerChiusura = 0;
+
+      const precarica = (p) => {
+        const f = FOTO[sequenza[p]];
+        if (f) { const pre = new Image(); pre.src = f.grande; }
+      };
+
+      function mostra(p) {
+        posizione = Math.max(0, Math.min(p, N - 1));
+        img.src = FOTO[sequenza[posizione]].grande;
+        img.alt = `Fotografia ${posizione + 1} di ${N}`;
+        conta.textContent = `${posizione + 1} / ${N}`;
+        prec.disabled = posizione === 0;
+        succ.disabled = posizione === N - 1;
+        precarica(posizione + 1);
+        precarica(posizione - 1);
+      }
+
+      function apri(p, origine) {
+        apertoDa = origine || null;
+        clearTimeout(timerChiusura);
+        mostra(p);
+        visore.hidden = false;
+        requestAnimationFrame(() => visore.classList.add('is-open'));
+        document.body.classList.add('visore-aperto');
+        sfondo.forEach((el) => { if (el) el.inert = true; });
+        chiudi.focus();
+      }
+
+      function chiudiVisore() {
+        visore.classList.remove('is-open');
+        document.body.classList.remove('visore-aperto');
+        sfondo.forEach((el) => { if (el) el.inert = false; });
+        clearTimeout(timerChiusura);
+        timerChiusura = setTimeout(() => {
+          if (!visore.classList.contains('is-open')) visore.hidden = true;
+        }, 320);
+        /* Il focus torna sull'elemento da cui si era partiti, non in cima
+           alla pagina: chi naviga da tastiera riprende da dov'era. */
+        if (apertoDa) apertoDa.focus({ preventScroll: true });
+      }
+
+      /* Dalla giostra si apre solo se il dito NON ha trascinato, altrimenti
+         ogni giro della ruota spalancherebbe una foto. */
+      carte.forEach((c) => {
+        c.addEventListener('click', () => {
+          if (mossoDi < 6) apri(posizioneDi.get(+c.dataset.indice), c);
+        });
+      });
+      scatti.forEach((s) => {
+        s.addEventListener('click', () => apri(posizioneDi.get(+s.dataset.indice), s));
+      });
+
+      prec.addEventListener('click', () => mostra(posizione - 1));
+      succ.addEventListener('click', () => mostra(posizione + 1));
+      chiudi.addEventListener('click', chiudiVisore);
+      visore.addEventListener('click', (e) => {
+        if (e.target === visore || e.target.classList.contains('visore__figura')) chiudiVisore();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (visore.hidden) return;
+        if (e.key === 'Escape')     chiudiVisore();
+        if (e.key === 'ArrowRight') { e.preventDefault(); mostra(posizione + 1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); mostra(posizione - 1); }
+      });
+
+      let xTocco = null;
+      visore.addEventListener('touchstart', (e) => { xTocco = e.touches[0].clientX; }, { passive: true });
+      visore.addEventListener('touchend', (e) => {
+        if (xTocco === null) return;
+        const dx = e.changedTouches[0].clientX - xTocco;
+        if (Math.abs(dx) > 45) mostra(posizione + (dx < 0 ? 1 : -1));
+        xTocco = null;
+      }, { passive: true });
+    }
   }
 
   syncHeaderH();
