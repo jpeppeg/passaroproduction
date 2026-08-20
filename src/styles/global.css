@@ -177,11 +177,17 @@ a{ color:inherit; text-decoration:none; }
    MENU OVERLAY
    ========================================================= */
 
+/* overflow-y:auto e' indispensabile: su schermo basso le voci superano
+   l'altezza della finestra e senza scorrimento le ultime restano
+   irraggiungibili, con la pagina sotto bloccata da body.menu-open. */
 .menu-overlay{
   position:fixed; inset:0; z-index:99;
   background:var(--paper);
   padding-top:var(--header-h);
   display:flex;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
   opacity:0;
   transition:opacity .32s var(--ease);
 }
@@ -838,4 +844,25 @@ body.menu-open{ overflow:hidden; }
   .hero__nav-btn:hover:not(:disabled){ background:var(--ink); color:var(--paper); }
   .hero__nav-btn:disabled{ border-color:var(--line); color:var(--ink-faint); }
   .hero__nav-btn svg{ width:13px; height:13px; }
+
+  /* Menu a tutto schermo: su schermo basso le voci non ci stanno tutte,
+     quindi rimpiccioliscono e il blocco va centrato invece che a sinistra,
+     dove lasciava tre quarti di schermo vuoti. */
+  .menu-overlay__inner{
+    padding:22px 30px 30px;
+    justify-content:flex-start;
+    align-items:center;
+  }
+  .menu-overlay__list{
+    align-items:center;
+    gap:2px;
+  }
+  .menu-overlay__list a{
+    font-size:clamp(19px, 4.6vh, 28px);
+  }
+  .menu-overlay__list a:hover{ transform:none; }
+  .menu-overlay__social{
+    margin-top:20px;
+    justify-content:center;
+  }
 }

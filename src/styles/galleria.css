@@ -212,4 +212,23 @@ body.visore-aperto{ overflow:hidden; }
   .galleria{ padding:20px 20px 56px; }
   .galleria__intro{ margin:14px 0 20px; }
   .galleria__griglia{ grid-template-columns:repeat(2, 1fr); gap:12px; }
+
+  /* La foto aperta restava al 57% della larghezza perche' i 130px riservati
+     in altezza la strozzavano su uno schermo alto appena 430px. Qui la
+     riserva scende al minimo e l'immagine si prende quasi tutto. */
+  .visore__figura{
+    max-width:calc(100vw - 132px);
+    max-height:calc(100svh - 74px);
+  }
+  .visore__img{ max-height:calc(100svh - 74px); }
+
+  /* Frecce e contatore tornano ai lati e in basso, compatti. */
+  .visore__freccia{
+    top:50%; bottom:auto; transform:translateY(-50%);
+    width:42px; height:42px;
+  }
+  .visore__freccia--prec{ left:12px; }
+  .visore__freccia--succ{ right:12px; }
+  .visore__conta{ bottom:10px; font-size:11px; }
+  .visore__chiudi{ top:6px; right:8px; width:34px; height:34px; }
 }
