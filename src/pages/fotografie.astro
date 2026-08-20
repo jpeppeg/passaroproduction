@@ -33,11 +33,11 @@ const grandi = await Promise.all(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Fotografie — Passaro Production</title>
+<title>Rullino — Passaro Production</title>
 <meta name="description" content="Fotografie e fermi immagine di Passaro Production." />
 
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Fotografie — Passaro Production" />
+<meta property="og:title" content="Rullino — Passaro Production" />
 <meta property="og:description" content="Fotografie e fermi immagine di Passaro Production." />
 <meta property="og:image" content="/assets/logo.jpg" />
 
@@ -52,9 +52,10 @@ const grandi = await Promise.all(
 
 <main id="main">
   <section class="galleria" aria-labelledby="galleriaHead">
-    <div class="section-head">
-      <h1 class="section-head__title" id="galleriaHead">Fotografie</h1>
-    </div>
+    {/* Il titolo resta nel codice ma non si vede: serve ai motori di ricerca
+        e a chi naviga con lo screen reader, che altrimenti troverebbe una
+        pagina senza intestazione. A schermo la griglia parte diretta. */}
+    <h1 class="solo-lettori-schermo" id="galleriaHead">Rullino</h1>
 
     {scatti.length === 0 ? (
       <div class="galleria__vuota">

@@ -35,7 +35,7 @@ export const SOCIAL = {
 export const NAV = [
   { id: 'lavori',     testo: 'Lavori',      href: '/#lavori' },
   { id: 'archivio',   testo: 'Archivio',    href: '/#tutti' },
-  { id: 'fotografie', testo: 'Fotografie',  href: '/fotografie' },
+  { id: 'fotografie', testo: 'Rullino',     href: '/fotografie' },
   { id: 'studio',     testo: 'Studio',      href: '/#studio' },
   { id: 'contatti',   testo: 'Contatti',    href: '/#contatti' },
 ];
