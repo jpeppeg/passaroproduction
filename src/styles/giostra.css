@@ -1,0 +1,110 @@
+/* =========================================================
+   Giostra: le fotografie disposte su un cerchio in prospettiva,
+   che gira trascinando col mouse o col dito.
+   ========================================================= */
+
+.giostra{
+  margin-top:var(--header-h);
+  padding:26px 0 40px;
+  overflow:hidden;
+}
+
+/* La prospettiva vive sul contenitore: piu' e' bassa, piu' l'effetto
+   tridimensionale e' marcato. */
+.giostra__scena{
+  position:relative;
+  height:var(--altezza-scena, 460px);
+  perspective:1500px;
+  perspective-origin:50% 50%;
+  cursor:grab;
+  touch-action:pan-y;          /* il dito puo' ancora scorrere la pagina in verticale */
+  user-select:none;
+  -webkit-user-select:none;
+}
+.giostra__scena.sta-trascinando{ cursor:grabbing; }
+
+.giostra__anello{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transform:translateZ(calc(-1 * var(--raggio, 520px))) rotateY(var(--rotazione, 0deg));
+  will-change:transform;
+}
+
+.giostra__carta{
+  position:absolute;
+  left:50%; top:50%;
+  width:var(--larghezza-carta, 320px);
+  aspect-ratio:16/9;
+  margin:0; padding:0; border:0;
+  background:#0d0d0d;
+  overflow:hidden;
+  cursor:pointer;
+  /* ogni carta ruota del suo passo e viene spinta in fuori sul raggio */
+  transform:
+    translate(-50%, -50%)
+    rotateY(calc(var(--i) * var(--passo, 32.7deg)))
+    translateZ(var(--raggio, 520px));
+  transform-style:preserve-3d;
+  box-shadow:0 24px 60px rgba(0,0,0,.32);
+  transition:box-shadow .3s var(--ease);
+}
+
+.giostra__carta img{
+  width:100%; height:100%;
+  object-fit:cover;
+  display:block;
+  pointer-events:none;
+}
+
+/* Velo che scurisce le carte man mano che si allontanano: lo spessore
+   lo calcola il JavaScript in base a quanto sono girate. */
+.giostra__carta::after{
+  content:"";
+  position:absolute; inset:0;
+  background:#fff;
+  opacity:var(--velo, 0);
+  pointer-events:none;
+}
+
+.giostra__aiuto{
+  margin:22px auto 0;
+  text-align:center;
+  font-size:11px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.24em;
+  color:var(--ink-faint);
+  transition:opacity .4s var(--ease);
+}
+.giostra__aiuto.sparisci{ opacity:0; }
+
+.giostra__vuota{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:60px 30px;
+  text-align:center;
+  font-size:15px; font-weight:300;
+  color:var(--ink-soft);
+}
+
+/* Chi ha chiesto meno animazioni non riceve la rotazione automatica:
+   la giostra resta ferma e si gira solo trascinando. */
+@media (prefers-reduced-motion: reduce){
+  .giostra__carta{ transition:none; }
+}
+
+@media (max-width:1100px){
+  .giostra__scena{ height:var(--altezza-scena, 380px); }
+}
+
+@media (max-width:760px){
+  .giostra{ padding:18px 0 30px; }
+  .giostra__scena{ height:var(--altezza-scena, 300px); }
+  .giostra__carta{ box-shadow:0 14px 34px rgba(0,0,0,.3); }
+  .giostra__aiuto{ margin-top:16px; font-size:10px; }
+}
+
+@media (max-height:560px) and (orientation:landscape){
+  .giostra{ padding:12px 0 20px; }
+  .giostra__scena{ height:var(--altezza-scena, 250px); }
+  .giostra__aiuto{ margin-top:12px; }
+}

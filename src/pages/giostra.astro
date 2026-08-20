@@ -1,0 +1,341 @@
+---
+import '../styles/global.css';
+import '../styles/galleria.css';   /* per il visore a schermo intero */
+import '../styles/giostra.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { Image, getImage } from 'astro:assets';
+
+/* PAGINA DI PROVA: stesse foto del Rullino, disposte su una giostra.
+   Non e' collegata al menu: ci si arriva solo scrivendo /giostra. */
+
+const moduli = import.meta.glob('../foto/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,avif}', { eager: true });
+
+const scatti = Object.entries(moduli)
+  .sort(([a], [b]) => a.localeCompare(b, 'it', { numeric: true, sensitivity: 'base' }))
+  .map(([percorso, mod]) => ({ immagine: mod.default }));
+
+const grandi = await Promise.all(
+  scatti.map((s) =>
+    getImage({ src: s.immagine, width: Math.min(2000, s.immagine.width), format: 'webp', quality: 82 })
+  )
+);
+---
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Giostra — Passaro Production</title>
+<meta name="description" content="Prova: le fotografie di Passaro Production su una giostra rotante." />
+<meta name="robots" content="noindex" />
+
+<link rel="icon" href="/assets/logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<SiteHeader attiva="fotografie" ricerca={false} />
+
+<main id="main">
+  <section class="giostra" aria-labelledby="giostraHead">
+    <h1 class="solo-lettori-schermo" id="giostraHead">Giostra</h1>
+
+    {scatti.length === 0 ? (
+      <p class="giostra__vuota">Non c'è ancora nessuna fotografia in <code>src/foto/</code>.</p>
+    ) : (
+      <>
+        <div class="giostra__scena" id="scena">
+          <div class="giostra__anello" id="anello">
+            {scatti.map((s, i) => (
+              <button
+                type="button"
+                class="giostra__carta"
+                style={`--i:${i}`}
+                data-indice={i}
+                data-grande={grandi[i].src}
+                aria-label={`Apri la fotografia ${i + 1} di ${scatti.length}`}
+              >
+                <Image
+                  src={s.immagine}
+                  alt=""
+                  widths={[400, 700]}
+                  sizes="(max-width: 760px) 60vw, 340px"
+                  quality={78}
+                  loading={i < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <p class="giostra__aiuto" id="aiuto">Trascina per girare</p>
+      </>
+    )}
+  </section>
+</main>
+
+<SiteFooter />
+
+{scatti.length > 0 && (
+  <div class="visore" id="visore" role="dialog" aria-modal="true" aria-label="Fotografia a schermo intero" hidden>
+    <button class="visore__chiudi" id="visoreChiudi" aria-label="Chiudi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"></line><line x1="19" y1="5" x2="5" y2="19"></line></svg>
+    </button>
+    <button class="visore__freccia visore__freccia--prec" id="visorePrec" aria-label="Fotografia precedente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,4 7,12 15,20"></polyline></svg>
+    </button>
+    <figure class="visore__figura">
+      <img class="visore__img" id="visoreImg" src="" alt="" />
+    </figure>
+    <button class="visore__freccia visore__freccia--succ" id="visoreSucc" aria-label="Fotografia successiva">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,4 17,12 9,20"></polyline></svg>
+    </button>
+    <p class="visore__conta" id="visoreConta"></p>
+  </div>
+)}
+
+<script>
+  import { syncHeaderH } from '../scripts/chrome.js';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const scena  = $('#scena');
+  const anello = $('#anello');
+  const carte  = $$('.giostra__carta');
+
+  if (scena && anello && carte.length) {
+    const N = carte.length;
+    const passo = 360 / N;
+    const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let rotazione = 0;      // gradi
+    let velocita = 0;       // gradi per fotogramma
+    let trascinando = false;
+    let fermoPerMano = false;
+
+    /* Il raggio dipende da quante carte ci sono e da quanto sono larghe:
+       con la formula del poligono regolare le carte si toccano appena
+       senza sovrapporsi, qualunque sia il numero di foto. */
+    function calcolaMisure() {
+      const largo = innerWidth;
+      const larghezzaCarta = largo <= 760 ? Math.min(240, largo * 0.62)
+                           : largo <= 1100 ? 280
+                           : 340;
+      const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / N) * 1.12; // 12% d'aria fra le carte
+
+      /* L'altezza della scena segue quella delle carte invece di essere un
+         numero fisso: altrimenti sotto la ruota restava una fascia vuota
+         che cambiava da schermo a schermo. Il fattore lascia spazio
+         all'inclinazione prospettica e all'ombra. */
+      const altezzaCarta = larghezzaCarta * 9 / 16;
+      scena.style.setProperty('--altezza-scena', Math.round(altezzaCarta * 1.85) + 'px');
+
+      scena.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
+      scena.style.setProperty('--raggio', Math.round(raggio) + 'px');
+      scena.style.setProperty('--passo', passo + 'deg');
+      anello.style.setProperty('--raggio', Math.round(raggio) + 'px');
+      carte.forEach((c) => {
+        c.style.setProperty('--raggio', Math.round(raggio) + 'px');
+        c.style.setProperty('--passo', passo + 'deg');
+        c.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
+      });
+    }
+
+    /* Le carte dietro vengono schiarite: senza questo la ruota sembra piatta
+       e non si capisce quale foto sia davanti. */
+    function disegna() {
+      anello.style.setProperty('--rotazione', rotazione.toFixed(2) + 'deg');
+
+      carte.forEach((c, i) => {
+        const angolo = (rotazione + i * passo) * Math.PI / 180;
+        const davanti = Math.cos(angolo);           // 1 = davanti, -1 = dietro
+        const velo = (1 - (davanti + 1) / 2) * 0.72;
+        c.style.setProperty('--velo', velo.toFixed(3));
+        c.style.zIndex = String(Math.round((davanti + 1) * 100));
+      });
+    }
+
+    /* Tutto e' legato al TEMPO, non ai fotogrammi: su uno schermo a 120Hz
+       un'animazione a fotogramma girerebbe al doppio della velocita' che ha
+       su uno a 60Hz. Cosi' invece si muove uguale ovunque. */
+    let ultimoIstante = 0;
+
+    function ciclo(istante) {
+      const dt = ultimoIstante ? Math.min((istante - ultimoIstante) / 1000, 0.05) : 0;
+      ultimoIstante = istante;
+
+      if (!trascinando) {
+        if (Math.abs(velocita) > 0.15) {
+          rotazione += velocita * dt;
+          velocita *= Math.pow(0.06, dt);           // attrito, dimezza in ~0.25s
+        } else if (!menoAnimazioni && !fermoPerMano) {
+          rotazione += 2.6 * dt;                    // deriva lenta: 2,6 gradi al secondo
+        }
+      }
+      disegna();
+      requestAnimationFrame(ciclo);
+    }
+
+    /* ------------------------------------------------ TRASCINAMENTO */
+
+    const GRADI_PER_PIXEL = 0.28;
+
+    let xPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0, mossoDi = 0;
+
+    scena.addEventListener('pointerdown', (e) => {
+      trascinando = true;
+      mossoDi = 0;
+      xPartenza = xUltimo = e.clientX;
+      tUltimo = performance.now();
+      rotPartenza = rotazione;
+      velocita = 0;
+      scena.classList.add('sta-trascinando');
+      scena.setPointerCapture(e.pointerId);
+      $('#aiuto')?.classList.add('sparisci');
+    });
+
+    scena.addEventListener('pointermove', (e) => {
+      if (!trascinando) return;
+      const ora = performance.now();
+      const dx = e.clientX - xPartenza;
+      mossoDi = Math.max(mossoDi, Math.abs(dx));
+      rotazione = rotPartenza + dx * GRADI_PER_PIXEL;
+
+      /* Velocita' in gradi al SECONDO, ricavata dallo spostamento diviso il
+         tempo trascorso: cosi' la spinta finale e' la stessa su ogni schermo,
+         indipendentemente da quanti eventi il dispositivo genera. */
+      const dt = (ora - tUltimo) / 1000;
+      if (dt > 0.001) {
+        velocita = ((e.clientX - xUltimo) * GRADI_PER_PIXEL) / dt;
+        xUltimo = e.clientX;
+        tUltimo = ora;
+      }
+    });
+
+    function fineTrascinamento(e) {
+      if (!trascinando) return;
+      trascinando = false;
+      scena.classList.remove('sta-trascinando');
+      try { scena.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    scena.addEventListener('pointerup', fineTrascinamento);
+    scena.addEventListener('pointercancel', fineTrascinamento);
+
+    /* La deriva automatica si ferma mentre il mouse e' sopra: girare da soli
+       sotto il puntatore rende difficile centrare una foto da cliccare. */
+    scena.addEventListener('pointerenter', () => { fermoPerMano = true; });
+    scena.addEventListener('pointerleave', () => { fermoPerMano = false; });
+
+    /* Rotella e frecce della tastiera, per chi non trascina. */
+    /* Solo lo scorrimento orizzontale (trackpad, mouse a due assi) gira la
+       ruota: quello verticale deve restare libero di scorrere la pagina. */
+    scena.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+        velocita += e.deltaX * 1.6;                 // anche qui gradi al secondo
+        $('#aiuto')?.classList.add('sparisci');
+      }
+    }, { passive: false });
+
+    /* Frecce della tastiera, per chi non usa ne' dito ne' trascinamento. */
+    scena.setAttribute('tabindex', '0');
+    scena.setAttribute('role', 'group');
+    scena.setAttribute('aria-label', 'Giostra delle fotografie: usa le frecce per girarla');
+    scena.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); velocita = -260; }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); velocita =  260; }
+    });
+
+    calcolaMisure();
+    window.addEventListener('resize', calcolaMisure);
+    requestAnimationFrame(ciclo);
+
+    /* ------------------------------------------------------ VISORE */
+
+    const visore = $('#visore');
+    if (visore) {
+      const img    = $('#visoreImg');
+      const conta  = $('#visoreConta');
+      const prec   = $('#visorePrec');
+      const succ   = $('#visoreSucc');
+      const chiudi = $('#visoreChiudi');
+      const sfondo = [$('main'), $('.site-footer'), $('#siteHeader')];
+
+      let indice = 0, apertoDa = null, timerChiusura = 0;
+
+      const precarica = (i) => { const c = carte[i]; if (c) { const p = new Image(); p.src = c.dataset.grande; } };
+
+      function mostra(i) {
+        indice = Math.max(0, Math.min(i, N - 1));
+        img.src = carte[indice].dataset.grande;
+        img.alt = `Fotografia ${indice + 1} di ${N}`;
+        conta.textContent = `${indice + 1} / ${N}`;
+        prec.disabled = indice === 0;
+        succ.disabled = indice === N - 1;
+        precarica(indice + 1); precarica(indice - 1);
+      }
+
+      function apri(i, origine) {
+        apertoDa = origine || null;
+        clearTimeout(timerChiusura);
+        mostra(i);
+        visore.hidden = false;
+        requestAnimationFrame(() => visore.classList.add('is-open'));
+        document.body.classList.add('visore-aperto');
+        sfondo.forEach((el) => { if (el) el.inert = true; });
+        chiudi.focus();
+      }
+
+      function chiudiVisore() {
+        visore.classList.remove('is-open');
+        document.body.classList.remove('visore-aperto');
+        sfondo.forEach((el) => { if (el) el.inert = false; });
+        clearTimeout(timerChiusura);
+        timerChiusura = setTimeout(() => {
+          if (!visore.classList.contains('is-open')) visore.hidden = true;
+        }, 320);
+        if (apertoDa) apertoDa.focus({ preventScroll: true });
+      }
+
+      /* Si apre solo se il dito NON ha trascinato: altrimenti ogni giro
+         della ruota finirebbe per spalancare una foto. */
+      carte.forEach((c, i) => {
+        c.addEventListener('click', () => { if (mossoDi < 6) apri(i, c); });
+      });
+
+      prec.addEventListener('click', () => mostra(indice - 1));
+      succ.addEventListener('click', () => mostra(indice + 1));
+      chiudi.addEventListener('click', chiudiVisore);
+      visore.addEventListener('click', (e) => {
+        if (e.target === visore || e.target.classList.contains('visore__figura')) chiudiVisore();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (visore.hidden) return;
+        if (e.key === 'Escape')     chiudiVisore();
+        if (e.key === 'ArrowRight') { e.preventDefault(); mostra(indice + 1); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); mostra(indice - 1); }
+      });
+
+      let xTocco = null;
+      visore.addEventListener('touchstart', (e) => { xTocco = e.touches[0].clientX; }, { passive: true });
+      visore.addEventListener('touchend', (e) => {
+        if (xTocco === null) return;
+        const dx = e.changedTouches[0].clientX - xTocco;
+        if (Math.abs(dx) > 45) mostra(indice + (dx < 0 ? 1 : -1));
+        xTocco = null;
+      }, { passive: true });
+    }
+  }
+
+  syncHeaderH();
+</script>
+
+</body>
+</html>
