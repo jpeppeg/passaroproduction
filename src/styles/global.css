@@ -600,6 +600,93 @@ body.menu-open .site-header__nav{ display:none; }
   max-width:60ch;
 }
 
+/* =========================================================
+   COME LAVORO — fascia scura con i punti numerati
+   ========================================================= */
+
+.metodo{
+  background:#0e0e0e;
+  color:#fff;
+  padding:110px 0 120px;
+}
+
+.metodo__inner{
+  max-width:var(--wrap);
+  margin:0 auto;
+  padding:0 30px;
+}
+
+.metodo__occhiello{
+  margin:0 0 74px;
+  font-size:12px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.26em;
+  color:rgba(255,255,255,.5);
+}
+
+.metodo__lista{
+  margin:0; padding:0;
+  list-style:none;
+}
+
+.metodo__voce{
+  padding:0 0 96px;
+}
+.metodo__voce:last-child{ padding-bottom:0; }
+
+.metodo__numero{
+  margin:0 0 26px;
+  font-size:15px; font-weight:500;
+  letter-spacing:.18em;
+  font-variant-numeric:tabular-nums;
+  color:var(--accent);
+}
+
+.metodo__titolo{
+  margin:0 0 22px;
+  max-width:22ch;
+  font-size:clamp(30px, 4.4vw, 58px);
+  font-weight:300;
+  line-height:1.08;
+  letter-spacing:-.02em;
+  color:#fff;
+}
+
+.metodo__testo{
+  margin:0;
+  max-width:34ch;
+  font-size:clamp(17px, 1.9vw, 25px);
+  font-weight:200;
+  line-height:1.45;
+  color:rgba(255,255,255,.62);
+}
+
+/* Comparsa dal basso mentre si scorre. Lo stato di partenza lo mette il
+   JavaScript, cosi' senza JavaScript i testi restano semplicemente visibili
+   invece di sparire per sempre. */
+.metodo__voce.da-rivelare{
+  opacity:0;
+  transform:translateY(26px);
+}
+.metodo__voce.si-vede{
+  opacity:1;
+  transform:none;
+  transition:opacity .7s var(--ease), transform .7s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .metodo__voce.da-rivelare{ opacity:1; transform:none; }
+}
+
+@media (max-width:760px){
+  .metodo{ padding:64px 0 72px; }
+  .metodo__inner{ padding:0 18px; }
+  .metodo__occhiello{ margin-bottom:44px; font-size:11px; }
+  .metodo__voce{ padding-bottom:58px; }
+  .metodo__numero{ margin-bottom:16px; font-size:13px; }
+  .metodo__titolo{ margin-bottom:14px; max-width:none; }
+  .metodo__testo{ max-width:none; }
+}
+
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
 .contact__inner{
   max-width:var(--wrap-text);

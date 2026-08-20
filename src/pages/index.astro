@@ -157,19 +157,67 @@ const TOP_MAX = 10;
   </section>
 
   <!-- ============ STUDIO ============ -->
-  <section class="editorial" id="studio" aria-labelledby="studioHead">
-    <div class="editorial__inner">
-      <h2 class="section-head__title" id="studioHead">Studio</h2>
-      <p class="editorial__lead">
-        Passaro Production è uno studio di regia e produzione video.
-        Cortometraggi, formati verticali, branded content: dalla scrittura
-        al montaggio finale.
-      </p>
-      <p class="editorial__body">
-        Lavoriamo su storie brevi e dirette, pensate per essere viste fino
-        alla fine. Ogni progetto nasce da un'idea scritta, girata e montata
-        internamente.
-      </p>
+  <section id="studio" aria-labelledby="studioHead">
+    <div class="editorial">
+      <div class="editorial__inner">
+        <h2 class="section-head__title" id="studioHead">Studio</h2>
+        <p class="editorial__lead">
+          Passaro Production è uno studio di regia e produzione video.
+          Cortometraggi, formati verticali, branded content: dalla scrittura
+          al montaggio finale.
+        </p>
+        <p class="editorial__body">
+          Lavoriamo su storie brevi e dirette, pensate per essere viste fino
+          alla fine. Ogni progetto nasce da un'idea scritta, girata e montata
+          internamente.
+        </p>
+      </div>
+    </div>
+
+    <!-- TESTI SEGNAPOSTO: da riscrivere con il tuo metodo di lavoro reale.
+         La struttura (numero, titolo, spiegazione) resta com'e'. -->
+    <div class="metodo">
+      <div class="metodo__inner">
+        <p class="metodo__occhiello">Come lavoro</p>
+
+        <ol class="metodo__lista">
+          <li class="metodo__voce">
+            <p class="metodo__numero" aria-hidden="true">01</p>
+            <h3 class="metodo__titolo">Prima la storia, poi la macchina.</h3>
+            <p class="metodo__testo">
+              Parto da cosa deve restare a chi guarda. L'attrezzatura e le
+              scelte tecniche vengono dopo, e servono a quello.
+            </p>
+          </li>
+
+          <li class="metodo__voce">
+            <p class="metodo__numero" aria-hidden="true">02</p>
+            <h3 class="metodo__titolo">Scrivo, giro e monto io.</h3>
+            <p class="metodo__testo">
+              Il progetto resta nelle stesse mani dall'inizio alla fine.
+              Niente passaggi di consegne, niente idee che si perdono per strada.
+            </p>
+          </li>
+
+          <li class="metodo__voce">
+            <p class="metodo__numero" aria-hidden="true">03</p>
+            <h3 class="metodo__titolo">Ti faccio vedere mentre procedo.</h3>
+            <p class="metodo__testo">
+              Non sparisco per settimane per poi presentarti il risultato.
+              Guardi il lavoro crescere e correggiamo prima, non alla fine.
+            </p>
+          </li>
+
+          <li class="metodo__voce">
+            <p class="metodo__numero" aria-hidden="true">04</p>
+            <h3 class="metodo__titolo">Consegno pronto per dove andrà.</h3>
+            <p class="metodo__testo">
+              Un video per il cinema, uno per Instagram e uno per una fiera
+              non sono lo stesso file. Ti arriva già nel formato giusto.
+            </p>
+          </li>
+        </ol>
+      </div>
     </div>
   </section>
 
@@ -513,6 +561,27 @@ const TOP_MAX = 10;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setHero(FILMS[0], { play: true });
   });
+
+  /* ------------------------------------------- COMPARSA "COME LAVORO" */
+
+  /* Lo stato di partenza (invisibile) lo mette il JavaScript: se qualcuno
+     ha JavaScript disattivato, i testi restano semplicemente visibili
+     invece di sparire per sempre. */
+  const voci = $$('.metodo__voce');
+  if (voci.length && 'IntersectionObserver' in window
+      && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    voci.forEach((v) => v.classList.add('da-rivelare'));
+
+    const osservatore = new IntersectionObserver((righe) => {
+      righe.forEach((riga) => {
+        if (!riga.isIntersecting) return;
+        riga.target.classList.add('si-vede');
+        osservatore.unobserve(riga.target);   // una volta comparsa, resta
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+
+    voci.forEach((v) => osservatore.observe(v));
+  }
 
   /* ---------------------------------------------------------- INIT */
 
