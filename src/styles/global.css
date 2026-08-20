@@ -623,23 +623,49 @@ body.menu-open .site-header__nav{ display:none; }
   color:rgba(255,255,255,.5);
 }
 
-.metodo__lista{
-  margin:0; padding:0;
-  list-style:none;
+/* L'intestazione resta appesa in alto mentre le schede scorrono sotto. */
+.metodo__intestazione{
+  position:sticky;
+  top:calc(var(--header-h) + 34px);
+  z-index:10;
+  display:flex; align-items:baseline; gap:20px;
+  padding-bottom:38px;
 }
 
-.metodo__voce{
-  padding:0 0 96px;
-}
-.metodo__voce:last-child{ padding-bottom:0; }
-
-.metodo__numero{
-  margin:0 0 26px;
+.metodo__contatore{
+  margin:0;
   font-size:15px; font-weight:500;
   letter-spacing:.18em;
   font-variant-numeric:tabular-nums;
   color:var(--accent);
 }
+/* Solo la cifra che cambia viene rianimata, non tutto il numero. */
+.metodo__cifra{
+  display:inline-block;
+  transition:transform .35s var(--ease), opacity .35s var(--ease);
+}
+.metodo__cifra.cambia{
+  opacity:0;
+  transform:translateY(-8px);
+}
+
+/* LA PILA: ogni scheda si appiccica alla stessa quota. Scorrendo, la
+   successiva sale e copre la precedente grazie allo z-index crescente.
+   Lo sfondo pieno e' indispensabile: senza, si vedrebbero sovrapposte. */
+.metodo__pila{
+  position:relative;
+}
+
+.metodo__scheda{
+  position:sticky;
+  top:calc(var(--header-h) + 112px);
+  min-height:58vh;
+  padding:6px 0 0;
+  background:#0e0e0e;
+}
+/* Anche l'ultima scheda ha bisogno di spazio dopo di se', altrimenti la
+   sezione finisce prima che arrivi in cima e non ha mai il suo turno. */
+.metodo__scheda:last-child{ min-height:52vh; }
 
 .metodo__titolo{
   margin:0 0 22px;
@@ -660,31 +686,43 @@ body.menu-open .site-header__nav{ display:none; }
   color:rgba(255,255,255,.62);
 }
 
-/* Comparsa dal basso mentre si scorre. Lo stato di partenza lo mette il
-   JavaScript, cosi' senza JavaScript i testi restano semplicemente visibili
-   invece di sparire per sempre. */
-.metodo__voce.da-rivelare{
-  opacity:0;
-  transform:translateY(26px);
-}
-.metodo__voce.si-vede{
-  opacity:1;
-  transform:none;
-  transition:opacity .7s var(--ease), transform .7s var(--ease);
-}
-
+/* Chi ha chiesto meno animazioni riceve l'elenco semplice, non la pila:
+   le schede appiccicate sono un effetto legato allo scorrimento. */
 @media (prefers-reduced-motion: reduce){
-  .metodo__voce.da-rivelare{ opacity:1; transform:none; }
+  .metodo__intestazione{ position:static; }
+  .metodo__scheda{
+    position:static;
+    min-height:0;
+    padding-bottom:56px;
+  }
 }
 
 @media (max-width:760px){
-  .metodo{ padding:64px 0 72px; }
+  .metodo{ padding:60px 0 68px; }
   .metodo__inner{ padding:0 18px; }
-  .metodo__occhiello{ margin-bottom:44px; font-size:11px; }
-  .metodo__voce{ padding-bottom:58px; }
-  .metodo__numero{ margin-bottom:16px; font-size:13px; }
-  .metodo__titolo{ margin-bottom:14px; max-width:none; }
+  .metodo__intestazione{
+    top:calc(var(--header-h) + 16px);
+    gap:14px;
+    padding-bottom:24px;
+  }
+  .metodo__occhiello{ font-size:11px; letter-spacing:.2em; }
+  .metodo__contatore{ font-size:13px; }
+  .metodo__scheda{
+    top:calc(var(--header-h) + 74px);
+    min-height:52vh;
+  }
+  .metodo__titolo{ max-width:none; }
   .metodo__testo{ max-width:none; }
+}
+
+/* Schermo basso in orizzontale: con 58vh di scheda non ci starebbe nulla. */
+@media (max-height:560px) and (orientation:landscape){
+  .metodo{ padding:44px 0 48px; }
+  .metodo__intestazione{ top:calc(var(--header-h) + 10px); padding-bottom:16px; }
+  .metodo__scheda{
+    top:calc(var(--header-h) + 58px);
+    min-height:78vh;
+  }
 }
 
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
