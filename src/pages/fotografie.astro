@@ -216,6 +216,10 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
     const anello = $('#anello');
     let mossoDi = 0;
 
+    /* Viene riempita piu' sotto, quando il visore e' pronto: serve alla
+       giostra per aprire una foto senza dipendere dall'evento click. */
+    let apriVisore = null;
+
     if (scena && anello && carte.length) {
       const passo = 360 / N;
       const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -284,8 +288,13 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
 
       const GRADI_PER_PIXEL = 0.28;
       let xPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0;
+      let cartaPremuta = null;
 
       scena.addEventListener('pointerdown', (e) => {
+        /* Va letta ADESSO: da qui in poi la cattura del puntatore fara'
+           risultare la scena come bersaglio di tutti gli eventi. */
+        cartaPremuta = e.target.closest ? e.target.closest('.giostra__carta') : null;
+
         trascinando = true;
         mossoDi = 0;
         xPartenza = xUltimo = e.clientX;
@@ -319,6 +328,15 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
         trascinando = false;
         scena.classList.remove('sta-trascinando');
         try { scena.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        /* La foto si apre da qui, non dall'evento click: con la cattura del
+           puntatore attiva il browser ricalcola il bersaglio del click e lo
+           fa finire sul documento, quindi col mouse non arrivava mai alla
+           carta. Si apre solo se il puntatore non ha trascinato. */
+        if (mossoDi < 6 && cartaPremuta && apriVisore) {
+          apriVisore(posizioneDi.get(+cartaPremuta.dataset.indice), cartaPremuta);
+        }
+        cartaPremuta = null;
       }
       scena.addEventListener('pointerup', fineTrascinamento);
       scena.addEventListener('pointercancel', fineTrascinamento);
@@ -404,13 +422,21 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
         if (apertoDa) apertoDa.focus({ preventScroll: true });
       }
 
-      /* Dalla giostra si apre solo se il dito NON ha trascinato, altrimenti
-         ogni giro della ruota spalancherebbe una foto. */
+      /* La giostra apre le foto dal rilascio del puntatore (vedi sopra):
+         qui si passa solo il riferimento alla funzione. */
+      apriVisore = apri;
+
+      /* Le carte restano <button>, quindi da tastiera Invio e Spazio
+         generano un click: quello va gestito, ma solo se non arriva dal
+         puntatore (detail 0 = nessun clic del mouse dietro). */
       carte.forEach((c) => {
-        c.addEventListener('click', () => {
-          if (mossoDi < 6) apri(posizioneDi.get(+c.dataset.indice), c);
+        c.addEventListener('click', (e) => {
+          if (e.detail === 0) apri(posizioneDi.get(+c.dataset.indice), c);
         });
       });
+
+      /* La griglia non usa la cattura del puntatore: li' il click nativo
+         funziona come sempre. */
       scatti.forEach((s) => {
         s.addEventListener('click', () => apri(posizioneDi.get(+s.dataset.indice), s));
       });
