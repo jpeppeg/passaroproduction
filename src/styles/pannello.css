@@ -1,0 +1,177 @@
+/* =========================================================
+   Pannello rotante su asse verticale: un prisma a 5 facce.
+   Ruotando di uno scatto (72 gradi) compare la faccia successiva;
+   ruotando nel verso opposto si torna indietro fino alla prima.
+   ========================================================= */
+
+.pannello{
+  margin-top:var(--header-h);
+  padding:40px 0 70px;
+  overflow:hidden;
+}
+
+.pannello__intro{
+  max-width:var(--wrap);
+  margin:0 auto 32px;
+  padding:0 30px;
+}
+.pannello__occhiello{
+  margin:0;
+  font-size:12px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.24em;
+  color:var(--ink-faint);
+}
+
+/* La prospettiva sta sul contenitore: piu' e' bassa, piu' si percepisce
+   lo spessore del prisma mentre gira. */
+/* La larghezza la calcola il JavaScript tenendo conto dell'ingrandimento
+   prospettico della faccia davanti; qui serve solo un valore di partenza. */
+.pannello__scena{
+  position:relative;
+  width:var(--larghezza-faccia, 430px);
+  height:var(--altezza-faccia, 300px);
+  margin:0 auto;
+  perspective:1700px;
+  cursor:grab;
+  touch-action:pan-y;      /* il dito puo' ancora scorrere la pagina */
+  user-select:none;
+  -webkit-user-select:none;
+}
+.pannello__scena.sta-girando{ cursor:grabbing; }
+
+.pannello__prisma{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transform:rotateY(var(--rotazione, 0deg));
+  will-change:transform;
+}
+/* Lo scatto fra una faccia e l'altra: durante il trascinamento viene tolto,
+   cosi' il pannello segue il dito senza ritardo. */
+.pannello__prisma.scatta{
+  transition:transform .72s cubic-bezier(.2,.75,.25,1);
+}
+
+/* Ogni faccia e' ruotata del suo passo e spinta in fuori sull'apotema:
+   messe insieme formano le pareti di un prisma pentagonale. */
+.pannello__faccia{
+  position:absolute;
+  inset:0;
+  margin:0;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:38px 44px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  transform:
+    rotateY(calc(var(--i) * var(--passo, 72deg)))
+    translateZ(var(--apotema, 385px));
+  /* Senza questo si vedrebbero in trasparenza anche le facce che in quel
+     momento danno le spalle a chi guarda. */
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+
+.pannello__etichetta{
+  margin:0 0 18px;
+  font-size:12px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.22em;
+  color:var(--ink-faint);
+}
+.pannello__etichetta span{
+  margin-left:14px;
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  color:var(--accent);
+}
+
+.pannello__titolo{
+  margin:0 0 14px;
+  font-size:clamp(21px, 2.4vw, 31px);
+  font-weight:200;
+  line-height:1.26;
+  letter-spacing:-.01em;
+  color:var(--ink);
+}
+
+.pannello__testo{
+  margin:0;
+  font-size:16px;
+  font-weight:300;
+  line-height:1.62;
+  color:var(--ink-soft);
+}
+
+/* =========================================================
+   COMANDI
+   ========================================================= */
+
+.pannello__comandi{
+  display:flex; align-items:center; justify-content:center;
+  gap:26px;
+  margin-top:38px;
+}
+
+.pannello__freccia{
+  width:44px; height:44px;
+  display:grid; place-items:center;
+  border:1px solid var(--ink);
+  border-radius:50%;
+  color:var(--ink);
+  background:none;
+  cursor:pointer;
+  transition:background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), opacity .25s var(--ease);
+}
+.pannello__freccia:hover:not(:disabled){ background:var(--ink); color:var(--paper); }
+.pannello__freccia:disabled{ border-color:var(--line); color:var(--ink-faint); cursor:default; }
+.pannello__freccia svg{
+  width:15px; height:15px;
+  fill:none; stroke:currentColor; stroke-width:1.5;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+
+.pannello__conta{
+  margin:0;
+  min-width:66px;
+  text-align:center;
+  font-size:13px; font-weight:400;
+  letter-spacing:.2em;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink-soft);
+}
+
+.pannello__aiuto{
+  margin:22px auto 0;
+  text-align:center;
+  font-size:11px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.22em;
+  color:var(--ink-faint);
+  transition:opacity .4s var(--ease);
+}
+.pannello__aiuto.sparisci{ opacity:0; }
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width:760px){
+  .pannello{ padding:26px 0 50px; }
+  .pannello__intro{ padding:0 18px; margin-bottom:22px; }
+  /* niente larghezza fissa qui: la calcola il JavaScript tenendo conto
+     dell'ingrandimento prospettico, altrimenti la faccia sborda */
+  .pannello__faccia{ padding:26px 24px; }
+  .pannello__testo{ font-size:15px; }
+  .pannello__comandi{ margin-top:28px; gap:18px; }
+  .pannello__freccia{ width:40px; height:40px; }
+}
+
+@media (max-height:560px) and (orientation:landscape){
+  .pannello{ padding:16px 0 30px; }
+  .pannello__intro{ margin-bottom:14px; }
+  .pannello__comandi{ margin-top:20px; }
+  .pannello__aiuto{ margin-top:14px; }
+}
+
+/* Chi ha chiesto meno animazioni riceve lo scatto immediato, senza rotazione. */
+@media (prefers-reduced-motion: reduce){
+  .pannello__prisma.scatta{ transition:none; }
+}

@@ -1,0 +1,241 @@
+---
+import '../styles/global.css';
+import '../styles/pannello.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+/* PAGINA DI PROVA: non e' collegata al menu, ci si arriva solo scrivendo
+   /pannello. Serve a valutare il pannello rotante prima di decidere se
+   sostituirlo alle schede impilate dello Studio. */
+
+const FACCE = [
+  {
+    etichetta: 'Studio',
+    titolo: 'Regia e produzione video.',
+    testo: "Cortometraggi, formati verticali, branded content: dalla scrittura al montaggio finale, tutto dentro lo stesso studio.",
+  },
+  {
+    etichetta: 'Come lavoro',
+    titolo: 'Prima la storia, poi la macchina.',
+    testo: "Parto da cosa deve restare a chi guarda. L'attrezzatura e le scelte tecniche vengono dopo, e servono a quello.",
+  },
+  {
+    etichetta: 'Come lavoro',
+    titolo: 'Scrivo, giro e monto io.',
+    testo: "Il progetto resta nelle stesse mani dall'inizio alla fine. Niente passaggi di consegne, niente idee che si perdono per strada.",
+  },
+  {
+    etichetta: 'Come lavoro',
+    titolo: 'Ti faccio vedere mentre procedo.',
+    testo: 'Non sparisco per settimane per poi presentarti il risultato. Guardi il lavoro crescere e correggiamo prima, non alla fine.',
+  },
+  {
+    etichetta: 'Come lavoro',
+    titolo: 'Consegno pronto per dove andrà.',
+    testo: 'Un video per il cinema, uno per Instagram e uno per una fiera non sono lo stesso file. Ti arriva già nel formato giusto.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pannello rotante — prova</title>
+<meta name="robots" content="noindex" />
+
+<link rel="icon" href="/assets/logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<SiteHeader attiva="studio" ricerca={false} />
+
+<main id="main">
+  <section class="pannello" aria-labelledby="pannelloHead">
+    <div class="pannello__intro">
+      <h1 class="pannello__occhiello" id="pannelloHead">Pannello rotante — prova</h1>
+    </div>
+
+    <div class="pannello__scena" id="scena">
+      <div class="pannello__prisma scatta" id="prisma">
+        {FACCE.map((f, i) => (
+          <article class="pannello__faccia" style={`--i:${i}`} data-faccia={i}>
+            <p class="pannello__etichetta">
+              {f.etichetta} <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            </p>
+            <h2 class="pannello__titolo">{f.titolo}</h2>
+            <p class="pannello__testo">{f.testo}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <div class="pannello__comandi">
+      <button class="pannello__freccia" id="indietro" aria-label="Faccia precedente" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,4 7,12 15,20"></polyline></svg>
+      </button>
+      <p class="pannello__conta" id="conta" aria-live="polite">1 / 5</p>
+      <button class="pannello__freccia" id="avanti" aria-label="Faccia successiva">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,4 17,12 9,20"></polyline></svg>
+      </button>
+    </div>
+
+    <p class="pannello__aiuto" id="aiuto">Trascina per ruotare il pannello</p>
+  </section>
+</main>
+
+<SiteFooter />
+
+<script>
+  import { syncHeaderH } from '../scripts/chrome.js';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  const scena  = $('#scena');
+  const prisma = $('#prisma');
+  const facce  = $$('.pannello__faccia');
+
+  if (scena && prisma && facce.length) {
+    const N = facce.length;
+    const PASSO = 360 / N;               // 72 gradi per una faccia
+    let faccia = 0;                      // 0..N-1
+    let trascinando = false;
+
+    const indietro = $('#indietro');
+    const avanti   = $('#avanti');
+    const conta    = $('#conta');
+
+    /* Il raggio del prisma si ricava dall'apotema del poligono regolare:
+       con questa distanza le facce combaciano sugli spigoli, ne' aperte
+       ne' compenetrate, qualunque sia il numero di facce. */
+    const PROSPETTIVA = 1700;            // deve combaciare con la CSS
+
+    function calcolaMisure() {
+      const disponibile = innerWidth - (innerWidth <= 760 ? 36 : 60);
+
+      /* La faccia davanti e' spinta verso chi guarda di un apotema, quindi la
+         prospettiva la INGRANDISCE: a occhio risulta piu' larga di quanto e'
+         in CSS e sbordava dallo schermo. Qui si parte dalla larghezza che
+         deve avere UNA VOLTA PROIETTATA e si ricava quella da assegnare.
+           k = apotema per unita' di larghezza
+           proiettata = L * P / (P - k*L)  ->  L = A*P / (P + A*k)          */
+      const k = 0.5 / Math.tan(Math.PI / N);
+      const largo = Math.min(560, Math.floor((disponibile * PROSPETTIVA) / (PROSPETTIVA + disponibile * k)));
+      const alto  = innerWidth <= 760 ? 320 : 300;
+      const apotema = (largo / 2) / Math.tan(Math.PI / N);
+
+      scena.style.setProperty('--larghezza-faccia', largo + 'px');
+      scena.style.setProperty('--altezza-faccia', alto + 'px');
+      facce.forEach((f) => {
+        f.style.setProperty('--apotema', Math.round(apotema) + 'px');
+        f.style.setProperty('--passo', PASSO + 'deg');
+      });
+    }
+
+    function mostra(n, animato = true) {
+      faccia = Math.max(0, Math.min(n, N - 1));
+      prisma.classList.toggle('scatta', animato);
+      /* Ruotare il prisma all'indietro porta davanti la faccia scelta. */
+      prisma.style.setProperty('--rotazione', (-faccia * PASSO) + 'deg');
+
+      conta.textContent = `${faccia + 1} / ${N}`;
+      indietro.disabled = faccia === 0;
+      avanti.disabled = faccia === N - 1;
+
+      /* Solo la faccia davanti resta leggibile dagli screen reader e
+         raggiungibile col Tab: le altre in quel momento non esistono. */
+      facce.forEach((f, i) => {
+        f.setAttribute('aria-hidden', i === faccia ? 'false' : 'true');
+        f.inert = i !== faccia;
+      });
+    }
+
+    const avantiDiUno = () => mostra(faccia + 1);
+    const indietroDiUno = () => mostra(faccia - 1);
+
+    avanti.addEventListener('click', avantiDiUno);
+    indietro.addEventListener('click', indietroDiUno);
+
+    /* ------------------------------------------ TRASCINAMENTO */
+
+    let xPartenza = 0, mossoDi = 0;
+    const SOGLIA = 55;                   // pixel oltre i quali lo scatto parte
+
+    scena.addEventListener('pointerdown', (e) => {
+      trascinando = true;
+      mossoDi = 0;
+      xPartenza = e.clientX;
+      prisma.classList.remove('scatta');  // segue il dito senza ritardo
+      scena.classList.add('sta-girando');
+      scena.setPointerCapture(e.pointerId);
+      $('#aiuto')?.classList.add('sparisci');
+    });
+
+    scena.addEventListener('pointermove', (e) => {
+      if (!trascinando) return;
+      mossoDi = e.clientX - xPartenza;
+
+      /* Anteprima: il pannello segue il dito, ma non oltre mezzo scatto
+         e non oltre i due capi, cosi' non si sfila dalla sequenza. */
+      let anteprima = -faccia * PASSO + Math.max(-PASSO, Math.min(PASSO, mossoDi * 0.32));
+      const limiteBasso = -(N - 1) * PASSO - PASSO * 0.35;
+      const limiteAlto = PASSO * 0.35;
+      anteprima = Math.max(limiteBasso, Math.min(limiteAlto, anteprima));
+      prisma.style.setProperty('--rotazione', anteprima.toFixed(2) + 'deg');
+    });
+
+    function fine(e) {
+      if (!trascinando) return;
+      trascinando = false;
+      scena.classList.remove('sta-girando');
+      try { scena.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      /* Trascinando verso sinistra si va avanti, verso destra si torna
+         indietro. Sotto la soglia il pannello rientra sulla faccia corrente. */
+      if (mossoDi <= -SOGLIA) mostra(faccia + 1);
+      else if (mossoDi >= SOGLIA) mostra(faccia - 1);
+      else mostra(faccia);
+    }
+    scena.addEventListener('pointerup', fine);
+    scena.addEventListener('pointercancel', fine);
+
+    /* ------------------------------------------------ TASTIERA */
+
+    scena.setAttribute('tabindex', '0');
+    scena.setAttribute('role', 'group');
+    scena.setAttribute('aria-label', 'Pannello rotante: usa le frecce per cambiare faccia');
+    scena.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); avantiDiUno(); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); indietroDiUno(); }
+    });
+
+    /* Solo lo scorrimento orizzontale ruota: quello verticale deve restare
+       libero di scorrere la pagina. Con una pausa fra uno scatto e l'altro,
+       altrimenti un solo gesto del trackpad ne farebbe partire cinque. */
+    let ultimoScatto = 0;
+    scena.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      const ora = performance.now();
+      if (ora - ultimoScatto < 420) return;
+      ultimoScatto = ora;
+      if (e.deltaX > 12) avantiDiUno();
+      else if (e.deltaX < -12) indietroDiUno();
+      $('#aiuto')?.classList.add('sparisci');
+    }, { passive: false });
+
+    calcolaMisure();
+    window.addEventListener('resize', calcolaMisure);
+    mostra(0, false);
+  }
+
+  syncHeaderH();
+</script>
+
+</body>
+</html>
