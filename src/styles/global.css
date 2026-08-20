@@ -610,20 +610,24 @@ body.menu-open .site-header__nav{ display:none; }
 
 .metodo{
   position:relative;
-  margin-top:54px;
 }
 
 /* Ogni scheda si aggancia alla stessa quota; la successiva sale e copre
    la precedente grazie allo z-index crescente. Il fondo bianco pieno e'
-   quello che nasconde la scheda sotto. */
+   quello che nasconde la scheda sotto.
+
+   min-height fa due mestieri insieme: e' l'altezza della scheda a schermo
+   ED e' quanto bisogna scorrere prima che arrivi la successiva. Tenuta
+   bassa e in pixel (non in vh) la sezione resta compatta come il vecchio
+   blocco Studio, e le schede si scambiano in fretta. */
 .metodo__scheda{
   position:sticky;
-  top:calc(var(--header-h) + 56px);
-  min-height:56vh;
+  top:calc(var(--header-h) + 40px);
+  min-height:300px;
   padding-top:4px;
   background:var(--paper);
 }
-.metodo__scheda:last-child{ min-height:50vh; }
+.metodo__scheda:last-child{ min-height:auto; }
 
 /* Il testo della scheda sotto non viene tagliato da una linea netta: questa
    sfumatura sta SOPRA il bordo della scheda e lo fa dissolvere nel bianco. */
@@ -632,8 +636,8 @@ body.menu-open .site-header__nav{ display:none; }
   position:absolute;
   left:0; right:0;
   bottom:100%;
-  height:76px;
-  background:linear-gradient(to top, var(--paper) 12%, rgba(255,255,255,0));
+  height:44px;
+  background:linear-gradient(to top, var(--paper) 14%, rgba(255,255,255,0));
   pointer-events:none;
 }
 
@@ -685,25 +689,23 @@ body.menu-open .site-header__nav{ display:none; }
 }
 
 @media (max-width:760px){
-  .metodo{ margin-top:40px; }
   .metodo__scheda{
-    top:calc(var(--header-h) + 26px);
-    min-height:50vh;
+    top:calc(var(--header-h) + 22px);
+    min-height:268px;
   }
-  .metodo__scheda::before{ height:56px; }
+  .metodo__scheda::before{ height:36px; }
   .metodo__etichetta{ margin-bottom:14px; font-size:11px; letter-spacing:.2em; }
   .metodo__titolo{ max-width:none; }
   .metodo__testo{ max-width:none; font-size:15px; }
 }
 
-/* Schermo basso in orizzontale: 56vh di scheda lascerebbe fuori il testo. */
+/* Schermo basso in orizzontale: la scheda deve comunque entrare fra header
+   e fondo, quindi si accorcia ancora. */
 @media (max-height:560px) and (orientation:landscape){
-  .metodo{ margin-top:30px; }
   .metodo__scheda{
-    top:calc(var(--header-h) + 18px);
-    min-height:82vh;
+    top:calc(var(--header-h) + 14px);
+    min-height:230px;
   }
-  .metodo__scheda:last-child{ min-height:70vh; }
 }
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
 .contact__inner{
