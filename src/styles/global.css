@@ -601,130 +601,110 @@ body.menu-open .site-header__nav{ display:none; }
 }
 
 /* =========================================================
-   COME LAVORO — fascia scura con i punti numerati
+   COME LAVORO — schede che si impilano dentro la sezione Studio
+   ---------------------------------------------------------
+   Non e' una sezione a se': e' il prolungamento dello Studio, sulla
+   stessa carta bianca e con la stessa tipografia. Il testo lungo e'
+   solo diviso in schede che si scambiano scorrendo.
    ========================================================= */
 
 .metodo{
-  background:#0e0e0e;
-  color:#fff;
-  padding:110px 0 120px;
+  position:relative;
+  margin-top:54px;
 }
 
-.metodo__inner{
-  max-width:var(--wrap);
-  margin:0 auto;
-  padding:0 30px;
-}
-
-.metodo__occhiello{
-  margin:0 0 74px;
-  font-size:12px; font-weight:400;
-  text-transform:uppercase; letter-spacing:.26em;
-  color:rgba(255,255,255,.5);
-}
-
-/* L'intestazione resta appesa in alto mentre le schede scorrono sotto. */
-.metodo__intestazione{
+/* Ogni scheda si aggancia alla stessa quota; la successiva sale e copre
+   la precedente grazie allo z-index crescente. Il fondo bianco pieno e'
+   quello che nasconde la scheda sotto. */
+.metodo__scheda{
   position:sticky;
-  top:calc(var(--header-h) + 34px);
-  z-index:10;
-  display:flex; align-items:baseline; gap:20px;
-  padding-bottom:38px;
+  top:calc(var(--header-h) + 56px);
+  min-height:56vh;
+  padding-top:4px;
+  background:var(--paper);
+}
+.metodo__scheda:last-child{ min-height:50vh; }
+
+/* Il testo della scheda sotto non viene tagliato da una linea netta: questa
+   sfumatura sta SOPRA il bordo della scheda e lo fa dissolvere nel bianco. */
+.metodo__scheda::before{
+  content:"";
+  position:absolute;
+  left:0; right:0;
+  bottom:100%;
+  height:76px;
+  background:linear-gradient(to top, var(--paper) 12%, rgba(255,255,255,0));
+  pointer-events:none;
 }
 
-.metodo__contatore{
-  margin:0;
-  font-size:15px; font-weight:500;
-  letter-spacing:.18em;
+/* L'etichetta col numero vive DENTRO la scheda: cosi' scorre insieme al suo
+   testo invece di restare appesa per conto suo. */
+.metodo__etichetta{
+  margin:0 0 20px;
+  font-size:12px; font-weight:400;
+  text-transform:uppercase; letter-spacing:.22em;
+  color:var(--ink-faint);
+}
+.metodo__etichetta span{
+  margin-left:14px;
+  font-weight:500;
   font-variant-numeric:tabular-nums;
   color:var(--accent);
 }
-/* Solo la cifra che cambia viene rianimata, non tutto il numero. */
-.metodo__cifra{
-  display:inline-block;
-  transition:transform .35s var(--ease), opacity .35s var(--ease);
-}
-.metodo__cifra.cambia{
-  opacity:0;
-  transform:translateY(-8px);
-}
 
-/* LA PILA: ogni scheda si appiccica alla stessa quota. Scorrendo, la
-   successiva sale e copre la precedente grazie allo z-index crescente.
-   Lo sfondo pieno e' indispensabile: senza, si vedrebbero sovrapposte. */
-.metodo__pila{
-  position:relative;
-}
-
-.metodo__scheda{
-  position:sticky;
-  top:calc(var(--header-h) + 112px);
-  min-height:58vh;
-  padding:6px 0 0;
-  background:#0e0e0e;
-}
-/* Anche l'ultima scheda ha bisogno di spazio dopo di se', altrimenti la
-   sezione finisce prima che arrivi in cima e non ha mai il suo turno. */
-.metodo__scheda:last-child{ min-height:52vh; }
-
+/* Stessa scala tipografica del resto dello Studio: il titolo riprende il
+   corpo del paragrafo di apertura, il testo quello del corpo. */
 .metodo__titolo{
-  margin:0 0 22px;
-  max-width:22ch;
-  font-size:clamp(30px, 4.4vw, 58px);
-  font-weight:300;
-  line-height:1.08;
-  letter-spacing:-.02em;
-  color:#fff;
+  margin:0 0 16px;
+  max-width:26ch;
+  font-size:clamp(23px, 2.6vw, 34px);
+  font-weight:200;
+  line-height:1.28;
+  letter-spacing:-.01em;
+  color:var(--ink);
 }
 
 .metodo__testo{
   margin:0;
-  max-width:34ch;
-  font-size:clamp(17px, 1.9vw, 25px);
-  font-weight:200;
-  line-height:1.45;
-  color:rgba(255,255,255,.62);
+  max-width:52ch;
+  font-size:16px;
+  font-weight:300;
+  line-height:1.65;
+  color:var(--ink-soft);
 }
 
-/* Chi ha chiesto meno animazioni riceve l'elenco semplice, non la pila:
-   le schede appiccicate sono un effetto legato allo scorrimento. */
+/* Senza scorrimento l'effetto non ha senso: chi ha chiesto meno animazioni
+   riceve le stesse schede come semplice elenco. */
 @media (prefers-reduced-motion: reduce){
-  .metodo__intestazione{ position:static; }
   .metodo__scheda{
     position:static;
     min-height:0;
-    padding-bottom:56px;
+    padding-bottom:44px;
   }
+  .metodo__scheda::before{ display:none; }
 }
 
 @media (max-width:760px){
-  .metodo{ padding:60px 0 68px; }
-  .metodo__inner{ padding:0 18px; }
-  .metodo__intestazione{
-    top:calc(var(--header-h) + 16px);
-    gap:14px;
-    padding-bottom:24px;
-  }
-  .metodo__occhiello{ font-size:11px; letter-spacing:.2em; }
-  .metodo__contatore{ font-size:13px; }
+  .metodo{ margin-top:40px; }
   .metodo__scheda{
-    top:calc(var(--header-h) + 74px);
-    min-height:52vh;
+    top:calc(var(--header-h) + 26px);
+    min-height:50vh;
   }
+  .metodo__scheda::before{ height:56px; }
+  .metodo__etichetta{ margin-bottom:14px; font-size:11px; letter-spacing:.2em; }
   .metodo__titolo{ max-width:none; }
-  .metodo__testo{ max-width:none; }
+  .metodo__testo{ max-width:none; font-size:15px; }
 }
 
-/* Schermo basso in orizzontale: con 58vh di scheda non ci starebbe nulla. */
+/* Schermo basso in orizzontale: 56vh di scheda lascerebbe fuori il testo. */
 @media (max-height:560px) and (orientation:landscape){
-  .metodo{ padding:44px 0 48px; }
-  .metodo__intestazione{ top:calc(var(--header-h) + 10px); padding-bottom:16px; }
+  .metodo{ margin-top:30px; }
   .metodo__scheda{
-    top:calc(var(--header-h) + 58px);
-    min-height:78vh;
+    top:calc(var(--header-h) + 18px);
+    min-height:82vh;
   }
+  .metodo__scheda:last-child{ min-height:70vh; }
 }
-
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
 .contact__inner{
   max-width:var(--wrap-text);

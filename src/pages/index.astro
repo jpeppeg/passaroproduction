@@ -157,67 +157,55 @@ const TOP_MAX = 10;
   </section>
 
   <!-- ============ STUDIO ============ -->
-  <section id="studio" aria-labelledby="studioHead">
-    <div class="editorial">
-      <div class="editorial__inner">
-        <h2 class="section-head__title" id="studioHead">Studio</h2>
-        <p class="editorial__lead">
-          Passaro Production è uno studio di regia e produzione video.
-          Cortometraggi, formati verticali, branded content: dalla scrittura
-          al montaggio finale.
-        </p>
-        <p class="editorial__body">
-          Lavoriamo su storie brevi e dirette, pensate per essere viste fino
-          alla fine. Ogni progetto nasce da un'idea scritta, girata e montata
-          internamente.
-        </p>
-      </div>
-    </div>
+  <section class="editorial" id="studio" aria-labelledby="studioHead">
+    <div class="editorial__inner">
+      <h2 class="section-head__title" id="studioHead">Studio</h2>
+      <p class="editorial__lead">
+        Passaro Production è uno studio di regia e produzione video.
+        Cortometraggi, formati verticali, branded content: dalla scrittura
+        al montaggio finale.
+      </p>
 
-    <!-- TESTI SEGNAPOSTO: da riscrivere con il tuo metodo di lavoro reale.
-         Le schede si impilano scorrendo: ognuna sale e copre la precedente. -->
-    <div class="metodo">
-      <div class="metodo__inner">
-        <div class="metodo__intestazione">
-          <p class="metodo__occhiello">Come lavoro</p>
-          <p class="metodo__contatore" aria-hidden="true">
-            <span>0</span><span class="metodo__cifra" id="metodoCifra">1</span>
+      <!-- Prolungamento dello Studio: invece di un testo lungo, il discorso
+           e' diviso in schede che si scambiano scorrendo. Stessa carta,
+           stessa tipografia del resto della sezione.
+           TESTI SEGNAPOSTO: da riscrivere col tuo metodo reale. -->
+      <div class="metodo">
+        <article class="metodo__scheda" style="z-index:1">
+          <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">01</span></p>
+          <h3 class="metodo__titolo">Prima la storia, poi la macchina.</h3>
+          <p class="metodo__testo">
+            Parto da cosa deve restare a chi guarda. L'attrezzatura e le
+            scelte tecniche vengono dopo, e servono a quello.
           </p>
-        </div>
+        </article>
 
-        <div class="metodo__pila">
-          <article class="metodo__scheda" style="z-index:1">
-            <h3 class="metodo__titolo">Prima la storia, poi la macchina.</h3>
-            <p class="metodo__testo">
-              Parto da cosa deve restare a chi guarda. L'attrezzatura e le
-              scelte tecniche vengono dopo, e servono a quello.
-            </p>
-          </article>
+        <article class="metodo__scheda" style="z-index:2">
+          <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">02</span></p>
+          <h3 class="metodo__titolo">Scrivo, giro e monto io.</h3>
+          <p class="metodo__testo">
+            Il progetto resta nelle stesse mani dall'inizio alla fine.
+            Niente passaggi di consegne, niente idee che si perdono per strada.
+          </p>
+        </article>
 
-          <article class="metodo__scheda" style="z-index:2">
-            <h3 class="metodo__titolo">Scrivo, giro e monto io.</h3>
-            <p class="metodo__testo">
-              Il progetto resta nelle stesse mani dall'inizio alla fine.
-              Niente passaggi di consegne, niente idee che si perdono per strada.
-            </p>
-          </article>
+        <article class="metodo__scheda" style="z-index:3">
+          <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">03</span></p>
+          <h3 class="metodo__titolo">Ti faccio vedere mentre procedo.</h3>
+          <p class="metodo__testo">
+            Non sparisco per settimane per poi presentarti il risultato.
+            Guardi il lavoro crescere e correggiamo prima, non alla fine.
+          </p>
+        </article>
 
-          <article class="metodo__scheda" style="z-index:3">
-            <h3 class="metodo__titolo">Ti faccio vedere mentre procedo.</h3>
-            <p class="metodo__testo">
-              Non sparisco per settimane per poi presentarti il risultato.
-              Guardi il lavoro crescere e correggiamo prima, non alla fine.
-            </p>
-          </article>
-
-          <article class="metodo__scheda" style="z-index:4">
-            <h3 class="metodo__titolo">Consegno pronto per dove andrà.</h3>
-            <p class="metodo__testo">
-              Un video per il cinema, uno per Instagram e uno per una fiera
-              non sono lo stesso file. Ti arriva già nel formato giusto.
-            </p>
-          </article>
-        </div>
+        <article class="metodo__scheda" style="z-index:4">
+          <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">04</span></p>
+          <h3 class="metodo__titolo">Consegno pronto per dove andrà.</h3>
+          <p class="metodo__testo">
+            Un video per il cinema, uno per Instagram e uno per una fiera
+            non sono lo stesso file. Ti arriva già nel formato giusto.
+          </p>
+        </article>
       </div>
     </div>
   </section>
@@ -563,48 +551,8 @@ const TOP_MAX = 10;
     setHero(FILMS[0], { play: true });
   });
 
-  /* ------------------------------------ CONTATORE "COME LAVORO" ---
-     Le schede si impilano da sole col CSS (position:sticky). Qui si tiene
-     solo aggiornato il numero in alto, che deve indicare quella in cima. */
-
-  const schede = $$('.metodo__scheda');
-  const cifra = $('#metodoCifra');
-
-  if (schede.length && cifra) {
-    let attuale = 1;
-    let inAttesa = false;
-
-    function aggiornaNumero() {
-      inAttesa = false;
-
-      /* La quota va letta dal CSS, non dalla posizione della prima scheda:
-         quando la sezione scorre via anche quella si sposta, il confronto
-         salta e l'ultima scheda non veniva mai contata. */
-      const quota = parseFloat(getComputedStyle(schede[0]).top) || 0;
-      let indice = 1;
-      schede.forEach((s, i) => {
-        if (s.getBoundingClientRect().top <= quota + 2) indice = i + 1;
-      });
-
-      if (indice === attuale) return;
-      attuale = indice;
-
-      /* La cifra esce, cambia mentre e' invisibile, e rientra. */
-      cifra.classList.add('cambia');
-      setTimeout(() => {
-        cifra.textContent = String(attuale);
-        cifra.classList.remove('cambia');
-      }, 180);
-    }
-
-    window.addEventListener('scroll', () => {
-      if (inAttesa) return;
-      inAttesa = true;
-      requestAnimationFrame(aggiornaNumero);
-    }, { passive: true });
-
-    aggiornaNumero();
-  }
+  /* Le schede di "Come lavoro" si impilano da sole col CSS (position:sticky)
+     e ognuna porta con se' il proprio numero: qui non serve JavaScript. */
 
   /* ---------------------------------------------------------- INIT */
 
