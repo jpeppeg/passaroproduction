@@ -2,9 +2,11 @@
    Pagina Fotografie: griglia a cascata + visore a schermo intero
    ========================================================= */
 
+/* L'header e' fixed: senza questo margine il titolo e la prima fila di foto
+   finiscono sotto la barra e si vedono tagliati a meta'. */
 .galleria{
   max-width:var(--wrap);
-  margin:0 auto;
+  margin:var(--header-h) auto 0;
   padding:34px 30px 90px;
 }
 
@@ -189,4 +191,13 @@ body.visore-aperto{ overflow:hidden; }
 
 @media (max-width:420px){
   .galleria__griglia{ grid-template-columns:repeat(2, 1fr); gap:8px; }
+}
+
+/* Telefono in orizzontale: e' largo, quindi prendeva tre colonne e ogni foto
+   restava al 30% dello schermo. Con due colonne arriva al 46% e le
+   inquadrature si leggono davvero. */
+@media (max-height:560px) and (orientation:landscape){
+  .galleria{ padding:20px 20px 56px; }
+  .galleria__intro{ margin:14px 0 20px; }
+  .galleria__griglia{ grid-template-columns:repeat(2, 1fr); gap:12px; }
 }
