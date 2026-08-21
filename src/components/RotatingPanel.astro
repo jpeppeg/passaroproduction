@@ -506,6 +506,11 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
       ultimo = ora;
       const prima = angolo;
 
+      /* Rete ultima: se da cinque secondi il puntatore non da' segni di
+         vita, il gesto e' morto. Meglio assestarsi che restare congelati
+         di taglio a giostrare il ciclo per sempre. */
+      if (modo === 'trascino' && ora - ultimoSegnale > 5000) chiudiGesto(null);
+
       if (modo === 'trascino') {
         angolo = angoloDalPuntatore();
 
@@ -620,6 +625,7 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
     let fermavaUnGiro = false;
     let yPartenza = 0, yUltima = 0;
     let angoloPartenza = 0, tPartenza = 0;
+    let ultimoSegnale = 0;        // quando il puntatore si e' fatto sentire
     const campioni = [];          // ultimi 5 movimenti: {t, a}
 
     function angoloDalPuntatore() {
@@ -644,40 +650,29 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
       return (ultimoC.a - rif.a) / dt;
     }
 
-    panel.addEventListener('pointerdown', (e) => {
-      if (RIDOTTO.matches) return;
-      if (e.button !== undefined && e.button !== 0) return;
-      if (puntatore !== null) return;          // un dito alla volta
-      puntatore = e.pointerId;
-      fermavaUnGiro = modo !== 'fermo';
-      altezza = panel.offsetHeight || 1;       // misurata qui, non nel ciclo
-      omega = 0;
-      modo = 'trascino';
-      tPartenza = performance.now();
-      yPartenza = yUltima = e.clientY;
-      angoloPartenza = angolo;
-      campioni.length = 0;
-      campioni.push({ t: tPartenza, a: angolo });
-      panel.classList.add('is-dragging');
-      try { panel.setPointerCapture(e.pointerId); } catch (_) {}
-      avvia();
-    });
+    /* Chiude il gesto in corso. L'evento puo' mancare: succede tutte le
+       volte che il gesto non finisce con un rilascio regolare sul pannello,
+       cioe' tasto lasciato fuori dalla finestra, finestra che perde il
+       fuoco, scheda nascosta, cattura del puntatore portata via dal
+       sistema. In quei casi si assesta sulla faccia piu' vicina senza
+       inerzia, perche' non sappiamo dove il dito fosse arrivato. */
+    function chiudiGesto(e) {
+      if (puntatore === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== puntatore) return;
 
-    panel.addEventListener('pointermove', (e) => {
-      if (modo !== 'trascino' || e.pointerId !== puntatore) return;
-      e.preventDefault();
-      yUltima = e.clientY;
-      campioni.push({ t: performance.now(), a: angoloDalPuntatore() });
-      if (campioni.length > 5) campioni.shift();
-    });
-
-    function chiudiGesto(e, annullato) {
-      if (modo !== 'trascino' || e.pointerId !== puntatore) return;
+      const stavaTrascinando = modo === 'trascino';
+      const id = puntatore;
       puntatore = null;
       panel.classList.remove('is-dragging');
-      try { panel.releasePointerCapture(e.pointerId); } catch (_) {}
+      try { panel.releasePointerCapture(id); } catch (_) {}
 
-      if (annullato) { aggancia(); avvia(); return; }
+      /* Se intanto il comando e' passato a qualcos'altro (un puntino, un
+         bottone) non c'e' nessun gesto da concludere: bastava liberare lo
+         stato, altrimenti il pannello resterebbe sordo a ogni gesto
+         successivo. */
+      if (!stavaTrascinando) return;
+
+      if (!e || e.clientY === undefined) { omega = 0; aggancia(); avvia(); return; }
 
       const spostamento = Math.abs(e.clientY - yPartenza);
       const durata = performance.now() - tPartenza;
@@ -700,8 +695,63 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
       avvia();
     }
 
-    panel.addEventListener('pointerup', (e) => chiudiGesto(e, false));
-    panel.addEventListener('pointercancel', (e) => chiudiGesto(e, true));
+    panel.addEventListener('pointerdown', (e) => {
+      if (RIDOTTO.matches) return;
+      if (e.button !== undefined && e.button !== 0) return;
+
+      if (puntatore !== null) {
+        /* C'e' gia' un dito sul pannello. Se pero' da quel puntatore non
+           arriva piu' niente da un po', il gesto e' rimasto appeso e va
+           sbloccato: senza questo, un solo rilascio perso basterebbe a
+           lasciare il pannello fermo di taglio e sordo per sempre. */
+        if (performance.now() - ultimoSegnale < 400) return;   // secondo dito vero
+        chiudiGesto(null);
+      }
+
+      puntatore = e.pointerId;
+      ultimoSegnale = performance.now();
+      fermavaUnGiro = modo !== 'fermo';
+      altezza = panel.offsetHeight || 1;       // misurata qui, non nel ciclo
+      omega = 0;
+      modo = 'trascino';
+      tPartenza = performance.now();
+      yPartenza = yUltima = e.clientY;
+      angoloPartenza = angolo;
+      campioni.length = 0;
+      campioni.push({ t: tPartenza, a: angolo });
+      panel.classList.add('is-dragging');
+      try { panel.setPointerCapture(e.pointerId); } catch (_) {}
+      avvia();
+    });
+
+    panel.addEventListener('pointermove', (e) => {
+      if (puntatore === null || e.pointerId !== puntatore) return;
+      const scorso = ultimoSegnale;
+      ultimoSegnale = performance.now();
+
+      /* Il tasto non risulta piu' premuto ma il pointerup non e' mai
+         arrivato: e' stato lasciato fuori dalla finestra. Si chiude qui, al
+         primo movimento utile. L'inerzia si conserva solo se il movimento
+         e' appena cessato: piu' in la' i campioni di velocita' sono vecchi
+         e farebbero ripartire il pannello a sorpresa. */
+      if (e.buttons === 0) { chiudiGesto(ultimoSegnale - scorso < 120 ? e : null); return; }
+
+      if (modo !== 'trascino') return;
+      e.preventDefault();
+      yUltima = e.clientY;
+      campioni.push({ t: performance.now(), a: angoloDalPuntatore() });
+      if (campioni.length > 5) campioni.shift();
+    });
+
+    panel.addEventListener('pointerup', chiudiGesto);
+    panel.addEventListener('pointercancel', () => chiudiGesto(null));
+
+    /* Reti di sicurezza: il rilascio non sempre arriva al pannello. */
+    window.addEventListener('pointerup', chiudiGesto, true);
+    window.addEventListener('pointercancel', () => chiudiGesto(null), true);
+    panel.addEventListener('lostpointercapture', () => { if (modo === 'trascino') chiudiGesto(null); });
+    window.addEventListener('blur', () => chiudiGesto(null));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) chiudiGesto(null); });
 
     /* ---------------------------------------------- COMANDI */
 
