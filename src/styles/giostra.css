@@ -63,7 +63,9 @@
 .giostra__carta::after{
   content:"";
   position:absolute; inset:0;
-  background:#fff;
+  /* Dissolve nel fondo della pagina, non nel bianco: col tema nero
+     schiarire le carte lontane sarebbe il contrario di allontanarle. */
+  background:var(--paper);
   opacity:var(--velo, 0);
   pointer-events:none;
 }

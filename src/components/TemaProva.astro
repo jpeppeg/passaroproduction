@@ -1,0 +1,29 @@
+---
+/* =========================================================
+   Interruttore del tema di prova.
+
+   Aggiungendo ?nero a qualunque indirizzo il sito diventa tutto nero,
+   ?bianco lo riporta com'e'. La scelta resta in sessionStorage, quindi
+   vale su tutte le pagine mentre ci si sposta e si azzera chiudendo la
+   scheda.
+
+   Lo script e' is:inline e sta nel head: deve girare PRIMA che la
+   pagina venga disegnata. Con un modulo normale, che aspetta la fine
+   del documento, si vedrebbe un lampo bianco a ogni caricamento.
+   ========================================================= */
+---
+
+<script is:inline>
+  (function () {
+    try {
+      var p = new URLSearchParams(location.search);
+      if (p.has('nero')) sessionStorage.setItem('tema', 'nero');
+      if (p.has('bianco')) sessionStorage.removeItem('tema');
+      if (sessionStorage.getItem('tema') === 'nero') {
+        document.documentElement.dataset.tema = 'nero';
+      }
+    } catch (e) {
+      /* navigazione privata o cookie bloccati: si resta sul tema normale */
+    }
+  })();
+</script>

@@ -255,7 +255,7 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
     transition:opacity .25s ease, background .25s ease, color .25s ease;
   }
   .ctrl:hover:not(:disabled){ background:currentColor; }
-  .ctrl:hover:not(:disabled) svg{ stroke:#fff; }
+  .ctrl:hover:not(:disabled) svg{ stroke:var(--paper); }
   .ctrl:disabled{ opacity:.28; cursor:default; }
   .ctrl svg{
     width:15px; height:15px;

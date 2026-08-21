@@ -4,6 +4,7 @@ import '../styles/galleria.css';
 import '../styles/giostra.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import TemaProva from '../components/TemaProva.astro';
 import { Image, getImage } from 'astro:assets';
 
 /* Le foto vengono lette dalla cartella src/foto/ al momento della build:
@@ -52,6 +53,7 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
      i due margini si sommerebbero. */
   main { padding-top: var(--header-h); }
 </style>
+<TemaProva />
 </head>
 <body>
 

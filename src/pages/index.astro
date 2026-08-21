@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import TemaProva from '../components/TemaProva.astro';
 import RotatingPanel from '../components/RotatingPanel.astro';
 import { getImage } from 'astro:assets';
 import { FILMS, SOCIAL, ratioOf, thumbUrl } from '../data/sito.js';
@@ -74,6 +75,7 @@ const METODO = [
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="preconnect" href="https://i.ytimg.com" />
+<TemaProva />
 </head>
 <body>
 
