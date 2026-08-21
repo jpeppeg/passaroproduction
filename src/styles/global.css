@@ -45,6 +45,24 @@
   --accent:     #d9b483;       /* schiarito: su nero l'oro spento spariva */
 }
 
+/* Il logo in fondo alla pagina e' un file con la colomba scura su fondo
+   bianco, fuso in multiply: sul bianco il fondo del file svanisce e resta
+   la sola colomba. Sul nero quel multiply annullerebbe tutto, perche'
+   moltiplicare per nero da' nero: il logo spariva del tutto.
+
+   Serve il rovescio esatto. invert(1) porta il file al negativo, cioe'
+   colomba chiara su fondo quasi nero, e screen fa svanire il fondo scuro
+   invece di quello chiaro. E' la stessa immagine, letta al contrario. */
+[data-tema="nero"] .site-footer__logo{
+  /* Il contrasto serve a schiacciare il fondo: nel file il bianco e' 254 e
+     non 255, quindi invertito resterebbe un grigio all'1 per cento e col
+     fondo screen si intravedrebbe il rettangolo dell'immagine. Un filo di
+     contrasto lo porta sotto zero, cioe' a nero pieno, senza toccare ne'
+     il bianco della scritta ne' i grigi della colomba. */
+  filter:invert(1) contrast(1.06);
+  mix-blend-mode:screen;
+}
+
 *,*::before,*::after{ box-sizing:border-box; }
 
 /* deve battere le regole display:flex/grid/block piu' sotto */
