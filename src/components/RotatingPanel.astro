@@ -3,18 +3,17 @@
    RotatingPanel — un solo pannello rettangolare appeso a un asse
    ORIZZONTALE che passa per la meta' della sua altezza.
 
-   Si ribalta dall'alto verso il basso come la paletta di un
-   tabellone split-flap. Ha DUE lati fisici ma mostra CINQUE
-   contenuti, e la sequenza non e' ciclica: da 0 a 4 e basta.
+   Due lati fisici, cinque contenuti, sequenza non ciclica da 0 a 4.
+   Il lato FRONT porta sempre e solo indici PARI (0, 2, 4), il lato
+   BACK sempre e solo DISPARI (1, 3), e un lato si riscrive soltanto
+   mentre e' voltato dall'altra parte: nascosto da
+   backface-visibility, lo scambio non si vede mai.
 
-   Regola invariante: il lato FRONT porta sempre e solo indici PARI
-   (0, 2, 4), il lato BACK sempre e solo indici DISPARI (1, 3).
-   Un lato viene riscritto soltanto mentre e' voltato dall'altra
-   parte, quindi nascosto da backface-visibility: lo scambio non e'
-   visibile in nessuna condizione, nemmeno fermando il dito
-   esattamente a 90 gradi.
-
-   L'angolo e' continuo e accumulato: 0 -> 720, senza modulo.
+   Il movimento e' vera fisica: una velocita' angolare che decade per
+   attrito, muri elastici agli estremi e una molla di aggancio. Tutto
+   passa da un unico ciclo a passo temporale reale, mai per
+   fotogramma, cosi' a 120Hz si comporta come a 60Hz. Sul transform
+   non c'e' nessuna transizione CSS.
    ========================================================= */
 
 const { faces = [], label = 'Pannello rotante' } = Astro.props;
@@ -55,6 +54,10 @@ const seconda = faces[1] ?? {};
             </a>
           </div>
         </div>
+
+        <!-- L'ombra a terra sta FUORI dal pannello, cosi' non ruota con lui
+             e resta appoggiata al pavimento come quella di un oggetto vero. -->
+        <div class="shadow" data-ombra aria-hidden="true"></div>
       </div>
 
       <button type="button" class="ctrl" data-next aria-label="Faccia successiva">
@@ -79,7 +82,12 @@ const seconda = faces[1] ?? {};
 </div>
 
 <style>
-  .stage{ width:100%; max-width:820px; margin:0 auto; }
+  .stage{
+    --speculare:1;
+    width:100%;
+    max-width:820px;
+    margin:0 auto;
+  }
 
   .stage__griglia{
     display:flex;
@@ -89,7 +97,7 @@ const seconda = faces[1] ?? {};
   }
 
   .stage__colonna{
-    flex:1 1 auto;
+    flex:0 1 auto;
     min-width:0;
     display:flex;
     flex-direction:column;
@@ -97,22 +105,28 @@ const seconda = faces[1] ?? {};
     gap:16px;
   }
 
-  /* La prospettiva sta sulla cassa, non sulla griglia: cosi' il punto di
-     fuga cade al centro del pannello e non e' spostato dalla colonna
-     dei puntini. */
+  /* La prospettiva sta sulla cassa e non sulla griglia: se stesse sulla
+     griglia il punto di fuga cadrebbe al centro di essa, cioe' spostato
+     di mezza colonna di puntini rispetto al centro del pannello, e la
+     deformazione risulterebbe storta. */
   .cassa{
-    width:100%;
-    perspective:1600px;
+    position:relative;
+    /* Gli stessi 26px che la colonna dei puntini si prende (8 di pallino piu'
+       18 di distacco) vanno tolti qui: a meta' giro la prospettiva allarga il
+       bordo vicino di circa l'8 per cento, e senza questa riserva su schermo
+       stretto il pannello passerebbe sopra i puntini. */
+    width:min(calc(88vw - 26px), 720px);
+    perspective:1400px;
+    perspective-origin:50% 45%;
   }
 
-  /* IL pannello: uno solo, piatto, che si ribalta sul proprio asse
-     orizzontale. Nessuna transizione CSS: l'assestamento e' animato in
-     JavaScript, perche' a ogni fotogramma serve conoscere l'angolo
-     davvero mostrato per decidere quale lato si puo' riscrivere. */
+  /* IL pannello: uno solo, che si ribalta sul proprio asse orizzontale.
+     Nessuna transizione: ogni grado passa dal ciclo di integrazione. */
   .panel{
     position:relative;
     width:100%;
     aspect-ratio:16 / 10;
+    border-radius:24px;
     transform-style:preserve-3d;
     transform-origin:center center;
     transform:rotateX(var(--angle, 0deg));
@@ -122,18 +136,55 @@ const seconda = faces[1] ?? {};
     -webkit-user-select:none;
   }
   .panel.is-dragging{ cursor:grabbing; }
-  .panel:focus-visible{ outline:2px solid currentColor; outline-offset:6px; }
+  .panel:focus-visible{ outline:2px solid currentColor; outline-offset:8px; }
 
   .face{
     position:absolute;
     inset:0;
+    border-radius:24px;
+    overflow:hidden;
     backface-visibility:hidden;
     -webkit-backface-visibility:hidden;
-    overflow:hidden;
     background:#0f0f0f;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.14),
+      0 18px 40px -12px rgba(0,0,0,.55);
   }
-  .face.front{ transform:rotateX(0deg); }
-  .face.back{ transform:rotateX(180deg); }
+
+  /* Le due facce scostate lungo Z danno 6px di spessore, quel tanto che
+     basta per leggere un bordo quando il pannello si mette di taglio.
+     Su entrambe il segno e' positivo: dopo rotateX(180deg) l'asse Z della
+     faccia dietro e' capovolto, quindi va nella direzione opposta. */
+  .face.front{ transform:rotateX(0deg) translateZ(3px); }
+  .face.back{ transform:rotateX(180deg) translateZ(3px); }
+
+  /* Strato speculare: la luce che scorre sul pannello mentre gira. */
+  .face::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    pointer-events:none;
+    background:linear-gradient(160deg,
+      rgba(255,255,255,.20) 0%,
+      rgba(255,255,255,0) 42%,
+      rgba(0,0,0,.16) 100%);
+    opacity:var(--speculare, 1);
+  }
+
+  /* L'ombra a terra: si stringe e si schiarisce quando il pannello e' di
+     taglio, perche' un oggetto messo di profilo copre meno pavimento. */
+  .shadow{
+    position:absolute;
+    left:0; right:0;
+    top:100%;
+    height:14px;
+    pointer-events:none;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.42), transparent 72%);
+    filter:blur(12px);
+    transform:translateY(6px) scaleX(1);
+    transform-origin:center center;
+  }
 
   .face__link{
     display:block;
@@ -147,7 +198,8 @@ const seconda = faces[1] ?? {};
      overflow:hidden lo taglia via del tutto. */
   .face__link:focus-visible{
     outline:2px solid #fff;
-    outline-offset:-4px;
+    outline-offset:-5px;
+    border-radius:20px;
   }
 
   .face__img{
@@ -180,7 +232,9 @@ const seconda = faces[1] ?? {};
     opacity:.78;
   }
 
-  /* ------------------------------------------------ COMANDI */
+  /* ------------------------------------------------ COMANDI
+     Qui le transizioni CSS restano: riguardano colore e opacita' dei
+     comandi, non il movimento del pannello. */
 
   .ctrl{
     width:42px; height:42px;
@@ -220,8 +274,7 @@ const seconda = faces[1] ?? {};
     opacity:.35;
     transition:opacity .25s ease, background .25s ease, transform .25s ease;
   }
-  /* Il pallino si vede piccolo ma si clicca in 24x24, come vuole
-     la soglia minima per un bersaglio tattile. */
+  /* Il pallino si vede piccolo ma si clicca in 24x24. */
   .dot::after{
     content:'';
     position:absolute;
@@ -243,11 +296,9 @@ const seconda = faces[1] ?? {};
     white-space:nowrap;
   }
 
-  /* Con "riduci animazioni" il pannello non si ribalta: il contenuto
-     cambia sul posto con una breve dissolvenza. */
-  @media (prefers-reduced-motion: reduce){
-    .face{ transition:opacity 150ms linear; }
-    .panel{ cursor:default; }
+  @media (max-width:640px){
+    .panel, .face{ border-radius:16px; }
+    .face__link:focus-visible{ border-radius:12px; }
   }
 
   @media (max-width:760px){
@@ -255,34 +306,19 @@ const seconda = faces[1] ?? {};
     .face__body{ padding:20px 20px; }
     .stage__colonna{ gap:12px; }
   }
+
+  /* Con "riduci animazioni": niente fisica, niente sfocatura, niente
+     speculare. Il contenuto cambia sul posto con una dissolvenza. */
+  @media (prefers-reduced-motion: reduce){
+    .face{ transition:opacity 150ms linear; }
+    .face::after{ display:none; }
+    .shadow{ opacity:.34; transform:translateY(6px); }
+    .panel{ cursor:default; }
+  }
 </style>
 
 <script>
   const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* Risolutore di curva di Bezier: serve ad animare in JavaScript con la
-     stessa forma di una transizione CSS cubic-bezier(.16,1,.3,1). */
-  function curva(x1, y1, x2, y2) {
-    const A = (a, b) => 1 - 3 * b + 3 * a;
-    const B = (a, b) => 3 * b - 6 * a;
-    const C = (a) => 3 * a;
-    const val = (t, a, b) => ((A(a, b) * t + B(a, b)) * t + C(a)) * t;
-    const pend = (t, a, b) => 3 * A(a, b) * t * t + 2 * B(a, b) * t + C(a);
-    return (x) => {
-      if (x <= 0) return 0;
-      if (x >= 1) return 1;
-      let t = x;
-      for (let i = 0; i < 8; i++) {
-        const p = pend(t, x1, x2);
-        if (p === 0) break;
-        t -= (val(t, x1, x2) - x) / p;
-        if (t < 0) t = 0; else if (t > 1) t = 1;
-      }
-      return val(t, y1, y2);
-    };
-  }
-  const MOLLA = curva(0.16, 1, 0.3, 1);
-
   const limita = (v, min, max) => (v < min ? min : v > max ? max : v);
 
   document.querySelectorAll('[data-rotating-panel]').forEach((stage) => {
@@ -296,6 +332,7 @@ const seconda = faces[1] ?? {};
     const ANGOLO_MAX = ULTIMO * 180;
 
     const panel = stage.querySelector('[data-panel]');
+    const ombra = stage.querySelector('[data-ombra]');
     const lati = {
       front: stage.querySelector('[data-face="front"]'),
       back: stage.querySelector('[data-face="back"]'),
@@ -305,19 +342,41 @@ const seconda = faces[1] ?? {};
     const dots = [...stage.querySelectorAll('[data-dot]')];
     const annuncio = stage.querySelector('[data-annuncio]');
 
-    /* Le immagini di tutte le facce vanno in cache subito: i due lati
-       fisici si riscrivono, e un'immagine ancora da scaricare
-       comparirebbe come un buco nero a meta' ribaltamento. */
-    facce.forEach((f) => {
-      if (f && f.image) { const im = new Image(); im.src = f.image; }
-    });
+    /* ---------------------------------------------- COSTANTI DELLA FISICA */
 
-    let angolo = 0;      // continuo e accumulato, da 0 a ANGOLO_MAX
-    let indice = 0;      // scatto corrente, ricavato dall'angolo
-    let anim = null;     // assestamento in corso
-    let ciclo = 0;       // handle del requestAnimationFrame
+    const ATTRITO = 0.0028;        // 1/ms: omega *= exp(-ATTRITO * dt)
+    const OMEGA_MAX = 3.0;         // gradi/ms: tetto assoluto al lancio
+    const OMEGA_AGGANCIO = 0.08;   // gradi/ms: sotto questa entra la molla
+    const SPINTA = 0.55;           // gradi/ms iniettati da bottoni e tasti
+    const MURO_CEDE = 0.3;         // quanto si entra nel muro
+    const MURO_RIMBALZA = -0.35;   // quanto torna indietro
+    const DT_MAX = 32;             // ms: taglia i buchi di fotogramma
 
-    /* --------------------------------------------- CONTENUTI */
+    /* La molla di aggancio. Le costanti sono espresse come pulsazione in
+       radianti al millisecondo e smorzamento critico, cosi' il tempo di
+       assestamento non dipende dal frame rate. Poco oltre il critico
+       (2.05 invece di 2) per essere certi che non oscilli mai. */
+    const PULSAZIONE = 0.018;
+    const RIGIDITA = PULSAZIONE * PULSAZIONE;
+    const SMORZAMENTO = 2.05 * PULSAZIONE;
+
+    const OMEGA_SFOCA = 0.9;       // gradi/ms: oltre questa entra la sfocatura
+
+    let angolo = 0;                // gradi accumulati, 0 -> ANGOLO_MAX
+    let omega = 0;                 // gradi al millisecondo
+    let modo = 'fermo';            // fermo | trascino | libera | molla
+    let bersaglio = 0;
+    let indice = 0;
+    let ciclo = 0;
+    let ultimo = 0;
+
+    /* Misurata FUORI dal ciclo: leggere offsetHeight a ogni fotogramma
+       costringerebbe il browser a ricalcolare il layout ogni volta. */
+    let altezza = panel.offsetHeight || 1;
+
+    /* ---------------------------------------------- CONTENUTI */
+
+    facce.forEach((f) => { if (f && f.image) { const im = new Image(); im.src = f.image; } });
 
     function scrivi(lato, i) {
       const el = lati[lato];
@@ -334,33 +393,43 @@ const seconda = faces[1] ?? {};
       el.dataset.idx = String(i);
     }
 
-    /* Il cuore: a ogni fotogramma decide se un lato puo' essere
-       riscritto. Puo' esserlo solo se in questo istante e' voltato
-       dall'altra parte. */
-    function aggiornaFacce() {
-      const k = angolo / 180;
+    /* Decide, per un dato angolo, se un lato puo' essere riscritto: puo'
+       esserlo solo se in quel momento e' voltato dall'altra parte. */
+    function facceA(a) {
+      const k = a / 180;
       const pari = limita(2 * Math.round(k / 2), 0, MAX_PARI);
       const dispari = limita(2 * Math.round((k - 1) / 2) + 1, 1, MAX_DISPARI);
-      const frontVisibile = Math.cos((angolo * Math.PI) / 180) > 0;
+      const frontVisibile = Math.cos((a * Math.PI) / 180) > 0;
 
       if (!frontVisibile && Number(lati.front.dataset.idx) !== pari) scrivi('front', pari);
       if (frontVisibile && Number(lati.back.dataset.idx) !== dispari) scrivi('back', dispari);
 
-      /* La faccia voltata non deve restare raggiungibile col tabulatore ne'
-         essere letta ad alta voce: e' girata dall'altra parte. */
+      /* La faccia voltata esce da tastiera e lettore di schermo. */
       if (lati.front.inert !== !frontVisibile) {
         lati.front.inert = !frontVisibile;
         lati.back.inert = frontVisibile;
       }
     }
 
+    /* Con omega alta un solo fotogramma puo' valere centinaia di gradi. Se
+       quel salto scavalcasse per intero la finestra in cui una faccia e'
+       nascosta, quella faccia resterebbe a vista col contenuto vecchio.
+       Quindi il salto si percorre a tappe da 90 gradi. */
+    function percorri(da, a) {
+      const salto = Math.abs(a - da);
+      if (salto > 90) {
+        const tappe = Math.ceil(salto / 90);
+        for (let i = 1; i < tappe; i++) facceA(da + (a - da) * (i / tappe));
+      }
+      facceA(a);
+    }
+
     function aggiornaComandi() {
       const attivo = document.activeElement;
       prev.disabled = indice === 0;
       next.disabled = indice === ULTIMO;
-      /* Se il bottone che si sta usando si disabilita da solo arrivando in
-         fondo, la messa a fuoco cadrebbe sul body: la si porta sul pannello,
-         che con le frecce resta comandabile. */
+      /* Se il bottone in uso si disabilita da solo arrivando in fondo, la
+         messa a fuoco cadrebbe sul body: la si porta sul pannello. */
       if ((attivo === prev && prev.disabled) || (attivo === next && next.disabled)) panel.focus();
       dots.forEach((d, i) => {
         d.classList.toggle('is-current', i === indice);
@@ -369,74 +438,130 @@ const seconda = faces[1] ?? {};
       if (annuncio) annuncio.textContent = 'Faccia ' + (indice + 1) + ' di ' + facce.length;
     }
 
-    function applica(a) {
-      /* Un dito velocissimo puo' spostare l'angolo di centinaia di gradi in
-         un solo fotogramma. Se quel salto scavalcasse per intero la finestra
-         in cui una faccia e' nascosta, quella faccia non verrebbe mai
-         riscritta e resterebbe a vista col contenuto vecchio. Quindi il
-         salto si percorre a tappe da 90 gradi, aggiornando a ogni tappa. */
-      const salto = Math.abs(a - angolo);
-      if (salto > 90) {
-        const partenza = angolo;
-        const tappe = Math.ceil(salto / 90);
-        for (let i = 1; i < tappe; i++) {
-          angolo = partenza + (a - partenza) * (i / tappe);
-          aggiornaFacce();
+    /* ---------------------------------------------- DISEGNO
+
+       Tutte le scritture di un fotogramma in una sola passata alla fine,
+       e nessuna lettura di geometria: qui non si tocca il layout. */
+
+    function disegna() {
+      const f = Math.abs(Math.cos((angolo * Math.PI) / 180));   // 1 di faccia, 0 di taglio
+
+      panel.style.setProperty('--angle', angolo + 'deg');
+
+      ombra.style.opacity = 0.18 + 0.42 * f;
+      ombra.style.transform = 'translateY(6px) scaleX(' + (0.72 + 0.28 * f) + ')';
+
+      /* La luce si perde mettendosi di taglio, e la sfocatura entra solo
+         oltre una certa velocita'. Il filtro va sulle FACCE e non sul
+         pannello: su un elemento con transform-style preserve-3d un filter
+         appiattisce la scena e il ribaltamento in 3D si rompe. */
+      let filtro = 'brightness(' + (0.62 + 0.38 * f) + ')';
+      const vel = Math.abs(omega);
+      if (vel > OMEGA_SFOCA) filtro += ' blur(' + Math.min(2.2, (vel - OMEGA_SFOCA) * 1.6) + 'px)';
+      lati.front.style.filter = filtro;
+      lati.back.style.filter = filtro;
+
+      stage.style.setProperty('--speculare', 0.35 + 0.65 * f);
+    }
+
+    /* ---------------------------------------------- CICLO */
+
+    function avvia() {
+      if (ciclo) return;
+      panel.style.willChange = 'transform';
+      lati.front.style.willChange = 'filter';
+      lati.back.style.willChange = 'filter';
+      ultimo = performance.now();
+      ciclo = requestAnimationFrame(passo);
+    }
+
+    /* Il livello di compositing non va lasciato allocato a pannello fermo. */
+    function spegni() {
+      if (ciclo) cancelAnimationFrame(ciclo);
+      ciclo = 0;
+      panel.style.willChange = '';
+      lati.front.style.willChange = '';
+      lati.back.style.willChange = '';
+    }
+
+    function passo(ora) {
+      /* Il dt va tenuto nel positivo. I gestori di input girano PRIMA dei
+         callback di requestAnimationFrame nello stesso fotogramma, quindi il
+         performance.now() preso in avvia() puo' essere piu' avanti del
+         timestamp che arriva qui: senza questo taglio il primo passo
+         andrebbe indietro, e a inizio corsa basterebbe per finire sotto zero
+         e far scattare il muro, annullando la spinta appena data. */
+      const dt = Math.min(Math.max(ora - ultimo, 0), DT_MAX);
+      ultimo = ora;
+      const prima = angolo;
+
+      if (modo === 'trascino') {
+        angolo = angoloDalPuntatore();
+
+      } else if (modo === 'libera') {
+        angolo += omega * dt;
+        omega *= Math.exp(-ATTRITO * dt);
+
+        /* Muri elastici: si entra di un terzo e si torna indietro
+           attenuati. Il verso si inverte solo se stava ancora uscendo,
+           altrimenti a ogni fotogramma cambierebbe segno e vibrerebbe.
+
+           Toccato il muro si passa subito alla molla, tenendosi addosso la
+           velocita' invertita: il calcio del rimbalzo si sente, ma la molla
+           lo riassorbe e il pannello resta agganciato alla faccia estrema.
+           Lasciandolo in volo libero, un lancio forte tornerebbe indietro
+           di centinaia di gradi, cioe' di una faccia o due. */
+        if (angolo < 0) {
+          angolo = angolo * MURO_CEDE;
+          if (omega < 0) omega *= MURO_RIMBALZA;
+          aggancia(0);
+        } else if (angolo > ANGOLO_MAX) {
+          angolo = ANGOLO_MAX + (angolo - ANGOLO_MAX) * MURO_CEDE;
+          if (omega > 0) omega *= MURO_RIMBALZA;
+          aggancia(ULTIMO);
+        } else if (Math.abs(omega) < OMEGA_AGGANCIO) {
+          aggancia();
+        }
+
+      } else if (modo === 'molla') {
+        /* Molla critica: il bersaglio non si ricalcola strada facendo, o
+           superata la meta' cambierebbe e il pannello inseguirebbe. */
+        omega += (-(angolo - bersaglio) * RIGIDITA - omega * SMORZAMENTO) * dt;
+        angolo += omega * dt;
+
+        if (Math.abs(bersaglio - angolo) < 0.05 && Math.abs(omega) < 0.001) {
+          angolo = bersaglio;
+          omega = 0;
+          modo = 'fermo';
         }
       }
-      angolo = a;
-      panel.style.setProperty('--angle', a + 'deg');
-      aggiornaFacce();
-      const i = limita(Math.round(a / 180), 0, ULTIMO);
+
+      percorri(prima, angolo);
+
+      const i = limita(Math.round(angolo / 180), 0, ULTIMO);
       if (i !== indice) { indice = i; aggiornaComandi(); }
+
+      disegna();
+
+      if (modo === 'fermo') spegni();
+      else ciclo = requestAnimationFrame(passo);
     }
 
-    /* --------------------------------------------- MOVIMENTO */
-
-    function tick() {
-      let continua = false;
-
-      if (trascinando) {
-        applica(angoloDalPuntatore());
-        campioni.push({ t: performance.now(), a: angolo });
-        if (campioni.length > 12) campioni.shift();
-        continua = true;
-      } else if (anim) {
-        const p = Math.min(1, (performance.now() - anim.t0) / anim.durata);
-        applica(anim.da + (anim.a - anim.da) * MOLLA(p));
-        if (p < 1) continua = true;
-        else { const poi = anim.poi; anim = null; if (poi) poi(); }
-      }
-
-      ciclo = continua || anim ? requestAnimationFrame(tick) : 0;
+    function aggancia(verso) {
+      modo = 'molla';
+      bersaglio = limita(Math.round(angolo / 180), 0, ULTIMO) * 180;
+      if (verso !== undefined) bersaglio = limita(verso, 0, ULTIMO) * 180;
     }
 
-    function avviaCiclo() { if (!ciclo) ciclo = requestAnimationFrame(tick); }
-
-    function anima(bersaglio, durataForzata, poi) {
-      const distanza = Math.abs(bersaglio - angolo);
-      const durata = durataForzata || limita(350 + distanza * 2.2, 350, 900);
-      anim = { da: angolo, a: bersaglio, t0: performance.now(), durata, poi };
-      avviaCiclo();
+    function spingi(direzione) {
+      if (RIDOTTO.matches) { dissolviVerso(indice + direzione); return; }
+      omega = limita(omega + direzione * SPINTA, -OMEGA_MAX, OMEGA_MAX);
+      modo = 'libera';
+      avvia();
     }
 
-    function assesta(i, poi) { anima(limita(i, 0, ULTIMO) * 180, 0, poi); }
+    /* ---------------------------------------------- RIDUCI ANIMAZIONI */
 
-    /* Rimbalzo agli estremi: 8 gradi e ritorno, senza cambiare scatto. */
-    function rimbalza(verso) {
-      if (anim || trascinando) return;
-      const base = angolo;
-      anima(base + verso * 8, 150, () => anima(base, 220));
-    }
-
-    function vaiA(i) {
-      if (RIDOTTO.matches) { dissolviVerso(i); return; }
-      if (i < 0 || i > ULTIMO) { rimbalza(i < 0 ? -1 : 1); return; }
-      assesta(i);
-    }
-
-    /* Con "riduci animazioni" niente ribaltamento: si resta sul fronte e
-       il contenuto si dissolve sul posto. */
     let dissolvendo = false;
     function dissolviVerso(i) {
       if (dissolvendo || i < 0 || i > ULTIMO || i === indice) return;
@@ -452,10 +577,7 @@ const seconda = faces[1] ?? {};
       }, 150);
     }
 
-    /* --------------------------------------------- COLLEGAMENTI
-
-       La navigazione la decidiamo noi: con setPointerCapture attivo il
-       browser sposta il click sul pannello e il link non scatterebbe. */
+    /* ---------------------------------------------- COLLEGAMENTI */
 
     function apri(l, e) {
       const href = l && l.getAttribute('href');
@@ -470,145 +592,133 @@ const seconda = faces[1] ?? {};
       if (!l) return;
       l.addEventListener('click', (e) => {
         /* Con "riduci animazioni" non catturiamo il puntatore, quindi il
-           click arriva al link com'e' giusto: non va intercettato, o il
-           collegamento resterebbe morto. */
+           click arriva al link com'e' giusto e non va intercettato. */
         if (RIDOTTO.matches) return;
         e.preventDefault();
         if (e.detail === 0) apri(l, e);   // attivato da tastiera
       });
     });
 
-    /* --------------------------------------------- TRASCINAMENTO */
+    /* ---------------------------------------------- TRASCINAMENTO */
 
-    const SOGLIA_TOCCO = 8;       // px: sotto questa e' un tocco
-    const DURATA_TOCCO = 200;     // ms: e sotto questa
-    const RESISTENZA = 0.25;      // quanto passa oltre gli estremi
-    const TETTO_OLTRE = 45;       // gradi massimi oltre gli estremi
-    const V_COLPETTO = 0.4;       // gradi/ms oltre cui e' un colpetto
+    const SOGLIA_TOCCO = 8;       // px
+    const DURATA_TOCCO = 200;     // ms
     const FINESTRA = 80;          // ms su cui si misura la velocita'
 
-    let trascinando = false;
-    let puntatore = null;         // un dito alla volta: gli altri si ignorano
-    let fermavaUnGiro = false;    // il tocco serviva solo a bloccare il moto
+    let puntatore = null;
+    let fermavaUnGiro = false;
     let yPartenza = 0, yUltima = 0;
-    let angoloPartenza = 0, indicePartenza = 0, tPartenza = 0;
-    const campioni = [];
+    let angoloPartenza = 0, tPartenza = 0;
+    const campioni = [];          // ultimi 5 movimenti: {t, a}
 
     function angoloDalPuntatore() {
-      const altezza = panel.offsetHeight || 1;
       const gradiPerPixel = 180 / altezza;
-      /* Verso l'alto si avanza: dy negativo deve far crescere l'angolo. */
+      /* Verso l'alto si avanza: dy negativo fa crescere l'angolo. */
       const grezzo = angoloPartenza - (yUltima - yPartenza) * gradiPerPixel;
-      /* Oltre gli estremi si va a un quarto della corsa e comunque mai oltre
-         45 gradi: superati i 90 il pannello mostrerebbe l'altra faccia, cioe'
-         una sesta scheda che non esiste. */
-      if (grezzo < 0) return -Math.min(TETTO_OLTRE, -grezzo * RESISTENZA);
-      if (grezzo > ANGOLO_MAX) return ANGOLO_MAX + Math.min(TETTO_OLTRE, (grezzo - ANGOLO_MAX) * RESISTENZA);
+      if (grezzo < 0) return grezzo * MURO_CEDE;
+      if (grezzo > ANGOLO_MAX) return ANGOLO_MAX + (grezzo - ANGOLO_MAX) * MURO_CEDE;
       return grezzo;
     }
 
     function velocita() {
       if (campioni.length < 2) return 0;
-      const ultimo = campioni[campioni.length - 1];
+      const ultimoC = campioni[campioni.length - 1];
       let rif = campioni[0];
       for (let i = campioni.length - 2; i >= 0; i--) {
         rif = campioni[i];
-        if (ultimo.t - campioni[i].t >= FINESTRA) break;
+        if (ultimoC.t - campioni[i].t >= FINESTRA) break;
       }
-      const dt = ultimo.t - rif.t;
+      const dt = ultimoC.t - rif.t;
       if (dt <= 0) return 0;
-      return (ultimo.a - rif.a) / dt;   // gradi al millisecondo
-    }
-
-    function rilascia() {
-      const v = velocita();
-      const proiettato = angolo + v * 180;
-      let scatto = Math.round(proiettato / 180);
-
-      /* L'inerzia puo' portare al massimo UNO scatto oltre quello di
-         partenza. Se pero' e' stato il dito ad andare piu' in la', si
-         resta dove il dito e' arrivato: cosi' un colpetto vale sempre
-         uno scatto solo, mentre un trascinamento lungo li conta tutti. */
-      const scattoDelDito = limita(Math.round(angolo / 180), 0, ULTIMO);
-      const tetto = Math.max(indicePartenza + 1, scattoDelDito);
-      const pavimento = Math.min(indicePartenza - 1, scattoDelDito);
-      scatto = limita(scatto, pavimento, tetto);
-
-      /* Un colpetto secco deve valere uno scatto anche se corto. */
-      if (Math.abs(v) > V_COLPETTO && scatto === indicePartenza) {
-        scatto = indicePartenza + (v > 0 ? 1 : -1);
-      }
-
-      assesta(limita(scatto, 0, ULTIMO));
+      return (ultimoC.a - rif.a) / dt;
     }
 
     panel.addEventListener('pointerdown', (e) => {
       if (RIDOTTO.matches) return;
       if (e.button !== undefined && e.button !== 0) return;
-      if (puntatore !== null) return;    // c'e' gia' un dito sul pannello
+      if (puntatore !== null) return;          // un dito alla volta
       puntatore = e.pointerId;
-      fermavaUnGiro = anim !== null;
-      anim = null;                       // il dito interrompe l'assestamento
-      trascinando = true;
+      fermavaUnGiro = modo !== 'fermo';
+      altezza = panel.offsetHeight || 1;       // misurata qui, non nel ciclo
+      omega = 0;
+      modo = 'trascino';
       tPartenza = performance.now();
       yPartenza = yUltima = e.clientY;
       angoloPartenza = angolo;
-      indicePartenza = indice;
       campioni.length = 0;
       campioni.push({ t: tPartenza, a: angolo });
       panel.classList.add('is-dragging');
       try { panel.setPointerCapture(e.pointerId); } catch (_) {}
-      avviaCiclo();
+      avvia();
     });
 
     panel.addEventListener('pointermove', (e) => {
-      if (!trascinando || e.pointerId !== puntatore) return;
+      if (modo !== 'trascino' || e.pointerId !== puntatore) return;
       e.preventDefault();
       yUltima = e.clientY;
+      campioni.push({ t: performance.now(), a: angoloDalPuntatore() });
+      if (campioni.length > 5) campioni.shift();
     });
 
     function chiudiGesto(e, annullato) {
-      if (!trascinando || e.pointerId !== puntatore) return;
-      trascinando = false;
+      if (modo !== 'trascino' || e.pointerId !== puntatore) return;
       puntatore = null;
       panel.classList.remove('is-dragging');
       try { panel.releasePointerCapture(e.pointerId); } catch (_) {}
 
-      if (annullato) { assesta(indicePartenza); return; }
+      if (annullato) { aggancia(); avvia(); return; }
 
       const spostamento = Math.abs(e.clientY - yPartenza);
       const durata = performance.now() - tPartenza;
 
       if (spostamento < SOGLIA_TOCCO && durata < DURATA_TOCCO) {
-        assesta(indicePartenza);
-        /* Se il pannello stava girando, questo tocco serviva a fermarlo:
-           non e' una richiesta di aprire il collegamento. */
+        aggancia();
+        avvia();
+        /* Se il pannello stava girando, il tocco serviva a fermarlo: non e'
+           una richiesta di aprire il collegamento. */
         if (fermavaUnGiro) return;
         const lato = Math.cos((angolo * Math.PI) / 180) > 0 ? 'front' : 'back';
         apri(lati[lato].querySelector('[data-link]'), e);
         return;
       }
-      rilascia();
+
+      /* Nessun aggancio a un solo scatto: la velocita' del gesto decide
+         quante facce si attraversano. */
+      omega = limita(velocita(), -OMEGA_MAX, OMEGA_MAX);
+      modo = 'libera';
+      avvia();
     }
 
     panel.addEventListener('pointerup', (e) => chiudiGesto(e, false));
     panel.addEventListener('pointercancel', (e) => chiudiGesto(e, true));
 
-    /* --------------------------------------------- COMANDI */
+    /* ---------------------------------------------- COMANDI */
 
-    next.addEventListener('click', () => vaiA(indice + 1));
-    prev.addEventListener('click', () => vaiA(indice - 1));
+    next.addEventListener('click', () => spingi(1));
+    prev.addEventListener('click', () => spingi(-1));
 
     dots.forEach((d, i) => {
-      d.addEventListener('click', () => { if (i !== indice) vaiA(i); });
+      d.addEventListener('click', () => {
+        if (i === indice) return;
+        if (RIDOTTO.matches) { dissolviVerso(i); return; }
+        omega = 0;
+        aggancia(i);
+        avvia();
+      });
     });
 
     panel.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown') { e.preventDefault(); vaiA(indice + 1); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); vaiA(indice - 1); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); spingi(1); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); spingi(-1); }
     });
 
-    aggiornaFacce();
+    /* L'altezza serve per la conversione pixel/gradi: si rimisura quando
+       il pannello cambia taglia, non a ogni fotogramma. */
+    const osserva = new ResizeObserver(() => { altezza = panel.offsetHeight || 1; });
+    osserva.observe(panel);
+
+    facceA(angolo);
     aggiornaComandi();
+    disegna();
   });
 </script>
