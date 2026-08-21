@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import RotatingPanel from '../components/RotatingPanel.astro';
+import { getImage } from 'astro:assets';
 import { FILMS, SOCIAL, ratioOf, thumbUrl } from '../data/sito.js';
 
 /* L'elenco dei video vive in src/data/sito.js, condiviso con le altre pagine.
@@ -15,6 +17,43 @@ const hero = FILMS[0];
    puo' pescare da tutto l'archivio, e chi ha JavaScript disattivato vede
    comunque i primi dieci in ordine di lista. */
 const TOP_MAX = 10;
+
+/* Le cinque schede dello Studio stanno dentro UN pannello che si ribalta.
+   Prima erano cinque riquadri impilati che si scambiavano scorrendo: i testi
+   sono gli stessi, cambia il modo di sfogliarli. Non portano da nessuna
+   parte, quindi non sono collegamenti. */
+const moduliFoto = import.meta.glob('../foto/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,avif}', { eager: true });
+const scatti = Object.entries(moduliFoto)
+  .sort(([a], [b]) => a.localeCompare(b, 'it', { numeric: true, sensitivity: 'base' }))
+  .map(([, mod]) => mod.default)
+  .slice(0, 5);
+
+const sfondi = await Promise.all(
+  scatti.map((s) => getImage({ src: s, width: 1200, format: 'webp', quality: 80 }))
+);
+
+const METODO = [
+  {
+    title: 'Regia e produzione video.',
+    subtitle: 'Cortometraggi, formati verticali, branded content: dalla scrittura al montaggio finale, tutto dentro lo stesso studio.',
+  },
+  {
+    title: 'Prima la storia, poi la macchina.',
+    subtitle: "Parto da cosa deve restare a chi guarda. L'attrezzatura e le scelte tecniche vengono dopo, e servono a quello.",
+  },
+  {
+    title: 'Scrivo, giro e monto io.',
+    subtitle: "Il progetto resta nelle stesse mani dall'inizio alla fine. Niente passaggi di consegne, niente idee che si perdono per strada.",
+  },
+  {
+    title: 'Ti faccio vedere mentre procedo.',
+    subtitle: 'Non sparisco per settimane per poi presentarti il risultato. Guardi il lavoro crescere e correggiamo prima, non alla fine.',
+  },
+  {
+    title: 'Consegno pronto per dove andrà.',
+    subtitle: 'Un video per il cinema, uno per Instagram e uno per una fiera non sono lo stesso file. Ti arriva già nel formato giusto.',
+  },
+].map((t, i) => ({ ...t, image: sfondi[i]?.src ?? '' }));
 ---
 
 <!doctype html>
@@ -158,69 +197,11 @@ const TOP_MAX = 10;
 
   <!-- ============ STUDIO ============ -->
   <section class="editorial" id="studio" aria-labelledby="studioHead">
-    <div class="editorial__inner">
-      <!-- Lo Studio E' la prima scheda: da li' le altre si susseguono
-           scorrendo, nello stesso spazio.
-           TESTI SEGNAPOSTO dalla 02 in poi: da riscrivere col tuo metodo.
-           .metodo__corpo esiste per poter dissolvere il testo mentre la
-           scheda viene coperta, senza toccare il fondo bianco che deve
-           restare pieno per nascondere quella sotto. -->
-      <div class="metodo">
-        <article class="metodo__scheda" style="z-index:1">
-          <div class="metodo__corpo">
-            <p class="metodo__etichetta">Studio <span aria-hidden="true">01</span></p>
-            <h2 class="metodo__titolo" id="studioHead">Regia e produzione video.</h2>
-            <p class="metodo__testo">
-              Cortometraggi, formati verticali, branded content: dalla scrittura
-              al montaggio finale, tutto dentro lo stesso studio.
-            </p>
-          </div>
-        </article>
-
-        <article class="metodo__scheda" style="z-index:2">
-          <div class="metodo__corpo">
-            <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">02</span></p>
-            <h3 class="metodo__titolo">Prima la storia, poi la macchina.</h3>
-            <p class="metodo__testo">
-              Parto da cosa deve restare a chi guarda. L'attrezzatura e le
-              scelte tecniche vengono dopo, e servono a quello.
-            </p>
-          </div>
-        </article>
-
-        <article class="metodo__scheda" style="z-index:3">
-          <div class="metodo__corpo">
-            <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">03</span></p>
-            <h3 class="metodo__titolo">Scrivo, giro e monto io.</h3>
-            <p class="metodo__testo">
-              Il progetto resta nelle stesse mani dall'inizio alla fine.
-              Niente passaggi di consegne, niente idee che si perdono per strada.
-            </p>
-          </div>
-        </article>
-
-        <article class="metodo__scheda" style="z-index:4">
-          <div class="metodo__corpo">
-            <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">04</span></p>
-            <h3 class="metodo__titolo">Ti faccio vedere mentre procedo.</h3>
-            <p class="metodo__testo">
-              Non sparisco per settimane per poi presentarti il risultato.
-              Guardi il lavoro crescere e correggiamo prima, non alla fine.
-            </p>
-          </div>
-        </article>
-
-        <article class="metodo__scheda" style="z-index:5">
-          <div class="metodo__corpo">
-            <p class="metodo__etichetta">Come lavoro <span aria-hidden="true">05</span></p>
-            <h3 class="metodo__titolo">Consegno pronto per dove andrà.</h3>
-            <p class="metodo__testo">
-              Un video per il cinema, uno per Instagram e uno per una fiera
-              non sono lo stesso file. Ti arriva già nel formato giusto.
-            </p>
-          </div>
-        </article>
-      </div>
+    <div class="section-head">
+      <h2 class="section-head__title" id="studioHead">Studio</h2>
+    </div>
+    <div class="studio__pannello">
+      <RotatingPanel faces={METODO} label="Come lavoro: cinque schede da sfogliare" />
     </div>
   </section>
 
@@ -564,52 +545,6 @@ const TOP_MAX = 10;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     setHero(FILMS[0], { play: true });
   });
-
-  /* ------------------------------ DISSOLVENZA DELLE SCHEDE ---
-     L'impilamento e' tutto CSS. Qui si aggiunge solo la dissolvenza: mentre
-     la scheda successiva sale, il testo di quella sotto si schiarisce e si
-     stacca leggermente, invece di sparire di colpo sotto un bordo. */
-
-  const schedeMetodo = $$('.metodo__scheda');
-
-  if (schedeMetodo.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const corpi = schedeMetodo.map((s) => s.querySelector('.metodo__corpo'));
-    const CORSA = 260;          // pixel entro cui avviene la dissolvenza
-    let inCoda = false;
-
-    function dissolvi() {
-      inCoda = false;
-      const quota = parseFloat(getComputedStyle(schedeMetodo[0]).top) || 0;
-
-      schedeMetodo.forEach((scheda, i) => {
-        const corpo = corpi[i];
-        if (!corpo) return;
-
-        const successiva = schedeMetodo[i + 1];
-        if (!successiva) {                 // l'ultima non viene coperta da nessuno
-          corpo.style.opacity = '1';
-          corpo.style.transform = 'none';
-          return;
-        }
-
-        /* Quanto manca alla successiva per arrivare sulla quota: sopra CORSA
-           la scheda e' ancora intatta, a zero e' completamente coperta. */
-        const distanza = successiva.getBoundingClientRect().top - quota;
-        const p = Math.min(1, Math.max(0, distanza / CORSA));
-
-        corpo.style.opacity = String(p);
-        corpo.style.transform = `translateY(${((1 - p) * -12).toFixed(1)}px)`;
-      });
-    }
-
-    window.addEventListener('scroll', () => {
-      if (inCoda) return;
-      inCoda = true;
-      requestAnimationFrame(dissolvi);
-    }, { passive: true });
-    window.addEventListener('resize', dissolvi);
-    dissolvi();
-  }
 
   /* ---------------------------------------------------------- INIT */
 

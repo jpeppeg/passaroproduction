@@ -608,123 +608,24 @@ body.menu-open .site-header__nav{ display:none; }
    solo diviso in schede che si scambiano scorrendo.
    ========================================================= */
 
-.metodo{
-  position:relative;
-}
+/* =========================================================
+   STUDIO — il pannello che si sfoglia
 
-/* Ogni scheda si aggancia alla stessa quota; la successiva sale e copre
-   la precedente grazie allo z-index crescente. Il fondo bianco pieno e'
-   quello che nasconde la scheda sotto.
+   Al posto delle cinque schede impilate che si scambiavano scorrendo, qui
+   c'e' un solo pannello che si ribalta: il componente RotatingPanel porta
+   con se' il proprio stile, a questa sezione resta solo la collocazione.
+   ========================================================= */
 
-   min-height fa due mestieri insieme: e' l'altezza della scheda a schermo
-   ED e' quanto bisogna scorrere prima che arrivi la successiva. Tenuta
-   bassa e in pixel (non in vh) la sezione resta compatta come il vecchio
-   blocco Studio, e le schede si scambiano in fretta. */
-/* La scheda si ferma A META' SCHERMO, non contro il bordo alto: sale
-   normalmente finche' arriva li', poi si blocca e sono le successive a
-   salirle sopra. max() la tiene comunque sotto l'header sugli schermi
-   bassi, dove meta' viewport cadrebbe dentro la barra. */
-.metodo__scheda{
-  position:sticky;
-  top:max(calc(var(--header-h) + 16px), calc(50vh - 118px));
-  min-height:200px;
-  padding-top:4px;
-  background:var(--paper);
-}
-
-/* L'ultima scheda ha bisogno della stessa corsa delle altre: con altezza
-   automatica non le resta spazio per arrivare in cima e si vede ferma
-   accanto alla penultima. */
-.metodo__scheda:last-child{ min-height:200px; }
-
-/* Il testo si dissolve mentre la scheda viene coperta. Vive in un
-   contenitore a parte perche' il fondo bianco della scheda deve restare
-   pieno: e' quello che nasconde la scheda sotto. L'opacita' la calcola
-   il JavaScript in base a quanto e' avanzata la successiva. */
-.metodo__corpo{
-  will-change:opacity, transform;
-}
-
-/* Il testo della scheda sotto non viene tagliato da una linea netta: questa
-   sfumatura sta SOPRA il bordo della scheda e lo fa dissolvere nel bianco. */
-.metodo__scheda::before{
-  content:"";
-  position:absolute;
-  left:0; right:0;
-  bottom:100%;
-  height:32px;
-  background:linear-gradient(to top, var(--paper) 16%, rgba(255,255,255,0));
-  pointer-events:none;
-}
-
-/* L'etichetta col numero vive DENTRO la scheda: cosi' scorre insieme al suo
-   testo invece di restare appesa per conto suo. */
-.metodo__etichetta{
-  margin:0 0 20px;
-  font-size:12px; font-weight:400;
-  text-transform:uppercase; letter-spacing:.22em;
-  color:var(--ink-faint);
-}
-.metodo__etichetta span{
-  margin-left:14px;
-  font-weight:500;
-  font-variant-numeric:tabular-nums;
-  color:var(--accent);
-}
-
-/* Stessa scala tipografica del resto dello Studio: il titolo riprende il
-   corpo del paragrafo di apertura, il testo quello del corpo. */
-.metodo__titolo{
-  margin:0 0 16px;
-  max-width:26ch;
-  font-size:clamp(23px, 2.6vw, 34px);
-  font-weight:200;
-  line-height:1.28;
-  letter-spacing:-.01em;
-  color:var(--ink);
-}
-
-.metodo__testo{
-  margin:0;
-  max-width:52ch;
-  font-size:16px;
-  font-weight:300;
-  line-height:1.65;
-  color:var(--ink-soft);
-}
-
-/* Senza scorrimento l'effetto non ha senso: chi ha chiesto meno animazioni
-   riceve le stesse schede come semplice elenco. */
-@media (prefers-reduced-motion: reduce){
-  .metodo__scheda{
-    position:static;
-    min-height:0;
-    padding-bottom:44px;
-  }
-  .metodo__scheda::before{ display:none; }
+.studio__pannello{
+  max-width:var(--wrap);
+  margin:34px auto 0;
+  padding:0 30px;
 }
 
 @media (max-width:760px){
-  .metodo__scheda{
-    top:max(calc(var(--header-h) + 18px), calc(50vh - 105px));
-    min-height:192px;
-  }
-  .metodo__scheda:last-child{ min-height:192px; }
-  .metodo__scheda::before{ height:26px; }
-  .metodo__etichetta{ margin-bottom:14px; font-size:11px; letter-spacing:.2em; }
-  .metodo__titolo{ max-width:none; }
-  .metodo__testo{ max-width:none; font-size:15px; }
+  .studio__pannello{ margin-top:24px; padding:0 18px; }
 }
 
-/* Schermo basso in orizzontale: la scheda deve comunque entrare fra header
-   e fondo, quindi si accorcia ancora. */
-@media (max-height:560px) and (orientation:landscape){
-  .metodo__scheda{
-    top:max(calc(var(--header-h) + 12px), calc(50vh - 92px));
-    min-height:178px;
-  }
-  .metodo__scheda:last-child{ min-height:178px; }
-}
 .contact{ border-top:1px solid var(--line); padding:74px 0; }
 .contact__inner{
   max-width:var(--wrap-text);

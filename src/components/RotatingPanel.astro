@@ -20,6 +20,13 @@ const { faces = [], label = 'Pannello rotante' } = Astro.props;
 
 const prima = faces[0] ?? {};
 const seconda = faces[1] ?? {};
+
+/* Se nessuna faccia porta un indirizzo, il riquadro non e' un collegamento:
+   va reso come div, altrimenti si mettono in pagina link che non portano da
+   nessuna parte e che il tabulatore e il lettore di schermo annunciano.
+   La scelta e' unica per tutte e cinque, perche' i due riquadri fisici
+   restano gli stessi mentre i contenuti ruotano. */
+const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
 ---
 
 <div class="stage" data-rotating-panel data-total={faces.length}>
@@ -35,23 +42,23 @@ const seconda = faces[1] ?? {};
         <!-- Senza JavaScript resta questo: la prima faccia, statica e leggibile. -->
         <div class="panel" data-panel tabindex="0" role="group" aria-label={label}>
           <div class="face front" data-face="front" data-idx="0">
-            <a class="face__link" href={prima.href ?? '#'} draggable={false} data-link>
+            <Riquadro class="face__link" href={prima.href} draggable={false} data-link>
               {prima.image && <img class="face__img" src={prima.image} alt="" data-img />}
               <div class="face__body">
                 <h3 class="face__title" data-title>{prima.title}</h3>
                 <p class="face__subtitle" data-subtitle>{prima.subtitle}</p>
               </div>
-            </a>
+            </Riquadro>
           </div>
 
           <div class="face back" data-face="back" data-idx="1">
-            <a class="face__link" href={seconda.href ?? '#'} draggable={false} data-link>
+            <Riquadro class="face__link" href={seconda.href} draggable={false} data-link>
               {seconda.image && <img class="face__img" src={seconda.image} alt="" data-img />}
               <div class="face__body">
                 <h3 class="face__title" data-title>{seconda.title}</h3>
                 <p class="face__subtitle" data-subtitle>{seconda.subtitle}</p>
               </div>
-            </a>
+            </Riquadro>
           </div>
         </div>
 
@@ -299,6 +306,10 @@ const seconda = faces[1] ?? {};
   @media (max-width:640px){
     .panel, .face{ border-radius:16px; }
     .face__link:focus-visible{ border-radius:12px; }
+    /* Su schermo stretto un 16/10 lascia meno di 200px di altezza, e due
+       paragrafi la riempiono quasi tutta: la fotografia finirebbe sepolta
+       sotto la sfumatura del testo. Il pannello si alza. */
+    .panel{ aspect-ratio:4 / 3; }
   }
 
   @media (max-width:760px){
@@ -389,7 +400,7 @@ const seconda = faces[1] ?? {};
       if (t) t.textContent = faccia.title ?? '';
       if (s) s.textContent = faccia.subtitle ?? '';
       if (im && faccia.image) im.src = faccia.image;
-      if (a) a.href = faccia.href ?? '#';
+      if (a && a.tagName === 'A' && faccia.href) a.href = faccia.href;
       el.dataset.idx = String(i);
     }
 
@@ -589,7 +600,7 @@ const seconda = faces[1] ?? {};
 
     [lati.front, lati.back].forEach((lato) => {
       const l = lato.querySelector('[data-link]');
-      if (!l) return;
+      if (!l || l.tagName !== 'A') return;
       l.addEventListener('click', (e) => {
         /* Con "riduci animazioni" non catturiamo il puntatore, quindi il
            click arriva al link com'e' giusto e non va intercettato. */
