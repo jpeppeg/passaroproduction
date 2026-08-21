@@ -1,0 +1,383 @@
+---
+/* =========================================================
+   RotatingPanel — un solo pannello rettangolare appeso a un asse
+   verticale che passa per il suo centro.
+
+   Ha DUE lati fisici (fronte e retro) ma mostra CINQUE contenuti:
+   ogni scatto e' una rotazione di esattamente 180 gradi, e il
+   contenuto del lato che stara' davanti viene scritto PRIMA che la
+   rotazione parta, mentre quel lato e' ancora girato dall'altra
+   parte e nascosto da backface-visibility.
+
+   L'angolo si accumula davvero (0, 180, 360, 540, 720) e decresce
+   tornando indietro: nessun modulo, cosi' il verso della rotazione
+   corrisponde sempre al verso nella sequenza.
+   ========================================================= */
+
+const { faces = [], label = 'Pannello rotante' } = Astro.props;
+
+const prima = faces[0] ?? {};
+const seconda = faces[1] ?? {};
+---
+
+<div class="stage" data-rotating-panel data-total={faces.length}>
+  <script type="application/json" data-faces set:html={JSON.stringify(faces)}></script>
+
+  <!-- Senza JavaScript resta questo: la prima faccia, statica e leggibile. -->
+  <div class="panel" data-panel tabindex="0" role="group" aria-label={label}>
+    <div class="face front" data-face="front">
+      <a class="face__link" href={prima.href ?? '#'} data-link>
+        {prima.image && <img class="face__img" src={prima.image} alt="" data-img />}
+        <div class="face__body">
+          <h3 class="face__title" data-title>{prima.title}</h3>
+          <p class="face__subtitle" data-subtitle>{prima.subtitle}</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="face back" data-face="back">
+      <a class="face__link" href={seconda.href ?? '#'} data-link>
+        {seconda.image && <img class="face__img" src={seconda.image} alt="" data-img />}
+        <div class="face__body">
+          <h3 class="face__title" data-title>{seconda.title}</h3>
+          <p class="face__subtitle" data-subtitle>{seconda.subtitle}</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-annuncio>Faccia 1 di {faces.length}</p>
+
+  <div class="controls">
+    <button type="button" class="ctrl" data-prev aria-label="Faccia precedente" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15,4 7,12 15,20"></polyline></svg>
+    </button>
+
+    <div class="dots" role="tablist" aria-label="Vai a una faccia">
+      {faces.map((_, i) => (
+        <button
+          type="button"
+          class:list={['dot', { 'is-current': i === 0 }]}
+          data-dot={i}
+          role="tab"
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-label={`Vai alla faccia ${i + 1} di ${faces.length}`}
+        ></button>
+      ))}
+    </div>
+
+    <button type="button" class="ctrl" data-next aria-label="Faccia successiva">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9,4 17,12 9,20"></polyline></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .stage{
+    perspective:1600px;
+    width:100%;
+    max-width:760px;
+    margin:0 auto;
+  }
+
+  /* IL pannello: uno solo, piatto, che ruota sul proprio centro. */
+  .panel{
+    position:relative;
+    width:100%;
+    aspect-ratio:16 / 10;
+    transform-style:preserve-3d;
+    transform-origin:center center;
+    transform:rotateY(var(--angle, 0deg));
+    transition:transform 700ms cubic-bezier(.22,.61,.36,1);
+    cursor:grab;
+    touch-action:pan-y;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .panel.is-dragging{ cursor:grabbing; }
+  .panel:focus-visible{ outline:2px solid currentColor; outline-offset:6px; }
+
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    overflow:hidden;
+    background:#0f0f0f;
+  }
+  .face.front{ transform:rotateY(0deg); }
+  .face.back{ transform:rotateY(180deg); }
+
+  .face__link{
+    display:block;
+    width:100%; height:100%;
+    position:relative;
+    color:#fff;
+    text-decoration:none;
+  }
+
+  .face__img{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+
+  .face__body{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    padding:30px 34px;
+    background:linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0));
+  }
+
+  .face__title{
+    margin:0;
+    font-size:clamp(20px, 2.6vw, 30px);
+    font-weight:300;
+    line-height:1.2;
+    letter-spacing:-.01em;
+  }
+  .face__subtitle{
+    margin:8px 0 0;
+    font-size:clamp(13px, 1.5vw, 16px);
+    font-weight:300;
+    line-height:1.5;
+    opacity:.78;
+  }
+
+  /* ------------------------------------------------ COMANDI */
+
+  .controls{
+    display:flex; align-items:center; justify-content:center;
+    gap:22px;
+    margin-top:26px;
+  }
+
+  .ctrl{
+    width:42px; height:42px;
+    display:grid; place-items:center;
+    border:1px solid currentColor;
+    border-radius:50%;
+    background:none;
+    color:inherit;
+    cursor:pointer;
+    transition:opacity .25s ease, background .25s ease, color .25s ease;
+  }
+  .ctrl:hover:not(:disabled){ background:currentColor; }
+  .ctrl:hover:not(:disabled) svg{ stroke:#fff; }
+  .ctrl:disabled{ opacity:.28; cursor:default; }
+  .ctrl svg{
+    width:15px; height:15px;
+    fill:none; stroke:currentColor; stroke-width:1.5;
+    stroke-linecap:round; stroke-linejoin:round;
+  }
+
+  .dots{ display:flex; align-items:center; gap:10px; }
+  .dot{
+    width:8px; height:8px;
+    padding:0;
+    border:1px solid currentColor;
+    border-radius:50%;
+    background:none;
+    cursor:pointer;
+    opacity:.35;
+    transition:opacity .25s ease, background .25s ease, transform .25s ease;
+  }
+  .dot:hover{ opacity:.7; }
+  .dot.is-current{
+    opacity:1;
+    background:currentColor;
+    transform:scale(1.25);
+  }
+
+  .sr-only{
+    position:absolute;
+    width:1px; height:1px;
+    margin:-1px; padding:0;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+
+  /* Con "riduci animazioni" il pannello non gira: il contenuto cambia sul
+     posto con una breve dissolvenza. */
+  @media (prefers-reduced-motion: reduce){
+    .panel{ transition:none; }
+    .face{ transition:opacity 150ms linear; }
+  }
+
+  @media (max-width:760px){
+    .face__body{ padding:20px 20px; }
+    .controls{ margin-top:20px; gap:16px; }
+  }
+</style>
+
+<script>
+  const RIDOTTO = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll('[data-rotating-panel]').forEach((stage) => {
+    const dati = stage.querySelector('[data-faces]');
+    const facce = dati ? JSON.parse(dati.textContent) : [];
+    if (facce.length < 2) return;
+
+    const ULTIMO = facce.length - 1;
+    const panel = stage.querySelector('[data-panel]');
+    const lati = {
+      front: stage.querySelector('[data-face="front"]'),
+      back:  stage.querySelector('[data-face="back"]'),
+    };
+    const prev = stage.querySelector('[data-prev]');
+    const next = stage.querySelector('[data-next]');
+    const dots = [...stage.querySelectorAll('[data-dot]')];
+    const annuncio = stage.querySelector('[data-annuncio]');
+
+    let indice = 0;
+    let angolo = 0;          // accumulato: 0, 180, 360... e a ritroso. Mai modulo.
+    let inCorso = false;
+    let destinazione = null; // per i puntini: si arriva a scatti, non con un salto
+
+    /* Il lato che si vede dipende dalla parita' degli scatti fatti, cioe'
+       dall'angolo diviso 180: pari davanti, dispari dietro. */
+    const latoVisibile = (gradi) => (Math.abs(gradi / 180) % 2 === 0 ? 'front' : 'back');
+
+    function scrivi(lato, faccia) {
+      const el = lati[lato];
+      if (!el || !faccia) return;
+      const t = el.querySelector('[data-title]');
+      const s = el.querySelector('[data-subtitle]');
+      const i = el.querySelector('[data-img]');
+      const a = el.querySelector('[data-link]');
+      if (t) t.textContent = faccia.title ?? '';
+      if (s) s.textContent = faccia.subtitle ?? '';
+      if (i && faccia.image) i.src = faccia.image;
+      if (a) a.href = faccia.href ?? '#';
+    }
+
+    function aggiornaComandi() {
+      prev.disabled = indice === 0;
+      next.disabled = indice === ULTIMO;
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-current', i === indice);
+        d.setAttribute('aria-selected', i === indice ? 'true' : 'false');
+      });
+      if (annuncio) annuncio.textContent = `Faccia ${indice + 1} di ${facce.length}`;
+    }
+
+    /* Rimbalzo elastico agli estremi: 8 gradi e ritorno, senza cambiare
+       ne' indice ne' angolo accumulato. */
+    function rimbalza(verso) {
+      if (inCorso) return;
+      inCorso = true;
+      panel.style.transitionDuration = '160ms';
+      panel.style.setProperty('--angle', (angolo + verso * 8) + 'deg');
+      setTimeout(() => {
+        panel.style.setProperty('--angle', angolo + 'deg');
+        setTimeout(() => {
+          panel.style.transitionDuration = '';
+          inCorso = false;
+        }, 180);
+      }, 170);
+    }
+
+    function passo(verso) {
+      if (inCorso) return;
+
+      const prossimo = indice + verso;
+      if (prossimo < 0 || prossimo > ULTIMO) {
+        destinazione = null;
+        rimbalza(verso);
+        return;
+      }
+
+      indice = prossimo;
+
+      if (RIDOTTO.matches) {
+        /* Niente rotazione: si resta sul fronte e si dissolve il contenuto. */
+        const f = lati.front;
+        f.style.opacity = '0';
+        setTimeout(() => {
+          scrivi('front', facce[indice]);
+          f.style.opacity = '1';
+          aggiornaComandi();
+          if (destinazione !== null && destinazione !== indice) {
+            passo(destinazione > indice ? 1 : -1);
+          } else {
+            destinazione = null;
+          }
+        }, 150);
+        return;
+      }
+
+      inCorso = true;
+      angolo += verso * 180;
+
+      /* Il contenuto nuovo va scritto ADESSO, sul lato che comparira' alla
+         fine: in questo momento e' girato dall'altra parte e nascosto, quindi
+         lo scambio non si vede. Nessun timer a meta' animazione. */
+      scrivi(latoVisibile(angolo), facce[indice]);
+
+      panel.style.setProperty('--angle', angolo + 'deg');
+      aggiornaComandi();
+    }
+
+    panel.addEventListener('transitionend', (e) => {
+      if (e.propertyName !== 'transform' || e.target !== panel) return;
+      inCorso = false;
+      if (destinazione !== null && destinazione !== indice) {
+        passo(destinazione > indice ? 1 : -1);
+      } else {
+        destinazione = null;
+      }
+    });
+
+    /* ------------------------------------------------ COMANDI */
+
+    next.addEventListener('click', () => { destinazione = null; passo(1); });
+    prev.addEventListener('click', () => { destinazione = null; passo(-1); });
+
+    dots.forEach((d, i) => {
+      d.addEventListener('click', () => {
+        if (i === indice) return;
+        destinazione = i;                       // ci si arriva a scatti da 180
+        passo(i > indice ? 1 : -1);
+      });
+    });
+
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); destinazione = null; passo(1); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); destinazione = null; passo(-1); }
+    });
+
+    /* ------------------------------- TRASCINAMENTO E SCORRIMENTO */
+
+    const SOGLIA = 60;
+    let xPartenza = 0, trascinando = false;
+
+    panel.addEventListener('pointerdown', (e) => {
+      if (inCorso) return;
+      trascinando = true;
+      xPartenza = e.clientX;
+      panel.classList.add('is-dragging');
+      panel.setPointerCapture(e.pointerId);
+    });
+
+    panel.addEventListener('pointerup', (e) => {
+      if (!trascinando) return;
+      trascinando = false;
+      panel.classList.remove('is-dragging');
+      try { panel.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      const dx = e.clientX - xPartenza;
+      if (Math.abs(dx) < SOGLIA) return;
+      destinazione = null;
+      passo(dx < 0 ? 1 : -1);
+    });
+
+    panel.addEventListener('pointercancel', () => {
+      trascinando = false;
+      panel.classList.remove('is-dragging');
+    });
+
+    aggiornaComandi();
+  });
+</script>
