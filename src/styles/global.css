@@ -504,6 +504,22 @@ body.menu-open .site-header__nav{ display:none; }
 }
 .strip__track::-webkit-scrollbar{ display:none; }
 
+/* Le strisce si prendono col mouse e si lanciano. Il cursore lo dice solo
+   dove serve: col dito non compare nessun cursore, e il tocco resta sullo
+   scorrimento nativo del sistema. */
+.strip__track{ cursor:grab; }
+.strip__track.is-trascinando{
+  cursor:grabbing;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* Durante il trascinamento e il lancio l'aggancio alle card va spento:
+   con scroll-snap mandatory il browser riporterebbe la striscia sul punto
+   di aggancio a ogni fotogramma, strappandola di mano. Torna appena il
+   moto si esaurisce, ed e' allora che la striscia si allinea. */
+.strip__track.is-libera{ scroll-snap-type:none; }
+
 /* Formati misti (16:9, quadrati, verticali): tutte le card condividono la
    stessa ALTEZZA di miniatura e la larghezza segue il formato del video.
    Cosi' le righe restano allineate senza ritagliare nulla. */

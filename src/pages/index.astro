@@ -405,8 +405,11 @@ const METODO = [
       prevBtn.disabled = track.scrollLeft <= 0;
       nextBtn.disabled = track.scrollLeft >= max;
     };
-    const step = (dir) =>
+    const fermaLancio = trascinaConInerzia(track);
+    const step = (dir) => {
+      fermaLancio();                 // la freccia comanda, il lancio si spegne
       track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: 'smooth' });
+    };
 
     prevBtn.addEventListener('click', () => step(-1));
     nextBtn.addEventListener('click', () => step(1));
@@ -414,6 +417,184 @@ const METODO = [
     window.addEventListener('resize', update);
     update();
     return update;
+  }
+
+  /* ------------------------------- TRASCINAMENTO CON INERZIA
+
+     Le strisce si prendono col mouse e si lanciano, come il pannello dello
+     Studio. Il TOCCO non viene toccato: sui telefoni lo scorrimento nativo
+     e' gia' inerziale e fatto meglio di quanto potremmo scriverlo noi.
+
+     Il moto passa da un ciclo a passo temporale reale, mai per fotogramma,
+     o su schermi a 120Hz l'attrito varrebbe il doppio. */
+
+  function trascinaConInerzia(track) {
+    const ATTRITO = 0.004;        // 1/ms
+    const V_MAX = 6;              // px/ms: tetto al lancio
+    const V_FERMA = 0.02;         // px/ms: sotto questa il moto e' finito
+    const SOGLIA = 6;             // px oltre cui non e' piu' un click
+    const FINESTRA = 80;          // ms su cui si misura la velocita'
+    const DT_MAX = 32;
+    const BORDO = 40;             // px: vicino agli estremi non si aggancia
+
+    let puntatore = null;
+    let trascinando = false;      // vero solo dopo aver superato la soglia
+    let haTrascinato = false;     // per zittire il click che segue
+    let xPartenza = 0, scrollPartenza = 0;
+    let v = 0, ciclo = 0, ultimo = 0, attesaAggancio = 0;
+    const campioni = [];          // {t, s} degli ultimi movimenti
+
+    const massimo = () => track.scrollWidth - track.clientWidth;
+
+    /* --- il ciclo del lancio --- */
+
+    function passo(ora) {
+      const dt = Math.min(Math.max(ora - ultimo, 0), DT_MAX);
+      ultimo = ora;
+      track.scrollLeft += v * dt;
+      v *= Math.exp(-ATTRITO * dt);
+      const s = track.scrollLeft;
+      if (s <= 0 || s >= massimo()) v = 0;      // arrivati in fondo, basta
+      if (Math.abs(v) < V_FERMA) { ciclo = 0; v = 0; aggancia(); return; }
+      ciclo = requestAnimationFrame(passo);
+    }
+
+    function fermaLancio() {
+      if (ciclo) cancelAnimationFrame(ciclo);
+      ciclo = 0;
+      v = 0;
+      clearTimeout(attesaAggancio);
+      track.classList.remove('is-libera');
+    }
+
+    /* Finito il moto la striscia si allinea alla card piu' vicina, e solo
+       dopo torna l'aggancio del browser: riaccenderlo prima farebbe uno
+       scatto secco invece di un accostamento. */
+    function aggancia() {
+      const limite = massimo();
+      const s = track.scrollLeft;
+      if (limite <= 0 || s < BORDO || s > limite - BORDO) { chiudiAggancio(); return; }
+
+      const bordo = track.getBoundingClientRect().left;
+      const pad = parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
+      let scarto = null;
+      for (const carta of track.querySelectorAll('.card')) {
+        if (carta.hidden) continue;
+        const d = carta.getBoundingClientRect().left - bordo - pad;
+        if (scarto === null || Math.abs(d) < Math.abs(scarto)) scarto = d;
+      }
+      if (scarto === null || Math.abs(scarto) < 1) { chiudiAggancio(); return; }
+
+      const bersaglio = Math.max(0, Math.min(limite, s + scarto));
+      track.scrollTo({ left: bersaglio, behavior: 'smooth' });
+      attesaAggancio = setTimeout(chiudiAggancio, 460);
+    }
+
+    function chiudiAggancio() {
+      clearTimeout(attesaAggancio);
+      track.classList.remove('is-libera');
+    }
+
+    /* --- il gesto --- */
+
+    function velocita() {
+      if (campioni.length < 2) return 0;
+      const ultimoC = campioni[campioni.length - 1];
+      let rif = campioni[0];
+      for (let i = campioni.length - 2; i >= 0; i--) {
+        rif = campioni[i];
+        if (ultimoC.t - campioni[i].t >= FINESTRA) break;
+      }
+      const dt = ultimoC.t - rif.t;
+      if (dt <= 0) return 0;
+      return (ultimoC.s - rif.s) / dt;
+    }
+
+    function muovi(e) {
+      if (e.pointerId !== puntatore) return;
+      const dx = e.clientX - xPartenza;
+      if (!trascinando) {
+        if (Math.abs(dx) < SOGLIA) return;      // ancora un click, non un gesto
+        trascinando = true;
+        haTrascinato = true;
+        track.classList.add('is-trascinando');
+      }
+      e.preventDefault();
+      track.scrollLeft = scrollPartenza - dx;
+      campioni.push({ t: performance.now(), s: track.scrollLeft });
+      if (campioni.length > 6) campioni.shift();
+    }
+
+    function chiudi(e) {
+      if (e && e.pointerId !== undefined && e.pointerId !== puntatore) return;
+      puntatore = null;
+      window.removeEventListener('pointermove', muovi);
+      window.removeEventListener('pointerup', chiudi);
+      window.removeEventListener('pointercancel', chiudi);
+      window.removeEventListener('blur', chiudi);
+      track.classList.remove('is-trascinando');
+      if (!trascinando) { track.classList.remove('is-libera'); return; }
+      trascinando = false;
+
+      /* Nessuno scatto obbligato: la velocita' del gesto decide quanto
+         corre, e l'attrito la spegne. */
+      v = Math.max(-V_MAX, Math.min(V_MAX, velocita()));
+      if (Math.abs(v) < V_FERMA) { v = 0; aggancia(); return; }
+      ultimo = performance.now();
+      if (!ciclo) ciclo = requestAnimationFrame(passo);
+
+      /* Se i fotogrammi si fermano prima che il lancio sia esaurito (scheda
+         nascosta, finestra sotto carico) il ciclo resta in attesa e la
+         striscia rimarrebbe senza aggancio. Questa e' la rete: passato il
+         tempo massimo che un lancio puo' durare, si chiude comunque. */
+      clearTimeout(attesaAggancio);
+      attesaAggancio = setTimeout(() => { if (ciclo) { fermaLancio(); aggancia(); } }, 3000);
+    }
+
+    track.addEventListener('pointerdown', (e) => {
+      /* Solo mouse e penna: il dito continua con lo scorrimento nativo. */
+      if (e.pointerType === 'touch') return;
+      if (e.button !== undefined && e.button !== 0) return;
+      if (puntatore !== null) return;
+      if (massimo() <= 0) return;               // niente da scorrere
+
+      fermaLancio();
+      puntatore = e.pointerId;
+      trascinando = false;
+      haTrascinato = false;
+      xPartenza = e.clientX;
+      scrollPartenza = track.scrollLeft;
+      campioni.length = 0;
+      campioni.push({ t: performance.now(), s: scrollPartenza });
+      track.classList.add('is-libera');
+
+      window.addEventListener('pointermove', muovi);
+      window.addEventListener('pointerup', chiudi);
+      window.addEventListener('pointercancel', chiudi);
+      window.addEventListener('blur', chiudi);
+    });
+
+    /* Il click che chiude un trascinamento non deve avviare il video della
+       card su cui e' capitato il dito. Si zittisce in fase di cattura, cioe'
+       prima che arrivi al bottone. */
+    track.addEventListener('click', (e) => {
+      if (!haTrascinato) {
+        /* Click buono: sta per partire un video, e avviarlo porta la sua card
+           in vista con uno scorrimento morbido. Se un lancio precedente e'
+           ancora in corsa i due si contendono la striscia, quindi il lancio
+           si spegne qui. */
+        fermaLancio();
+        return;
+      }
+      haTrascinato = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    /* Trascinare le immagini fuori dalla striscia interrompe il gesto. */
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+
+    return fermaLancio;
   }
 
   const updateStripArrows   = setupScroller(stripTrack,   $('#stripPrev'),   $('#stripNext'));
