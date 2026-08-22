@@ -906,9 +906,18 @@ body.menu-open .site-header__nav{ display:none; }
     padding:6px 0 14px;
   }
 
+  /* In orizzontale comanda la LARGHEZZA, come il pannello dello Studio.
+     Prima comandava l'altezza, e su un telefono coricato restavano appena
+     286px di altezza utile: il player veniva fuori largo la meta' dello
+     schermo, con due fasce vuote ai lati. Ora si prende la larghezza piena
+     e, se un 16:9 sfora di sotto, si scorre un poco: e' lo stesso patto che
+     accetta la sezione Studio.
+
+     L'altezza resta comunque limitata, altrimenti un video quadrato o
+     verticale diventerebbe una torre da scorrere per mezzo minuto. */
   .hero__stage{
-    --avail-h:calc(100svh - var(--header-h) - 30px);
-    --avail-w:calc(100vw - 130px);
+    --avail-w:min(720px, calc(100vw - 32px));
+    --avail-h:calc(1.45 * (100svh - var(--header-h)));
   }
 
   .hero__caption{
