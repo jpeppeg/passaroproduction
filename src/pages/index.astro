@@ -441,7 +441,13 @@ const METODO = [
     let trascinando = false;      // vero solo dopo aver superato la soglia
     let haTrascinato = false;     // per zittire il click che segue
     let xPartenza = 0, scrollPartenza = 0;
-    let v = 0, ciclo = 0, ultimo = 0, attesaAggancio = 0;
+    let v = 0, ciclo = 0, ultimo = 0;
+    /* Due orologi separati e non uno riusato per due scopi: l'attesa
+       dell'accostamento e la rete del lancio possono essere pendenti nello
+       stesso momento, e tenerli nella stessa variabile faceva perdere
+       l'handle della rete, che poi scattava a vuoto sul gesto successivo
+       e lo inchiodava a meta' corsa. */
+    let attesaAggancio = 0, reteLancio = 0;
     const campioni = [];          // {t, s} degli ultimi movimenti
 
     const massimo = () => track.scrollWidth - track.clientWidth;
@@ -464,6 +470,7 @@ const METODO = [
       ciclo = 0;
       v = 0;
       clearTimeout(attesaAggancio);
+      clearTimeout(reteLancio);
       track.classList.remove('is-libera');
     }
 
@@ -487,11 +494,13 @@ const METODO = [
 
       const bersaglio = Math.max(0, Math.min(limite, s + scarto));
       track.scrollTo({ left: bersaglio, behavior: 'smooth' });
+      clearTimeout(reteLancio);            // il lancio e' finito: via la rete
       attesaAggancio = setTimeout(chiudiAggancio, 460);
     }
 
     function chiudiAggancio() {
       clearTimeout(attesaAggancio);
+      clearTimeout(reteLancio);
       track.classList.remove('is-libera');
     }
 
@@ -500,6 +509,12 @@ const METODO = [
     function velocita() {
       if (campioni.length < 2) return 0;
       const ultimoC = campioni[campioni.length - 1];
+      /* Un mouse fermo non manda eventi, quindi i campioni non invecchiano da
+         soli. Senza questo controllo, trascinare e poi indugiare col tasto
+         premuto faceva partire la striscia al rilascio con la velocita' di
+         un secondo prima: il gesto e' finito da fermo e non c'e' nessun
+         lancio da dare. */
+      if (performance.now() - ultimoC.t > FINESTRA) return 0;
       let rif = campioni[0];
       for (let i = campioni.length - 2; i >= 0; i--) {
         rif = campioni[i];
@@ -547,8 +562,8 @@ const METODO = [
          nascosta, finestra sotto carico) il ciclo resta in attesa e la
          striscia rimarrebbe senza aggancio. Questa e' la rete: passato il
          tempo massimo che un lancio puo' durare, si chiude comunque. */
-      clearTimeout(attesaAggancio);
-      attesaAggancio = setTimeout(() => { if (ciclo) { fermaLancio(); aggancia(); } }, 3000);
+      clearTimeout(reteLancio);
+      reteLancio = setTimeout(() => { if (ciclo) { fermaLancio(); aggancia(); } }, 3000);
     }
 
     track.addEventListener('pointerdown', (e) => {
