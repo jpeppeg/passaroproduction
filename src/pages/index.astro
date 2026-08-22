@@ -236,7 +236,12 @@ const METODO = [
     `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'hqdefault'}.jpg`;
   const embedUrl = (f) =>
     `https://www.youtube-nocookie.com/embed/${f.id}` +
-    `?autoplay=1&rel=0&modestbranding=1&playsinline=1&color=white`;
+    /* cc_load_policy=0 spegne le didascalie: nella schermata del telefono si
+       vedevano dentro la banda nera, e il player si riserva quello spazio
+       sotto il video quando le mostra. iv_load_policy=3 toglie le
+       annotazioni, che rubano spazio nello stesso modo. */
+    `?autoplay=1&rel=0&modestbranding=1&playsinline=1&color=white`
+    + `&cc_load_policy=0&iv_load_policy=3`;
 
   /* --------------------------------------------------------- HERO */
 
