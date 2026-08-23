@@ -44,7 +44,7 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
           <div class="face front" data-face="front" data-idx="0">
             <Riquadro class="face__link" href={prima.href} draggable={false} data-link>
               {prima.image && <img class="face__img" src={prima.image} alt="" data-img />}
-              <div class="face__body">
+              <div class="face__body" data-corpo hidden={!prima.title && !prima.subtitle}>
                 <h3 class="face__title" data-title>{prima.title}</h3>
                 <p class="face__subtitle" data-subtitle>{prima.subtitle}</p>
               </div>
@@ -54,7 +54,7 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
           <div class="face back" data-face="back" data-idx="1">
             <Riquadro class="face__link" href={seconda.href} draggable={false} data-link>
               {seconda.image && <img class="face__img" src={seconda.image} alt="" data-img />}
-              <div class="face__body">
+              <div class="face__body" data-corpo hidden={!seconda.title && !seconda.subtitle}>
                 <h3 class="face__title" data-title>{seconda.title}</h3>
                 <p class="face__subtitle" data-subtitle>{seconda.subtitle}</p>
               </div>
@@ -400,8 +400,13 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
       const s = el.querySelector('[data-subtitle]');
       const im = el.querySelector('[data-img]');
       const a = el.querySelector('[data-link]');
+      const corpo = el.querySelector('[data-corpo]');
       if (t) t.textContent = faccia.title ?? '';
       if (s) s.textContent = faccia.subtitle ?? '';
+      /* Una faccia senza testo e' solo immagine: nascondendo il corpo se ne
+         va anche la sfumatura scura, che altrimenti annerirebbe il fondo
+         della fotografia senza motivo. */
+      if (corpo) corpo.hidden = !faccia.title && !faccia.subtitle;
       if (im && faccia.image) im.src = faccia.image;
       if (a && a.tagName === 'A' && faccia.href) a.href = faccia.href;
       el.dataset.idx = String(i);

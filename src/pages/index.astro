@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import TemaProva from '../components/TemaProva.astro';
 import RotatingPanel from '../components/RotatingPanel.astro';
 import { getImage } from 'astro:assets';
+import fs from 'node:fs';
 import { FILMS, SOCIAL, ratioOf, thumbUrl } from '../data/sito.js';
 
 /* L'elenco dei video vive in src/data/sito.js, condiviso con le altre pagine.
@@ -55,6 +56,21 @@ const METODO = [
     subtitle: 'Un video per il cinema, uno per Instagram e uno per una fiera non sono lo stesso file. Ti arriva già nel formato giusto.',
   },
 ].map((t, i) => ({ ...t, image: sfondi[i]?.src ?? '' }));
+
+/* Prima scheda dello Studio: l'immagine di apertura col marchio, senza testo
+   sopra. Vive in public/assets/ e non passa da astro:assets, perche' il nome
+   non e' noto quando si scrive il codice: e' un file che si posa nella
+   cartella.
+
+   La scheda si aggiunge SOLO se il file c'e' davvero. Senza questo controllo,
+   pubblicare prima di aver posato l'immagine metterebbe in home una scheda
+   nera con un'immagine che non risponde. */
+const APERTURE = ['studio-apertura.jpg', 'studio-apertura.jpeg', 'studio-apertura.png', 'studio-apertura.webp'];
+const apertura = APERTURE.find((n) => fs.existsSync(new URL(`../../public/assets/${n}`, import.meta.url)));
+
+const SCHEDE_STUDIO = apertura
+  ? [{ title: '', subtitle: '', image: `/assets/${apertura}` }, ...METODO]
+  : METODO;
 ---
 
 <!doctype html>
@@ -204,7 +220,7 @@ const METODO = [
       <h2 class="section-head__title" id="studioHead">Studio</h2>
     </div>
     <div class="studio__pannello">
-      <RotatingPanel faces={METODO} label="Come lavoro: cinque schede da sfogliare" />
+      <RotatingPanel faces={SCHEDE_STUDIO} label="Studio: schede da sfogliare" />
     </div>
   </section>
 
