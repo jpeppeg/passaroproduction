@@ -226,10 +226,13 @@ const Riquadro = faces.some((f) => f && f.href) ? 'a' : 'div';
 
   .face__title{
     margin:0;
+    /* Stessa tipografia dei titoli del sito. Il peso e' 500 e non 300:
+       in un didone le aste sottili a peso basso spariscono. */
+    font-family:var(--font-titolo);
     font-size:clamp(20px, 2.6vw, 30px);
-    font-weight:300;
+    font-weight:500;
     line-height:1.2;
-    letter-spacing:-.01em;
+    letter-spacing:0;
   }
   .face__subtitle{
     margin:8px 0 0;

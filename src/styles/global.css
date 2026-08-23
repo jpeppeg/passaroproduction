@@ -11,6 +11,7 @@
   --accent:     #c9a16e;
 
   --font: "Jost", "Futura PT", Futura, "Century Gothic", Helvetica, Arial, sans-serif;
+  --font-titolo: "Bodoni Moda", "Times New Roman", Georgia, serif;
 
   --header-top: 120px;
   --header-nav: 43px;
@@ -998,62 +999,47 @@ body.menu-open .site-header__nav{ display:none; }
 }
 
 /* =========================================================
-   TITOLI IN SERIF — VERSIONE DI PROVA
+   TIPOGRAFIA DEI TITOLI
 
-   Si accende con ?serif su qualunque indirizzo e si spegne con ?sans.
-   Vale per la sessione, come il tema nero, e i due si combinano.
+   I titoli sono in Bodoni Moda, un didone editoriale ad alto contrasto.
+   Il testo corrente, le etichette piccole e i comandi restano in Jost:
+   e' l'accostamento classico dell'editoria, e un didone nei corpi piccoli
+   si legge peggio, perche' le aste sottili si assottigliano troppo.
 
-   Il font della proposta era The Silver Editorial di Silverstag, che e'
-   commerciale: qui c'e' Bodoni Moda, il parente libero piu' vicino per
-   spirito, un didone editoriale ad alto contrasto con corsivo vero.
-
-   Cambiano solo i TITOLI. Il testo corrente, le etichette e i comandi
-   restano in Jost: e' l'accostamento classico dell'editoria, e un didone
-   nei corpi piccoli si legge peggio.
+   Il blocco sta in fondo al foglio di proposito: a pari specificita' vince
+   l'ultima regola scritta, quindi questa batte le precedenti senza dover
+   toccare una per una le regole sparse nei @media.
    ========================================================= */
 
-[data-titoli="serif"]{
-  --font-titoli:"Bodoni Moda", "Times New Roman", Georgia, serif;
-}
-
-[data-titoli="serif"] .wordmark,
-[data-titoli="serif"] .wordmark__coda,
-[data-titoli="serif"] .section-head__title,
-[data-titoli="serif"] .hero__title,
-[data-titoli="serif"] .card__title,
-[data-titoli="serif"] .face__title,
-[data-titoli="serif"] .prova__occhiello,
-[data-titoli="serif"] .menu-overlay__list a{
-  font-family:var(--font-titoli);
+.wordmark,
+.wordmark__coda,
+.section-head__title,
+.hero__title,
+.card__title,
+.menu-overlay__list a{
+  font-family:var(--font-titolo);
 }
 
 /* Un didone ha aste sottili e grazie piatte: alle stesse impostazioni del
    Jost verrebbe smilzo e troppo spaziato. Peso alzato e spaziatura ridotta,
-   perche' le grazie fanno gia' respirare le lettere. */
-[data-titoli="serif"] .wordmark{
+   perche' le grazie fanno gia' respirare le lettere da sole. La spaziatura
+   vale anche in orizzontale, dove prima era .06em. */
+.wordmark{
   font-weight:600;
   letter-spacing:.03em;
 }
-[data-titoli="serif"] .wordmark__coda{ font-weight:500; }
+.wordmark__coda{ font-weight:500; }
 
-[data-titoli="serif"] .section-head__title{
+.section-head__title{
   font-weight:500;
   letter-spacing:1.4px;
 }
 
-[data-titoli="serif"] .hero__title{
+.hero__title{
   font-weight:500;
   letter-spacing:0;
 }
 
-[data-titoli="serif"] .card__title{ font-weight:500; }
+.card__title{ font-weight:500; }
 
-/* html davanti serve per alzare la specificita': lo stile del componente
-   RotatingPanel arriva dopo questo foglio e a pari peso vincerebbe lui,
-   lasciando il titolo del pannello a 300, cioe' smilzo in un didone. */
-html[data-titoli="serif"] .face__title{
-  font-weight:500;
-  letter-spacing:0;
-}
-
-[data-titoli="serif"] .menu-overlay__list a{ font-weight:500; }
+.menu-overlay__list a{ font-weight:500; }
