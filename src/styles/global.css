@@ -996,3 +996,64 @@ body.menu-open .site-header__nav{ display:none; }
     --avail-h:calc(1.45 * (100svh - var(--header-h)));
   }
 }
+
+/* =========================================================
+   TITOLI IN SERIF — VERSIONE DI PROVA
+
+   Si accende con ?serif su qualunque indirizzo e si spegne con ?sans.
+   Vale per la sessione, come il tema nero, e i due si combinano.
+
+   Il font della proposta era The Silver Editorial di Silverstag, che e'
+   commerciale: qui c'e' Bodoni Moda, il parente libero piu' vicino per
+   spirito, un didone editoriale ad alto contrasto con corsivo vero.
+
+   Cambiano solo i TITOLI. Il testo corrente, le etichette e i comandi
+   restano in Jost: e' l'accostamento classico dell'editoria, e un didone
+   nei corpi piccoli si legge peggio.
+   ========================================================= */
+
+[data-titoli="serif"]{
+  --font-titoli:"Bodoni Moda", "Times New Roman", Georgia, serif;
+}
+
+[data-titoli="serif"] .wordmark,
+[data-titoli="serif"] .wordmark__coda,
+[data-titoli="serif"] .section-head__title,
+[data-titoli="serif"] .hero__title,
+[data-titoli="serif"] .card__title,
+[data-titoli="serif"] .face__title,
+[data-titoli="serif"] .prova__occhiello,
+[data-titoli="serif"] .menu-overlay__list a{
+  font-family:var(--font-titoli);
+}
+
+/* Un didone ha aste sottili e grazie piatte: alle stesse impostazioni del
+   Jost verrebbe smilzo e troppo spaziato. Peso alzato e spaziatura ridotta,
+   perche' le grazie fanno gia' respirare le lettere. */
+[data-titoli="serif"] .wordmark{
+  font-weight:600;
+  letter-spacing:.03em;
+}
+[data-titoli="serif"] .wordmark__coda{ font-weight:500; }
+
+[data-titoli="serif"] .section-head__title{
+  font-weight:500;
+  letter-spacing:1.4px;
+}
+
+[data-titoli="serif"] .hero__title{
+  font-weight:500;
+  letter-spacing:0;
+}
+
+[data-titoli="serif"] .card__title{ font-weight:500; }
+
+/* html davanti serve per alzare la specificita': lo stile del componente
+   RotatingPanel arriva dopo questo foglio e a pari peso vincerebbe lui,
+   lasciando il titolo del pannello a 300, cioe' smilzo in un didone. */
+html[data-titoli="serif"] .face__title{
+  font-weight:500;
+  letter-spacing:0;
+}
+
+[data-titoli="serif"] .menu-overlay__list a{ font-weight:500; }

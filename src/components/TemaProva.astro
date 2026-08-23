@@ -22,6 +22,20 @@
       if (sessionStorage.getItem('tema') === 'nero') {
         document.documentElement.dataset.tema = 'nero';
       }
+
+      /* ?serif mette i titoli in un serif editoriale, ?sans li riporta al
+         Jost. Il foglio del font si carica SOLO quando serve: tenerlo
+         sempre costerebbe una richiesta e qualche decina di kB a tutti,
+         per un carattere che di norma non si usa. */
+      if (p.has('serif')) sessionStorage.setItem('titoli', 'serif');
+      if (p.has('sans')) sessionStorage.removeItem('titoli');
+      if (sessionStorage.getItem('titoli') === 'serif') {
+        document.documentElement.dataset.titoli = 'serif';
+        var l = document.createElement('link');
+        l.rel = 'stylesheet';
+        l.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&display=swap';
+        document.head.appendChild(l);
+      }
     } catch (e) {
       /* navigazione privata o cookie bloccati: si resta sul tema normale */
     }
