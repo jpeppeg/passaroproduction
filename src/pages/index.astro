@@ -65,12 +65,21 @@ const METODO = [
    La scheda si aggiunge SOLO se il file c'e' davvero. Senza questo controllo,
    pubblicare prima di aver posato l'immagine metterebbe in home una scheda
    nera con un'immagine che non risponde. */
-const APERTURE = ['studio-apertura.jpg', 'studio-apertura.jpeg', 'studio-apertura.png', 'studio-apertura.webp'];
-const apertura = APERTURE.find((n) => fs.existsSync(new URL(`../../public/assets/${n}`, import.meta.url)));
+const COPERTINE = ['studio-apertura', 'studio-seconda'];
+const ESTENSIONI = ['jpg', 'jpeg', 'png', 'webp'];
 
-const SCHEDE_STUDIO = apertura
-  ? [{ title: '', subtitle: '', image: `/assets/${apertura}` }, ...METODO]
-  : METODO;
+const cercaFile = (base) =>
+  ESTENSIONI
+    .map((e) => `${base}.${e}`)
+    .find((n) => fs.existsSync(new URL(`../../public/assets/${n}`, import.meta.url))) ?? null;
+
+/* Le copertine vanno in testa nell'ordine dell'elenco, e ciascuna entra solo
+   se il suo file c'e'. Per aggiungerne una terza basta posare
+   studio-terza.jpg e scrivere il nome qui sopra. */
+const SCHEDE_STUDIO = [
+  ...COPERTINE.map(cercaFile).filter(Boolean).map((n) => ({ title: '', subtitle: '', image: `/assets/${n}` })),
+  ...METODO,
+];
 ---
 
 <!doctype html>
