@@ -409,7 +409,6 @@ body.menu-open .site-header__nav{ display:none; }
   fill:none; stroke:currentColor; stroke-width:1.2;
 }
 .play-btn svg .filled{ fill:currentColor; stroke:none; }
-.play-btn:hover{ transform:scale(1.08); }
 
 .play-btn--hero{
   position:absolute; inset:0;
@@ -569,7 +568,6 @@ body.menu-open .site-header__nav{ display:none; }
   object-fit:cover;
   transition:transform .6s var(--ease), opacity .35s var(--ease);
 }
-.card:hover .card__thumb img{ transform:scale(1.06); }
 
 .card__thumb::after{
   content:"";
@@ -578,7 +576,6 @@ body.menu-open .site-header__nav{ display:none; }
   opacity:0;
   transition:opacity .35s var(--ease);
 }
-.card:hover .card__thumb::after{ opacity:1; }
 
 .card__play{
   position:absolute; inset:0;
@@ -588,7 +585,6 @@ body.menu-open .site-header__nav{ display:none; }
   transition:opacity .3s var(--ease);
   pointer-events:none;
 }
-.card:hover .card__play{ opacity:1; }
 .card__play svg{ width:40px; height:40px; fill:none; stroke:currentColor; stroke-width:1.3; }
 .card__play svg .filled{ fill:currentColor; stroke:none; }
 
@@ -607,7 +603,6 @@ body.menu-open .site-header__nav{ display:none; }
   pointer-events:none;
   transition:color .35s var(--ease);
 }
-.card:hover .card__rank{ color:rgba(255,255,255,.8); }
 
 .card__meta{ padding:12px 2px 0; }
 /* min-height riserva la riga anche quando l'etichetta e' vuota: senza,
@@ -1043,3 +1038,34 @@ body.menu-open .site-header__nav{ display:none; }
 .card__title{ font-weight:500; }
 
 .menu-overlay__list a{ font-weight:500; }
+
+/* =========================================================
+   PASSAGGIO DEL MOUSE E TOCCO
+
+   Su un telefono il :hover non e' passeggero: dopo che tocchi una card
+   ci resta incollato finche' non tocchi altrove. L'ingrandimento del 6
+   per cento sull'anteprima restava quindi acceso, e dentro
+   overflow:hidden ritagliava il fotogramma del 2,8 per cento per lato.
+   Era questo a "tagliare i video".
+
+   Gli effetti di passaggio ora valgono solo dove esiste un puntatore
+   vero. Ma icona play e sfumatura VIVEVANO su quell'hover, quindi
+   spegnerlo e basta le avrebbe fatte sparire dal telefono: sul tocco
+   restano accese di loro, un po' piu' tenui perche' non devono coprire
+   l'anteprima.
+   ========================================================= */
+
+@media (hover: hover) and (pointer: fine){
+  .card:hover .card__thumb img{ transform:scale(1.06); }
+  .card:hover .card__thumb::after{ opacity:1; }
+  .card:hover .card__play{ opacity:1; }
+  .card:hover .card__rank{ color:rgba(255,255,255,.8); }
+  .play-btn:hover{ transform:scale(1.08); }
+}
+
+@media (hover: none){
+  /* Niente ingrandimento: l'anteprima resta esattamente nel suo formato. */
+  .card .card__thumb img{ transform:none; }
+  .card .card__play{ opacity:.92; }
+  .card .card__thumb::after{ opacity:.55; }
+}
