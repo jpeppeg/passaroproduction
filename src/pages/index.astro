@@ -4,7 +4,6 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TemaProva from '../components/TemaProva.astro';
 import RotatingPanel from '../components/RotatingPanel.astro';
-import { getImage } from 'astro:assets';
 import fs from 'node:fs';
 import { FILMS, SOCIAL, ratioOf, thumbUrl } from '../data/sito.js';
 
@@ -20,51 +19,13 @@ const hero = FILMS[0];
    comunque i primi dieci in ordine di lista. */
 const TOP_MAX = 10;
 
-/* Le cinque schede dello Studio stanno dentro UN pannello che si ribalta.
-   Prima erano cinque riquadri impilati che si scambiavano scorrendo: i testi
-   sono gli stessi, cambia il modo di sfogliarli. Non portano da nessuna
-   parte, quindi non sono collegamenti. */
-const moduliFoto = import.meta.glob('../foto/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,avif}', { eager: true });
-const scatti = Object.entries(moduliFoto)
-  .sort(([a], [b]) => a.localeCompare(b, 'it', { numeric: true, sensitivity: 'base' }))
-  .map(([, mod]) => mod.default)
-  .slice(0, 5);
+/* Le schede dello Studio sono le immagini che si posano in public/assets/,
+   senza testo sovrapposto: le scritte stanno gia' dentro le grafiche.
 
-const sfondi = await Promise.all(
-  scatti.map((s) => getImage({ src: s, width: 1200, format: 'webp', quality: 80 }))
-);
-
-const METODO = [
-  {
-    title: 'Regia e produzione video.',
-    subtitle: 'Cortometraggi, formati verticali, branded content: dalla scrittura al montaggio finale, tutto dentro lo stesso studio.',
-  },
-  {
-    title: 'Prima la storia, poi la macchina.',
-    subtitle: "Parto da cosa deve restare a chi guarda. L'attrezzatura e le scelte tecniche vengono dopo, e servono a quello.",
-  },
-  {
-    title: 'Scrivo, giro e monto io.',
-    subtitle: "Il progetto resta nelle stesse mani dall'inizio alla fine. Niente passaggi di consegne, niente idee che si perdono per strada.",
-  },
-  {
-    title: 'Ti faccio vedere mentre procedo.',
-    subtitle: 'Non sparisco per settimane per poi presentarti il risultato. Guardi il lavoro crescere e correggiamo prima, non alla fine.',
-  },
-  {
-    title: 'Consegno pronto per dove andrà.',
-    subtitle: 'Un video per il cinema, uno per Instagram e uno per una fiera non sono lo stesso file. Ti arriva già nel formato giusto.',
-  },
-].map((t, i) => ({ ...t, image: sfondi[i]?.src ?? '' }));
-
-/* Prima scheda dello Studio: l'immagine di apertura col marchio, senza testo
-   sopra. Vive in public/assets/ e non passa da astro:assets, perche' il nome
-   non e' noto quando si scrive il codice: e' un file che si posa nella
-   cartella.
-
-   La scheda si aggiunge SOLO se il file c'e' davvero. Senza questo controllo,
-   pubblicare prima di aver posato l'immagine metterebbe in home una scheda
-   nera con un'immagine che non risponde. */
+   Non passano da astro:assets perche' il nome non e' noto quando si scrive
+   il codice: sono file che si posano nella cartella. Ciascuna entra SOLO se
+   esiste davvero, altrimenti pubblicare prima di aver posato l'immagine
+   metterebbe in home una scheda nera con un'immagine che non risponde. */
 const COPERTINE = ['studio-apertura', 'studio-seconda', 'studio-chat', 'studio-terza'];
 const ESTENSIONI = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -73,13 +34,12 @@ const cercaFile = (base) =>
     .map((e) => `${base}.${e}`)
     .find((n) => fs.existsSync(new URL(`../../public/assets/${n}`, import.meta.url))) ?? null;
 
-/* Le copertine vanno in testa nell'ordine dell'elenco, e ciascuna entra solo
-   se il suo file c'e'. Per aggiungerne una terza basta posare
-   studio-terza.jpg e scrivere il nome qui sopra. */
-const SCHEDE_STUDIO = [
-  ...COPERTINE.map(cercaFile).filter(Boolean).map((n) => ({ title: '', subtitle: '', image: `/assets/${n}` })),
-  ...METODO,
-];
+/* L'ordine e' quello dell'elenco qui sopra. Per aggiungerne una basta posare
+   il file e scriverne il nome al posto giusto. */
+const SCHEDE_STUDIO = COPERTINE
+  .map(cercaFile)
+  .filter(Boolean)
+  .map((n) => ({ title: '', subtitle: '', image: `/assets/${n}` }));
 ---
 
 <!doctype html>
