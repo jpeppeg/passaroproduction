@@ -348,25 +348,26 @@ body.menu-open .site-header__nav{ display:none; }
   background:#000;
   overflow:hidden;
 }
-/* Il player di YouTube, dentro l'iframe, a volte incornicia il video di nero:
-   su telefono in particolare si riserva spazio per didascalie e comandi. Quel
-   nero e' dentro un documento di un altro dominio e nessuna regola CSS puo'
-   raggiungerlo, quindi l'unica strada e' RITAGLIARE: l'iframe viene fatto un
-   poco piu' grande del riquadro e quel che sporge sparisce, perche' il
-   riquadro ha overflow:hidden.
+/* Il riquadro ha ESATTAMENTE il rapporto del video, quindi il player di
+   YouTube non ha motivo di incorniciarlo di nero e l'iframe ci sta dentro
+   preciso, senza ritagli.
 
-   --sborda e' la manopola, e il conto e' questo: ingrandendo di s, la finestra
-   visibile copre 1/s dell'iframe, quindi si taglia (1 - 1/s)/2 per lato.
-     1.00 -> niente ritaglio, il player sta esatto nel riquadro
-     1.16 -> 6,9% per lato, mangia bande fino al 6,9%  <-- valore scelto
-     1.32 -> 12,1% per lato, per bande piu' spesse
-   Alzarla toglie bande piu' grosse ma mangia anche piu' inquadratura, e in
-   fondo intacca la barra dei comandi di YouTube. */
+   C'e' stato un periodo in cui questo veniva ingrandito del 16 per cento per
+   nascondere delle bande nere. Era la cura sbagliata per un altro male: le
+   bande comparivano perche' in orizzontale il player restava largo la meta'
+   dello schermo, e a quelle dimensioni il player di YouTube si prende una
+   fascia fissa per i propri comandi. Sistemata la larghezza, le bande sono
+   sparite da sole, mentre il ritaglio restava a mangiare 75 pixel per lato
+   di inquadratura e a tagliare a meta' la barra dei comandi.
+
+   La manopola resta, ma a 1: nessun ritaglio. Se dovesse ricomparire una
+   banda, si alza di un soffio qui, sapendo che ogni punto percentuale in
+   piu' e' inquadratura che si perde. */
 .hero__frame iframe{
   position:absolute;
   top:50%; left:50%;
-  width:calc(100% * var(--sborda, 1.16));
-  height:calc(100% * var(--sborda, 1.16));
+  width:calc(100% * var(--sborda, 1));
+  height:calc(100% * var(--sborda, 1));
   transform:translate(-50%, -50%);
   border:0;
 }
