@@ -1,30 +1,64 @@
 /* =========================================================
    Dati condivisi fra le pagine del sito.
    ---------------------------------------------------------
-   PER AGGIUNGERE UN VIDEO: aggiungi un oggetto a FILMS.
-     id      -> l'ID YouTube (la parte dopo /shorts/ o ?v=)
-     title   -> il titolo mostrato
-     eyebrow -> etichetta piccola sopra il titolo (opzionale)
-     sub     -> sottotitolo / descrizione breve (opzionale)
-     ratio   -> larghezza diviso altezza del video:
-                  1       quadrato 1:1
-                  0.5625  verticale 9:16 (Shorts)
-                  1.7778  orizzontale 16:9
-   Il primo della lista e' quello che parte in cima alla home.
+   I VIDEO NON SI SCRIVONO PIU' QUI A MANO.
+
+   L'elenco arriva da src/data/video.json, che lo prende dal feed del
+   canale YouTube. Per aggiornarlo:  npm run video
+   E comunque ci pensa l'automa da solo una volta al giorno.
+
+   Per intervenire a mano c'e' src/data/ritocchi.js: esclusioni,
+   correzioni di titolo, e i video che stanno su altri canali.
+
+   Il titolo di YouTube viene spezzato sulle barre verticali:
+     "Lerici | Frammenti"                    -> Lerici / Frammenti
+     "Il Flaneur | Cortometraggio | pt.01"   -> Il Flaneur pt.01 / Cortometraggio
+   Cosi' il sito segue i titoli che metti su YouTube senza che nessuno
+   debba ricopiarli.
    ========================================================= */
 
+import elenco from './video.json';
+import { ESCLUSI, RITOCCHI, AGGIUNTI } from './ritocchi.js';
+
+/* Spezza il titolo di YouTube in titolo ed etichetta. Con tre pezzi il
+   secondo e' l'etichetta e il terzo torna attaccato al primo, che e' come
+   sono scritti i titoli dei Flaneur. */
+function dividiTitolo(intero) {
+  const pezzi = String(intero || '').split('|').map((p) => p.trim()).filter(Boolean);
+  if (!pezzi.length) return { title: '', eyebrow: '' };
+  const title = pezzi.length >= 3 ? [pezzi[0], ...pezzi.slice(2)].join(' ') : pezzi[0];
+  const eyebrow = pezzi.length >= 2 ? pezzi[1] : '';
+  /* Su YouTube alcuni titoli iniziano minuscoli ("il Flaneur"): sul sito
+     stanno accanto ad altri che iniziano maiuscoli, e la riga di card
+     sembrerebbe sbagliata. */
+  return { title: title.charAt(0).toUpperCase() + title.slice(1), eyebrow };
+}
+
+const daFeed = (elenco.video || [])
+  .filter((v) => !ESCLUSI.includes(v.id))
+  .map((v) => {
+    const { title, eyebrow } = dividiTitolo(v.titoloYouTube);
+    return {
+      id: v.id,
+      title,
+      eyebrow,
+      sub: '',
+      ratio: v.ratio,
+      thumb: v.thumb,
+      pubblicato: v.pubblicato,
+      ...(RITOCCHI[v.id] || {}),        // il ritocco a mano vince sempre
+    };
+  });
+
+/* I video del feed stanno in ordine dal piu' recente, quindi l'ultimo che
+   carichi diventa quello in cima alla home. Dopo di loro quelli tenuti a
+   mano, che sono piu' vecchi. */
 export const FILMS = [
-  { id: 'VDKpKipOzGE', title: 'Dopo di LUI',       eyebrow: 'Vite',            sub: '', ratio: 1.7778 },
-  { id: 'i94Uz55KDoI', title: 'Lerici',           eyebrow: 'Frammenti',      sub: '', ratio: 1.7778 },
-  { id: 'mYeS_I-ip_A', title: 'Armen Agop',       eyebrow: 'Biennale Venezia', sub: '', ratio: 1.7778 },
-  { id: 'DVPIOJl-NAQ', title: 'Il Flaneur pt.01', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'vkaV-urzMhU', title: 'Il Flaneur pt.02', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'ZAyb5q0P3gg', title: 'Il Flaneur pt.03', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'dP7Z6fe8ZmY', title: 'Il Flaneur pt.04', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-  { id: 'j_qfKA9K01M', title: 'Roma',             eyebrow: 'Frammenti',      sub: '', ratio: 1.7778 },
-  { id: 'VVhXygKJsMU', title: 'La Trappola',      eyebrow: '',               sub: '', ratio: 1 },
-  { id: 'jY_ud0PCIqk', title: 'La Lezione',       eyebrow: '',               sub: '', ratio: 1 },
+  ...daFeed,
+  ...AGGIUNTI.filter((v) => !ESCLUSI.includes(v.id)).map((v) => ({ ...v, ...(RITOCCHI[v.id] || {}) })),
 ];
+
+export const AGGIORNATO = elenco.aggiornato || null;
 
 export const SOCIAL = {
   youtube: 'https://www.youtube.com/@Jpeppeg',
@@ -45,11 +79,10 @@ export const NAV = [
 export const ratioOf = (f) => (Number(f.ratio) > 0 ? Number(f.ratio) : 1);
 export const isWide = (f) => ratioOf(f) > 1.4;
 
-/* Quale miniatura chiedere a YouTube dipende dal formato del video:
-   - 16:9  -> hq720 e' il fotogramma pieno 1280x720 ed e' disponibile SUBITO
-             dopo il caricamento, mentre maxresdefault a volte manca per ore
-             sui video appena pubblicati (e oardefault non esiste affatto:
-             YouTube risponde con un placeholder grigio 120x90);
-   - quadrati/verticali -> oardefault e' l'unico col formato originale. */
+/* L'indirizzo dell'anteprima non si indovina piu' dal formato: e' l'automa
+   che sonda le varianti e tiene quella che esiste davvero e che ha il
+   formato giusto. Prima si scommetteva su oardefault per i verticali, e per
+   un video verticale caricato di recente quella variante risponde 404: si
+   sarebbe visto un buco al posto dell'anteprima. */
 export const thumbUrl = (f) =>
-  `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'oardefault'}.jpg`;
+  f.thumb || `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'oardefault'}.jpg`;

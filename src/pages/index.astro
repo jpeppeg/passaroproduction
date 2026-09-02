@@ -208,18 +208,18 @@ const SCHEDE_STUDIO = COPERTINE
 
 <script>
   import { syncHeaderH } from '../scripts/chrome.js';
-  import { FILMS } from '../data/sito.js';
+  import { FILMS, ratioOf, thumbUrl } from '../data/sito.js';
 
   const $  = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-  const ratioOf = (f) => (Number(f.ratio) > 0 ? Number(f.ratio) : 1);
-  const isWide  = (f) => ratioOf(f) > 1.4;
+  /* ratioOf e thumbUrl arrivano da sito.js: prima erano ricopiati qui, e
+     due copie della stessa regola sono due posti dove sbagliare. */
+  const isWide = (f) => ratioOf(f) > 1.4;
 
-  const thumbUrl = (f) =>
-    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'hq720' : 'oardefault'}.jpg`;
-  const thumbBackup = (f) =>
-    `https://i.ytimg.com/vi/${f.id}/${isWide(f) ? 'maxresdefault' : 'hqdefault'}.jpg`;
+  /* Ripiego se un giorno l'anteprima scelta dall'automa non risponde piu':
+     hqdefault esiste sempre, per qualunque video e qualunque formato. */
+  const thumbBackup = (f) => `https://i.ytimg.com/vi/${f.id}/hqdefault.jpg`;
   const embedUrl = (f) =>
     `https://www.youtube-nocookie.com/embed/${f.id}` +
     /* cc_load_policy=0 spegne le didascalie: nella schermata del telefono si
