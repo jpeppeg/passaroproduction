@@ -16,6 +16,7 @@
    ========================================================= */
 
 import { writeFile, readFile } from 'node:fs/promises';
+import { AGGIUNTI } from '../src/data/ritocchi.js';
 
 const CANALE = 'UCR7kmMAIaszGhiWfahXqJ_w';   // @PassaroProduction
 const USCITA = new URL('../src/data/video.json', import.meta.url);
@@ -190,12 +191,31 @@ async function principale() {
     await attendi(250);            // gentilezza verso YouTube
   }
 
+  /* Gli AGGIUNTI stanno su un altro canale, quindi il feed non li porta:
+     i loro ID arrivano da ritocchi.js. Il formato e la copertina si
+     risolvono nello stesso modo, cosi' cambiando copertina su YouTube si
+     aggiornano anche loro. Prima erano scritti a mano e non si muovevano
+     mai. */
+  const extra = [];
+  if (AGGIUNTI.length) console.log('\nvideo di altri canali, da ritocchi.js:');
+  for (const v of AGGIUNTI) {
+    const a = await trovaAnteprima(v.id);
+    if (!a) {
+      console.log(`  ${v.id}  ANTEPRIMA NON TROVATA, salto`);
+      continue;
+    }
+    extra.push({ id: v.id, ratio: a.ratio, thumb: a.thumb });
+    console.log(`  ${v.id}  ${a.variante.padEnd(14)} ${a.misura.padEnd(11)} rapporto ${String(a.ratio).padEnd(7)} (da ${a.formatoDa.padEnd(11)})`);
+    await attendi(250);
+  }
+
   if (!video.length) throw new Error('nessun video con anteprima: non riscrivo il file');
 
   const nuovo = {
     canale: CANALE,
     aggiornato: new Date().toISOString(),
     video,
+    extra,
   };
 
   /* Si riscrive solo se e' cambiato qualcosa che conta. La data di
@@ -203,7 +223,7 @@ async function principale() {
      commit al giorno anche quando non e' cambiato nulla. */
   let vecchio = null;
   try { vecchio = JSON.parse(await readFile(USCITA, 'utf8')); } catch {}
-  const senzaData = (o) => JSON.stringify({ canale: o?.canale, video: o?.video });
+  const senzaData = (o) => JSON.stringify({ canale: o?.canale, video: o?.video, extra: o?.extra });
   if (vecchio && senzaData(vecchio) === senzaData(nuovo)) {
     console.log('\nnessuna novita: il file resta com\'e\'');
     return;

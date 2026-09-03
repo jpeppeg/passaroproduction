@@ -50,9 +50,15 @@ const daFeed = (elenco.video || [])
     };
   });
 
+/* Per i video di altri canali il titolo lo decidi tu in ritocchi.js, mentre
+   formato e copertina li ha risolti l'automa e stanno in video.json: si
+   uniscono qui. Se l'automa non li ha ancora visti, il video resta fuori
+   invece di comparire senza anteprima. */
+const risolti = new Map((elenco.extra || []).map((v) => [v.id, v]));
 const aMano = AGGIUNTI
   .filter((v) => !ESCLUSI.includes(v.id))
-  .map((v) => ({ ...v, ...(RITOCCHI[v.id] || {}) }));
+  .map((v) => ({ ...v, ...(risolti.get(v.id) || {}), ...(RITOCCHI[v.id] || {}) }))
+  .filter((v) => v.thumb);
 
 /* L'ordine di partenza e' quello del canale, dal piu' recente, e dopo i
    video tenuti a mano, che sono piu' vecchi. Poi i fissati risalgono in

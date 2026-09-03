@@ -50,27 +50,15 @@ export const RITOCCHI = {
 
    L'automa guarda solo @PassaroProduction. Questi due stanno su
    @Jpeppeg, quindi il feed non li vede e senza questo elenco
-   sparirebbero dal sito. Vanno tenuti a mano: se un giorno ne aggiungi
-   altri da un altro canale, si mettono qui.
+   sparirebbero dal sito. Se un giorno ne aggiungi altri da un altro
+   canale, si mettono qui.
 
-   Il formato e l'anteprima sono quelli verificati: entrambi i video sono
-   quadrati (i flussi di YouTube sono 720x720), e oardefault e' la
-   variante che ha il formato vero invece di incorniciarli in un 16:9. */
+   Qui dentro va solo cio' che e' una tua scelta: titolo ed etichetta.
+   Formato e copertina NON si scrivono a mano, li risolve l'automa
+   sondando YouTube come fa per i video del canale. Prima erano fissati
+   qui, ed e' per questo che quando cambiavi copertina il sito non se ne
+   accorgeva: restava attaccato al vecchio indirizzo. */
 export const AGGIUNTI = [
-  {
-    id: 'VVhXygKJsMU',
-    title: 'La Trappola',
-    eyebrow: 'Rick Dufer',
-    sub: '',
-    ratio: 1,
-    thumb: 'https://i.ytimg.com/vi/VVhXygKJsMU/oardefault.jpg',
-  },
-  {
-    id: 'jY_ud0PCIqk',
-    title: 'La Lezione',
-    eyebrow: 'Rick Dufer',
-    sub: '',
-    ratio: 1,
-    thumb: 'https://i.ytimg.com/vi/jY_ud0PCIqk/oardefault.jpg',
-  },
+  { id: 'VVhXygKJsMU', title: 'La Trappola', eyebrow: 'Rick Dufer', sub: '' },
+  { id: 'jY_ud0PCIqk', title: 'La Lezione',  eyebrow: 'Rick Dufer', sub: '' },
 ];
