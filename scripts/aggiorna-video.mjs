@@ -20,14 +20,26 @@ import { writeFile, readFile } from 'node:fs/promises';
 const CANALE = 'UCR7kmMAIaszGhiWfahXqJ_w';   // @PassaroProduction
 const USCITA = new URL('../src/data/video.json', import.meta.url);
 
-/* Le varianti di anteprima, in ordine di preferenza. Le prime tre sono la
-   famiglia "original aspect ratio": hanno il formato VERO del video, che per
-   un verticale o un quadrato e' l'unico modo di non ritrovarsi il fotogramma
-   incorniciato dentro un 16:9. Non esistono per tutti i video, e per i 16:9
-   YouTube risponde con un francobollo grigio invece di un errore: per questo
-   sotto si scartano le immagini troppo piccole invece di fidarsi del codice
-   di risposta. */
-const VARIANTI = ['oardefault', 'oar1', 'oar2', 'maxresdefault', 'hq720', 'sddefault', 'hqdefault'];
+/* Due cose diverse, che prima avevo confuso.
+
+   IL FORMATO del riquadro viene dalla famiglia "original aspect ratio"
+   (oardefault, oar1, oar2): sono i fotogrammi col formato VERO del video,
+   e per un verticale o un quadrato sono l'unico modo di saperlo. Non
+   esistono per tutti i video, e per i 16:9 YouTube risponde con un
+   francobollo grigio invece di un errore: per questo sotto si scartano le
+   immagini troppo piccole invece di fidarsi del codice di risposta.
+
+   L'IMMAGINE da mostrare invece sta su maxresdefault, perche' e' li' che
+   finisce la copertina scelta a mano su YouTube. La famiglia oar resta il
+   fotogramma estratto automaticamente e NON cambia quando cambi copertina:
+   preferirla, come facevo prima, voleva dire ignorare la copertina.
+
+   E i due formati vanno d'accordo: una copertina verticale viene impaginata
+   da YouTube dentro un 16:9, con ai lati una versione sfocata di se stessa.
+   In un riquadro 9:16 il ritaglio al centro butta via quelle fasce e lascia
+   esattamente la copertina. */
+const VARIANTI_FORMATO = ['oardefault', 'oar1', 'oar2'];
+const VARIANTI_IMMAGINE = ['maxresdefault', 'hq720', 'sddefault', 'hqdefault'];
 
 const BYTE_MINIMI = 3000;    // sotto questa soglia e' un errore o un segnaposto
 const LATO_MINIMO = 200;     // px: scarta i francobolli grigi 120x90
@@ -105,25 +117,52 @@ const sciogli = (s) =>
    invece che dall'HTML della pagina di YouTube e' molto piu' solido: le
    dimensioni di un JPEG non cambiano quando YouTube rifa il sito. */
 
+async function scarica(id, variante) {
+  const url = `https://i.ytimg.com/vi/${id}/${variante}.jpg`;
+  let r;
+  try { r = await prendi(url); } catch { return null; }
+  if (!r) return null;
+  const buffer = await r.arrayBuffer();
+  if (buffer.byteLength < BYTE_MINIMI) return null;
+  const m = misuraJpeg(buffer);
+  if (!m) return null;
+  if (m.larghezza < LATO_MINIMO || m.altezza < LATO_MINIMO) return null;
+  return {
+    url,
+    variante,
+    misura: `${m.larghezza}x${m.altezza}`,
+    ratio: Number((m.larghezza / m.altezza).toFixed(4)),
+  };
+}
+
 async function trovaAnteprima(id) {
-  for (const variante of VARIANTI) {
-    const url = `https://i.ytimg.com/vi/${id}/${variante}.jpg`;
-    let r;
-    try { r = await prendi(url); } catch { r = null; }
-    if (!r) continue;
-    const buffer = await r.arrayBuffer();
-    if (buffer.byteLength < BYTE_MINIMI) continue;
-    const misura = misuraJpeg(buffer);
-    if (!misura) continue;
-    if (misura.larghezza < LATO_MINIMO || misura.altezza < LATO_MINIMO) continue;
-    return {
-      thumb: url,
-      ratio: Number((misura.larghezza / misura.altezza).toFixed(4)),
-      misura: `${misura.larghezza}x${misura.altezza}`,
-      variante,
-    };
+  /* Prima il formato, dalla famiglia oar. Se nessuna risponde il video e'
+     16:9, ed e' il caso piu' comune. */
+  let formato = null;
+  for (const v of VARIANTI_FORMATO) {
+    formato = await scarica(id, v);
+    if (formato) break;
   }
-  return null;
+
+  /* Poi l'immagine da mostrare: la copertina. */
+  let immagine = null;
+  for (const v of VARIANTI_IMMAGINE) {
+    immagine = await scarica(id, v);
+    if (immagine) break;
+  }
+
+  /* Se la copertina non si trova si usa il fotogramma della famiglia oar,
+     che a quel punto e' meglio di niente. */
+  const scelta = immagine || formato;
+  if (!scelta) return null;
+
+  return {
+    thumb: scelta.url,
+    ratio: formato ? formato.ratio : scelta.ratio,
+    misura: scelta.misura,
+    variante: scelta.variante,
+    formatoDa: formato ? formato.variante : scelta.variante,
+  };
 }
 
 /* ---------------------------------------------------------- corpo */
@@ -147,7 +186,7 @@ async function principale() {
       ratio: a.ratio,
       thumb: a.thumb,
     });
-    console.log(`  ${v.id}  ${a.variante.padEnd(14)} ${a.misura.padEnd(11)} rapporto ${a.ratio}  ${v.titoloYouTube}`);
+    console.log(`  ${v.id}  ${a.variante.padEnd(14)} ${a.misura.padEnd(11)} rapporto ${String(a.ratio).padEnd(7)} (da ${a.formatoDa.padEnd(11)})  ${v.titoloYouTube}`);
     await attendi(250);            // gentilezza verso YouTube
   }
 
