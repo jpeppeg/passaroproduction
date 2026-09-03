@@ -18,7 +18,20 @@ export const ESCLUSI = [
   // 'AbCdEfGhIjK',   <- esempio: togli il commento e mettici l'ID
 ];
 
-/* 2. RITOCCHI — correzioni per singolo video.
+/* 2. PRIMI — video da tenere in cima, nell'ordine scritto qui.
+
+   Senza questo elenco l'ordine e' quello del canale, dal piu' recente:
+   quindi l'ultimo video caricato diventa quello che parte all'apertura
+   del sito. Va bene quasi sempre, ma non quando vuoi che ad accogliere
+   chi arriva sia un lavoro preciso.
+
+   Quello che metti qui vince sulla data e resta in cima anche dopo che
+   l'automa ha aggiunto video nuovi. Il resto scorre sotto come prima. */
+export const PRIMI = [
+  'VDKpKipOzGE',   // Dopo di LUI
+];
+
+/* 3. RITOCCHI — correzioni per singolo video.
 
    Il titolo e l'etichetta normalmente arrivano dal titolo di YouTube,
    spezzato sulle barre verticali: "Lerici | Frammenti" diventa titolo
@@ -32,7 +45,7 @@ export const RITOCCHI = {
   // 'mYeS_I-ip_A': { title: 'Armen Agop' },
 };
 
-/* 3. AGGIUNTI — video che stanno FUORI dal canale seguito.
+/* 4. AGGIUNTI — video che stanno FUORI dal canale seguito.
 
    L'automa guarda solo @PassaroProduction. Questi due stanno su
    @Jpeppeg, quindi il feed non li vede e senza questo elenco

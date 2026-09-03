@@ -18,7 +18,7 @@
    ========================================================= */
 
 import elenco from './video.json';
-import { ESCLUSI, RITOCCHI, AGGIUNTI } from './ritocchi.js';
+import { ESCLUSI, PRIMI, RITOCCHI, AGGIUNTI } from './ritocchi.js';
 
 /* Spezza il titolo di YouTube in titolo ed etichetta. Con tre pezzi il
    secondo e' l'etichetta e il terzo torna attaccato al primo, che e' come
@@ -50,12 +50,20 @@ const daFeed = (elenco.video || [])
     };
   });
 
-/* I video del feed stanno in ordine dal piu' recente, quindi l'ultimo che
-   carichi diventa quello in cima alla home. Dopo di loro quelli tenuti a
-   mano, che sono piu' vecchi. */
+const aMano = AGGIUNTI
+  .filter((v) => !ESCLUSI.includes(v.id))
+  .map((v) => ({ ...v, ...(RITOCCHI[v.id] || {}) }));
+
+/* L'ordine di partenza e' quello del canale, dal piu' recente, e dopo i
+   video tenuti a mano, che sono piu' vecchi. Poi i fissati risalgono in
+   cima: cosi' chi apre il sito trova sempre il lavoro che hai scelto tu,
+   e non l'ultimo che hai caricato. */
+const tutti = [...daFeed, ...aMano];
+const fissati = PRIMI.map((id) => tutti.find((v) => v.id === id)).filter(Boolean);
+
 export const FILMS = [
-  ...daFeed,
-  ...AGGIUNTI.filter((v) => !ESCLUSI.includes(v.id)).map((v) => ({ ...v, ...(RITOCCHI[v.id] || {}) })),
+  ...fissati,
+  ...tutti.filter((v) => !fissati.includes(v)),
 ];
 
 export const AGGIORNATO = elenco.aggiornato || null;
