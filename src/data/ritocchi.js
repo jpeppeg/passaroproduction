@@ -28,6 +28,7 @@ export const ESCLUSI = [
    Quello che metti qui vince sulla data e resta in cima anche dopo che
    l'automa ha aggiunto video nuovi. Il resto scorre sotto come prima. */
 export const PRIMI = [
+  'CpierGEeDjU',   // La Maschera di un Artista di strada
   'VDKpKipOzGE',   // Dopo di LUI
 ];
 
