@@ -43,7 +43,16 @@ export const PRIMI = [
    l'automa lo ricava misurando l'anteprima, che e' un dato piu' solido
    di qualunque cosa dichiari la pagina di YouTube. */
 export const RITOCCHI = {
-  // 'mYeS_I-ip_A': { title: 'Armen Agop' },
+  /* zoom ingrandisce l'anteprima dentro il suo riquadro, e serve quando la
+     copertina scelta su YouTube e' verticale ma YouTube la consegna
+     impaginata dentro un 16:9, con ai lati una versione sfocata di se
+     stessa. Senza zoom il ritaglio quadrato prende poster PIU' fasce
+     sfocate; con lo zoom giusto prende solo il poster.
+
+     Il valore e' 720 diviso la larghezza del poster dentro l'immagine.
+     Per questi due il poster e' 405px su 1280: 720/405 = 1.778. */
+  'VVhXygKJsMU': { zoom: 1.778 },
+  'jY_ud0PCIqk': { zoom: 1.778 },
 };
 
 /* 4. AGGIUNTI — video che stanno FUORI dal canale seguito.

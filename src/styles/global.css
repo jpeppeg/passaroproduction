@@ -375,6 +375,7 @@ body.menu-open .site-header__nav{ display:none; }
 .hero__poster{
   width:100%; height:100%;
   object-fit:cover;
+  transform:scale(var(--zoom, 1));
 }
 
 /* Avviso mostrato dentro il player quando la pagina e' aperta da file://
@@ -567,6 +568,11 @@ body.menu-open .site-header__nav{ display:none; }
 .card__thumb img{
   width:100%; height:100%;
   object-fit:cover;
+  /* --zoom ingrandisce l'anteprima dentro il riquadro, che la ritaglia
+     perche' ha overflow:hidden. Serve alle copertine verticali che YouTube
+     consegna impaginate in un 16:9: senza, il ritaglio quadrato prenderebbe
+     anche le fasce sfocate ai lati del poster. */
+  transform:scale(var(--zoom, 1));
   transition:transform .6s var(--ease), opacity .35s var(--ease);
 }
 
@@ -1057,7 +1063,7 @@ body.menu-open .site-header__nav{ display:none; }
    ========================================================= */
 
 @media (hover: hover) and (pointer: fine){
-  .card:hover .card__thumb img{ transform:scale(1.06); }
+  .card:hover .card__thumb img{ transform:scale(calc(var(--zoom, 1) * 1.06)); }
   .card:hover .card__thumb::after{ opacity:1; }
   .card:hover .card__play{ opacity:1; }
   .card:hover .card__rank{ color:rgba(255,255,255,.8); }
@@ -1066,7 +1072,7 @@ body.menu-open .site-header__nav{ display:none; }
 
 @media (hover: none){
   /* Niente ingrandimento: l'anteprima resta esattamente nel suo formato. */
-  .card .card__thumb img{ transform:none; }
+  .card .card__thumb img{ transform:scale(var(--zoom, 1)); }
   .card .card__play{ opacity:.92; }
   .card .card__thumb::after{ opacity:.55; }
 }

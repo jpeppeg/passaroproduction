@@ -72,7 +72,7 @@ const SCHEDE_STUDIO = COPERTINE
   <!-- ============ PLAYER PRINCIPALE ============ -->
   <section class="hero" id="top" aria-label="Player principale">
    <div class="hero__row">
-    <div class="hero__stage" id="heroStage" style={`--ratio:${ratioOf(hero)}`}>
+    <div class="hero__stage" id="heroStage" style={`--ratio:${ratioOf(hero)}${hero.zoom ? `;--zoom:${hero.zoom}` : ''}`}>
       <div class="hero__frame" id="heroFrame">
         <img class="hero__poster" id="heroPoster" src={thumbUrl(hero)} alt={`Fermo immagine di ${hero.title}`} fetchpriority="high" />
         <button class="play-btn play-btn--hero" id="heroPlay" aria-label={`Riproduci ${hero.title}`}>
@@ -125,7 +125,7 @@ const SCHEDE_STUDIO = COPERTINE
           data-id={f.id}
           aria-current={i === 0 ? 'true' : 'false'}
           aria-label={`Riproduci ${f.title}`}
-          style={`--ratio:${ratioOf(f)}`}
+          style={`--ratio:${ratioOf(f)}${f.zoom ? `;--zoom:${f.zoom}` : ''}`}
           hidden={i >= TOP_MAX}
         >
           <div class="card__thumb">
@@ -165,7 +165,7 @@ const SCHEDE_STUDIO = COPERTINE
           data-id={f.id}
           aria-current={i === 0 ? 'true' : 'false'}
           aria-label={`Riproduci ${f.title}`}
-          style={`--ratio:${ratioOf(f)}`}
+          style={`--ratio:${ratioOf(f)}${f.zoom ? `;--zoom:${f.zoom}` : ''}`}
         >
           <div class="card__thumb">
             <img src={thumbUrl(f)} alt="" loading="lazy" decoding="async" />
@@ -265,6 +265,10 @@ const SCHEDE_STUDIO = COPERTINE
     heroPoster.onerror = () => { heroPoster.onerror = null; heroPoster.src = thumbBackup(film); };
 
     heroStage.style.setProperty('--ratio', String(ratioOf(film)));
+    /* Lo zoom dell'anteprima cambia con il video: va rimesso ogni volta,
+       altrimenti resta quello di prima e la copertina si vede sbagliata. */
+    if (film.zoom) heroStage.style.setProperty('--zoom', String(film.zoom));
+    else heroStage.style.removeProperty('--zoom');
 
     heroEyebrow.textContent = film.eyebrow || '';
     heroEyebrow.hidden = !film.eyebrow;
