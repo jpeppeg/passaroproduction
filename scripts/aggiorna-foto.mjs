@@ -17,8 +17,14 @@
    versioni ridotte, ma un file da 24 MB entrerebbe in git per sempre e
    ce lo porteremmo dietro a ogni copia del progetto.
 
-   Si lancia con:      npm run foto
-   E per pubblicare:   npm run foto:pubblica
+   Si lancia con:  npm run foto
+
+   Prepara le foto E LE PUBBLICA: le mette in git e le manda su GitHub,
+   che fa ripartire da solo il sito. Prima si fermava alla preparazione,
+   e chi lo lanciava non vedeva cambiare niente online: sembrava rotto
+   pur avendo fatto il suo lavoro.
+
+   Per fermarsi prima di pubblicare:  npm run foto -- --solo-prepara
 
    Va lanciato SUL TUO COMPUTER, non da GitHub: le fotografie arrivano
    qui, e un'azione remota non puo' vedere la tua cartella. Usa sips,
@@ -63,6 +69,7 @@ async function principale() {
 
   await mkdir(ARCHIVIO, { recursive: true });
 
+  let fatte = 0;
   for (const nome of daSistemare.sort()) {
     const origine = CARTELLA + nome;
     const numero = String(prossimo).padStart(2, '0');
@@ -91,10 +98,42 @@ async function principale() {
     console.log(`  ${nome}`);
     console.log(`     -> ${numero}-still.jpg   ${primaKB} KB diventano ${dopoKB} KB (${risparmio}% in meno)`);
     prossimo++;
+    fatte++;
   }
 
   console.log(`\nOriginali messi da parte in originali-foto/, che resta sul tuo computer.`);
-  console.log(`Ricostruisci il sito per vederle: npm run build`);
+
+  if (process.argv.includes('--solo-prepara')) {
+    console.log('Fermato prima di pubblicare, come chiesto.');
+    return;
+  }
+
+  await pubblica(fatte);
+}
+
+/* Mette in git SOLO la cartella delle foto e manda su GitHub. Non tocca
+   il resto del lavoro in corso: se stai modificando altro, resta dov'e'. */
+async function pubblica(quante) {
+  const git = (...args) => esegui('git', args, { cwd: fileURLToPath(new URL('../', import.meta.url)) });
+
+  try {
+    await git('add', 'src/foto');
+    const { stdout } = await git('diff', '--cached', '--name-only', '--', 'src/foto');
+    if (!stdout.trim()) {
+      console.log('Niente di nuovo da pubblicare.');
+      return;
+    }
+    const etichetta = quante === 1 ? 'una fotografia' : `${quante} fotografie`;
+    await git('commit', '-m', `Aggiunge ${etichetta} al Rullino`,
+              '-m', 'Commit automatico di "npm run foto": convertite in JPEG e rinominate.');
+    await git('push');
+    console.log('\nPubblicate. Il sito si ricostruisce da solo, ci vuole un minuto.');
+  } catch (e) {
+    const msg = (e.stderr || e.stdout || e.message || '').split('\n').filter(Boolean).slice(-3).join(' / ');
+    console.log(`\nLe foto sono pronte, ma la pubblicazione non e' riuscita:`);
+    console.log(`  ${msg}`);
+    console.log(`Le trovi gia' sistemate in src/foto/: si pubblicano con  git push`);
+  }
 }
 
 principale().catch((e) => {
