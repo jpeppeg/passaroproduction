@@ -7,7 +7,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "video": "node scripts/aggiorna-video.mjs"
+    "video": "node scripts/aggiorna-video.mjs",
+    "foto": "node scripts/aggiorna-foto.mjs",
+    "foto:pubblica": "node scripts/aggiorna-foto.mjs && git add src/foto && git commit -m \"Aggiunge le fotografie nuove al Rullino\" && git push"
   },
   "dependencies": {
     "astro": "^5.0.0"

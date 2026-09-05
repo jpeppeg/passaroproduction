@@ -10,3 +10,6 @@ npm-debug.log*
 Pubblica su GitHub.command
 
 ultimo-errore.log
+
+# fotografie originali messe da parte da "npm run foto": restano in locale
+originali-foto/
