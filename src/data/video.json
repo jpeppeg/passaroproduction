@@ -1,7 +1,28 @@
 {
   "canale": "UCR7kmMAIaszGhiWfahXqJ_w",
-  "aggiornato": "2026-09-05T09:35:38.524Z",
+  "aggiornato": "2026-09-09T12:47:48.049Z",
   "video": [
+    {
+      "id": "ie6f6dhUPNA",
+      "titoloYouTube": "TRAILER | BIENNALE",
+      "pubblicato": "2026-09-09",
+      "ratio": 1.7778,
+      "thumb": "https://i.ytimg.com/vi/ie6f6dhUPNA/maxresdefault.jpg"
+    },
+    {
+      "id": "63uNGDGOyq0",
+      "titoloYouTube": "It's a Match | Cortometraggio",
+      "pubblicato": "2026-09-05",
+      "ratio": 1.7778,
+      "thumb": "https://i.ytimg.com/vi/63uNGDGOyq0/maxresdefault.jpg"
+    },
+    {
+      "id": "paA6Su0etJM",
+      "titoloYouTube": "It's a Match | Cortometraggio",
+      "pubblicato": "2026-09-05",
+      "ratio": 1.7778,
+      "thumb": "https://i.ytimg.com/vi/paA6Su0etJM/maxresdefault.jpg"
+    },
     {
       "id": "LIRz7cq6ZpE",
       "titoloYouTube": "it's Match! | Cortometraggio",
@@ -85,13 +106,6 @@
       "pubblicato": "2026-08-19",
       "ratio": 1.7778,
       "thumb": "https://i.ytimg.com/vi/ZAyb5q0P3gg/maxresdefault.jpg"
-    },
-    {
-      "id": "dP7Z6fe8ZmY",
-      "titoloYouTube": "Il Flaneur | Cortometraggio | pt.04",
-      "pubblicato": "2026-08-19",
-      "ratio": 1.7778,
-      "thumb": "https://i.ytimg.com/vi/dP7Z6fe8ZmY/maxresdefault.jpg"
     }
   ],
   "extra": [

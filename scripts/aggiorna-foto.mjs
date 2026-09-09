@@ -48,6 +48,7 @@ const IMMAGINE = /\.(jpg|jpeg|png|webp|avif|tif|tiff|heic)$/i;
 
 const QUALITA = 82;          // resa buona, peso ragionevole
 const LATO_MASSIMO = 3840;   // oltre questo non serve a niente sul web
+const SOGLIA_KB = 4000;      // un JPEG sotto questo peso e' gia' buono cosi'
 
 async function principale() {
   const tutti = (await readdir(CARTELLA)).filter((n) => !n.startsWith('.'));
@@ -76,6 +77,21 @@ async function principale() {
     const destinazione = `${CARTELLA}${numero}-still.jpg`;
 
     const primaKB = Math.round((await stat(origine)).size / 1024);
+
+    /* Se e' gia' un JPEG di peso ragionevole non si tocca: basta
+       rinominarlo. Ricomprimere un JPEG lo fa CRESCERE invece di
+       alleggerirlo, e ogni passaggio di compressione perde un po' di
+       qualita' per niente. Visto succedere: 409 KB diventati 615. */
+    const gia = /\.jpe?g$/i.test(nome) && primaKB <= SOGLIA_KB;
+
+    if (gia) {
+      await rename(origine, destinazione);
+      console.log(`  ${nome}`);
+      console.log(`     -> ${numero}-still.jpg   ${primaKB} KB, era gia' a posto: solo rinominata`);
+      prossimo++;
+      fatte++;
+      continue;
+    }
 
     /* sips converte e ridimensiona in un colpo solo. -Z tocca solo le
        immagini piu' grandi del limite, le altre le lascia stare. */
