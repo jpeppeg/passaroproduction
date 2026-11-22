@@ -71,4 +71,10 @@ export const RITOCCHI = {
 export const AGGIUNTI = [
   { id: 'VVhXygKJsMU', title: 'La Trappola', eyebrow: 'Rick Dufer', sub: '' },
   { id: 'jY_ud0PCIqk', title: 'La Lezione',  eyebrow: 'Rick Dufer', sub: '' },
+
+  /* Questo sta su @TheoryTelevision, un terzo canale. Il titolo intero su
+     YouTube e' "L'Esodo e' Iniziato - L'inaugurazione di GreenTheory Flero
+     - TheoryRewind": qui si spezza come gli altri, il nome del lavoro nel
+     titolo e il nome della serie nell'occhiello. */
+  { id: 'W9KtKIm5HJA', title: "L'Esodo è Iniziato", eyebrow: 'TheoryRewind', sub: '' },
 ];

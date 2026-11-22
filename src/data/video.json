@@ -1,7 +1,21 @@
 {
   "canale": "UCR7kmMAIaszGhiWfahXqJ_w",
-  "aggiornato": "2026-09-09T12:47:48.049Z",
+  "aggiornato": "2026-11-22T19:06:03.897Z",
   "video": [
+    {
+      "id": "KYBz9U6JOOs",
+      "titoloYouTube": "La Biennale di Venezia é Propaganda?",
+      "pubblicato": "2026-09-11",
+      "ratio": 0.5625,
+      "thumb": "https://i.ytimg.com/vi/KYBz9U6JOOs/maxresdefault.jpg"
+    },
+    {
+      "id": "pgU2M4mtEAQ",
+      "titoloYouTube": "La Biennale di Venezia é Propaganda?",
+      "pubblicato": "2026-09-11",
+      "ratio": 0.5625,
+      "thumb": "https://i.ytimg.com/vi/pgU2M4mtEAQ/maxresdefault.jpg"
+    },
     {
       "id": "ie6f6dhUPNA",
       "titoloYouTube": "TRAILER | BIENNALE",
@@ -92,20 +106,6 @@
       "pubblicato": "2026-08-19",
       "ratio": 1.7778,
       "thumb": "https://i.ytimg.com/vi/vkaV-urzMhU/maxresdefault.jpg"
-    },
-    {
-      "id": "DVPIOJl-NAQ",
-      "titoloYouTube": "Il Flaneur | Cortometraggio | pt.01",
-      "pubblicato": "2026-08-19",
-      "ratio": 1.7778,
-      "thumb": "https://i.ytimg.com/vi/DVPIOJl-NAQ/maxresdefault.jpg"
-    },
-    {
-      "id": "ZAyb5q0P3gg",
-      "titoloYouTube": "il Flaneur | Cortometraggio | pt.03",
-      "pubblicato": "2026-08-19",
-      "ratio": 1.7778,
-      "thumb": "https://i.ytimg.com/vi/ZAyb5q0P3gg/maxresdefault.jpg"
     }
   ],
   "extra": [
@@ -118,6 +118,11 @@
       "id": "jY_ud0PCIqk",
       "ratio": 1,
       "thumb": "https://i.ytimg.com/vi/jY_ud0PCIqk/maxresdefault.jpg"
+    },
+    {
+      "id": "W9KtKIm5HJA",
+      "ratio": 1.7778,
+      "thumb": "https://i.ytimg.com/vi/W9KtKIm5HJA/maxresdefault.jpg"
     }
   ]
 }
