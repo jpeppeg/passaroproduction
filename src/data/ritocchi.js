@@ -16,6 +16,24 @@
    ma non in vetrina. */
 export const ESCLUSI = [
   // 'AbCdEfGhIjK',   <- esempio: togli il commento e mettici l'ID
+
+  /* I verticali. Restano sul canale, ma fuori dal sito: in vetrina
+     vanno solo i lavori lunghi. Le uniche verticali che restano sono le
+     due interviste con Dufer, che stanno piu' in basso in AGGIUNTI. */
+  'KYBz9U6JOOs',   // La Biennale di Venezia e' Propaganda?
+  'pgU2M4mtEAQ',   // La Biennale di Venezia e' Propaganda? (secondo caricamento)
+  'VzswibG0Yns',   // la Preghiera del Clown di Toto'
+  '_0IiXRo_oDw',   // Credere in Se Stessi, Artista di Strada | Vite
+  'ZaHVuI3nB9w',   // 40 anni Contadino | Vite
+
+  /* Il cortometraggio "It's a Match": sul canale sta caricato tre volte,
+     quindi vanno via tutti e tre gli ID, se no il terzo ricompare. */
+  '63uNGDGOyq0',   // It's a Match | Cortometraggio
+  'paA6Su0etJM',   // It's a Match | Cortometraggio
+  'LIRz7cq6ZpE',   // it's Match! | Cortometraggio
+
+  /* L'intervista ad Armen Agop. */
+  'mYeS_I-ip_A',   // Il Silenzio di Armen Agop | Biennale Venezia
 ];
 
 /* 2. PRIMI — video da tenere in cima, nell'ordine scritto qui.
