@@ -1,8 +1,14 @@
-# Passaro Production — versione Astro
+# Passaro Production — il sito
 
-Sito statico in Astro, pronto per Cloudflare Pages.
-**Tutto il sito sta in un unico file:** `src/pages/index.astro` — dati dei video,
-markup, CSS e JavaScript.
+Sito statico in Astro, pubblicato su Cloudflare Pages all'indirizzo
+`https://passaro-production.pages.dev`.
+
+Tre pagine: la **Cineteca** con i video (`/`), il **Rullino** con le fotografie
+(`/fotografie`) e il **Blog** (`/blog`).
+
+Quasi tutto si aggiunge senza toccare il codice: i video arrivano da soli dal
+canale YouTube, le fotografie basta trascinarle in una cartella, gli articoli
+sono file di testo. Qui sotto, in ordine, come si fa ciascuna cosa.
 
 ## Lavorarci in locale
 
@@ -18,6 +24,84 @@ Per provare la versione finale come la vedrà il pubblico:
 ```bash
 npm run build && npm run preview
 ```
+
+## Pubblicare
+
+Doppio clic su **«Pubblica su GitHub.command»**, nella cartella del sito.
+
+Chiede nome utente e password: il nome utente è `peppeleccatopa`, e al posto
+della password va il **token** (GitHub non accetta più le password per questa
+operazione dall'agosto 2021). Mentre si incolla il token non compare niente a
+schermo, nemmeno i pallini: è normale.
+
+Il token si fa su `https://github.com/settings/tokens/new`, spuntando `repo` e
+scegliendo *No expiration*. Il portachiavi del Mac se lo ricorda, quindi lo si
+inserisce una volta sola finché non viene revocato.
+
+Dopo l'invio, Cloudflare ricostruisce il sito da solo in un paio di minuti.
+Non serve fare altro.
+
+Se qualcosa va storto, il motivo esatto resta scritto in `ultimo-errore.log`.
+
+## I video
+
+L'elenco **si aggiorna da solo**. Un automa su GitHub legge una volta al giorno
+il feed di @PassaroProduction e, se trova un video nuovo, riscrive
+`src/data/video.json` e lo pubblica: il video compare sul sito senza che nessuno
+tocchi niente (`.github/workflows/aggiorna-video.yml`).
+
+Per farlo subito invece di aspettare il giro della notte:
+
+```bash
+npm run video
+```
+
+Il formato di ogni video e l'indirizzo della copertina **non si scrivono a
+mano**: l'automa li ricava misurando l'anteprima vera. È più solido di
+qualunque cosa dichiari la pagina di YouTube, e vuol dire che quando cambi
+copertina su YouTube il sito se ne accorge.
+
+Quello che invece decidi tu sta in **`src/data/ritocchi.js`**, che è scritto a
+mano e che l'automa non tocca mai. Quattro elenchi:
+
+| | A cosa serve |
+|---|---|
+| `ESCLUSI` | video del canale che NON devono comparire sul sito |
+| `PRIMI` | video da tenere in cima, nell'ordine scritto lì |
+| `RITOCCHI` | correzioni di titolo, etichetta o inquadratura di un singolo video |
+| `AGGIUNTI` | video che stanno su un ALTRO canale, che l'automa non guarda |
+
+Basta l'ID, cioè la parte dopo `youtu.be/` o dopo `?v=`. Ogni riga ha il nome
+del video scritto accanto, così si capisce cosa si sta togliendo o rimettendo.
+
+Il primo video dell'elenco è quello che accoglie chi apre il sito. I primi
+dieci formano la sezione «Top 10 di oggi», che si rimescola ogni giorno.
+
+## Le fotografie
+
+Si trascinano i file dentro `src/foto/` e si lancia:
+
+```bash
+npm run foto
+```
+
+Li converte in JPEG se serve, li alleggerisce se sono enormi, li rinomina in
+coda all'elenco e mette gli originali da parte in `originali-foto/`, che resta
+sul tuo computer e non entra nel sito. Poi pubblica.
+
+Per fermarsi prima di pubblicare: `npm run foto -- --solo-prepara`.
+
+**La parola dopo il numero conta.** `53-still.jpg` vuol dire fotografia
+singola, ed è il nome che lo script dà a tutte le foto nuove. Qualunque altra
+parola marca una **serie**: le foto di fila che portano lo stesso nome restano
+in fila anche dopo il rimescolamento del giorno, e mantengono il loro ordine.
+È il caso di `53-fragile.jpg` … `67-fragile.jpg`, i quindici fotogrammi
+dell'abaco, che sparpagliati non racconterebbero più niente. Per farne un'altra
+basta rinominare i file.
+
+Il Rullino rimescola una volta al giorno, non a ogni ricaricamento: il sorteggio
+ha per seme la data, quindi l'ordine è lo stesso per tutti nella stessa giornata
+e cambia a mezzanotte.
 
 ## Il blog
 
@@ -58,6 +142,9 @@ e si apre `http://localhost:4321/blog/`. Qui si vedono anche gli articoli con
 `bozza: true`, col bollino **Bozza**: sul sito pubblicato quelli non ci sono.
 È il cassetto, per scrivere oggi e pubblicare quando si vuole.
 
+I quattro articoli già presenti sono esempi scritti da Claude per mostrare come
+viene impaginata la pagina, e restano in bozza: online il blog parte vuoto.
+
 **Pubblicare**
 
 ```bash
@@ -71,83 +158,44 @@ un minuto.
 
 Se qualcosa non torna si ferma e dice cosa, senza pubblicare niente.
 
-## Pubblicare su Cloudflare Pages
-
-Serve il codice su GitHub (o GitLab). Poi da Cloudflare:
-
-**Workers & Pages → Create → Pages → Connect to Git**, scegli il repository e imposta:
-
-| Campo | Valore |
-|---|---|
-| Framework preset | `Astro` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | `passaro-astro` (solo se il repo contiene anche altre cartelle) |
-
-Nient'altro. Non serve nessun adapter: il sito è completamente statico.
-
-Se la build fallisce lamentando la versione di Node, aggiungi una variabile
-d'ambiente `NODE_VERSION` con valore `20`.
-
-Al primo deploy ottieni un indirizzo `*.pages.dev`. Da **Custom domains** puoi
-collegare il tuo dominio. Dopo averlo fatto, cambia `site:` in `astro.config.mjs`
-con l'indirizzo definitivo.
-
-Ogni push sul branch principale ripubblica il sito da solo.
-
-## Aggiungere o modificare i video
-
-Tutto sta nell'array `FILMS`, in cima a `src/pages/index.astro`:
-
-```js
-const FILMS = [
-  { id: 'vkaV-urzMhU', title: 'Il Flaneur pt.02', eyebrow: 'Cortometraggio', sub: '', ratio: 1.7778 },
-];
-```
-
-- `id` — la parte finale del link YouTube (dopo `/shorts/`, `youtu.be/` o `?v=`)
-- `eyebrow` — l'etichetta piccola sopra il titolo
-- `sub` — sottotitolo, facoltativo
-- `ratio` — larghezza ÷ altezza:
-
-| `ratio` | Formato |
-|---|---|
-| `1.7778` | orizzontale 16:9 |
-| `1` | quadrato 1:1 |
-| `0.5625` | verticale 9:16 (Shorts) |
-
-Il **primo** della lista è quello che appare in cima alla pagina. I primi dieci
-formano la sezione "Top 10 di oggi", numerata automaticamente.
-
-Le miniature arrivano da YouTube: non serve caricare immagini. Attenzione al
-campo `ratio`, perché determina quale miniatura viene richiesta — per i 16:9 serve
-`maxresdefault`, per gli altri formati `oardefault`. Se lo sbagli, YouTube
-restituisce un riquadro grigio al posto del fotogramma.
-
-## Differenza rispetto alla versione precedente
-
-Le card non vengono più costruite da JavaScript: Astro le genera **durante la
-build**, quindi arrivano al browser già come HTML. Titoli e miniature sono
-leggibili dai motori di ricerca e la pagina compare prima. Il JavaScript serve
-solo per le interazioni (player, frecce, ricerca, menu).
-
-Anche la ricerca è cambiata di conseguenza: nasconde le card invece di
-ricostruirle, così l'archivio resta sempre nel codice sorgente della pagina.
-
-## Testi ancora da personalizzare
-
-Nelle sezioni `editorial` (Studio) e `contact` (Contatti) di
-`src/pages/index.astro` ci sono **testi generici di riempimento**: vanno
-riscritti con i tuoi.
-
-## Struttura
+## Com'è fatto dentro
 
 ```
 passaro-astro/
+├── Pubblica su GitHub.command   doppio clic per pubblicare
 ├── astro.config.mjs
-├── package.json
-├── public/
-│   ├── _headers          regole di cache per Cloudflare
-│   └── assets/logo.jpg
-└── src/pages/index.astro  TUTTO il sito: dati, markup, CSS, JavaScript
+├── .github/workflows/           l'automa che aggiorna i video ogni giorno
+├── scripts/                     i comandi: video, foto, post, blog
+├── public/assets/               logo e immagini dello Studio
+└── src/
+    ├── pages/
+    │   ├── index.astro          la Cineteca
+    │   ├── fotografie.astro     il Rullino
+    │   ├── blog/                elenco, articolo, feed RSS
+    │   └── pannello.astro       pagina di prova, fuori dal menu
+    ├── data/
+    │   ├── video.json           GENERATO dall'automa: non scriverci
+    │   ├── ritocchi.js          le tue scelte sui video: scritto a mano
+    │   ├── sito.js              menu, social, elenco finito dei video
+    │   └── blog.js              lettura e ordinamento degli articoli
+    ├── foto/                    le fotografie del Rullino
+    ├── blog/                    gli articoli, un file per articolo
+    ├── components/              testata, piede, pannello rotante
+    ├── styles/                  i fogli di stile
+    └── plugins/                 didascalie sotto le foto degli articoli
 ```
+
+Le schede dei video non vengono costruite dal browser: le genera Astro durante
+la build, quindi arrivano già come HTML. Titoli e miniature sono leggibili dai
+motori di ricerca e la pagina compare prima. Il JavaScript serve solo alle
+interazioni: player, frecce, ricerca, menu.
+
+## Se un giorno cambi indirizzo
+
+Al primo deploy Cloudflare dà un indirizzo `*.pages.dev`. Da **Custom domains**
+si collega un dominio tuo; fatto quello, va cambiato anche `site:` dentro
+`astro.config.mjs`, perché è da lì che il sito costruisce gli indirizzi assoluti
+per le anteprime sui social e per il feed RSS del blog.
+
+Se una build su Cloudflare fallisce lamentando la versione di Node, si aggiunge
+una variabile d'ambiente `NODE_VERSION` con valore `20`.
