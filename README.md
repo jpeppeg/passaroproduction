@@ -19,6 +19,58 @@ Per provare la versione finale come la vedrà il pubblico:
 npm run build && npm run preview
 ```
 
+## Il blog
+
+Due comandi, dal Terminale, dentro la cartella `passaro-astro`.
+
+**Scrivere un articolo nuovo**
+
+```bash
+npm run post
+```
+
+Chiede il titolo, prepara il file in `src/blog/` con la scheda in cima già
+compilata e lo apre nell'editor di testo. Da lì in poi si scrive e basta: una
+riga vuota separa un paragrafo dall'altro, `**così**` fa il grassetto,
+`## Così` fa un titolo di paragrafo. Dentro il file c'è un promemoria con tutti
+gli esempi; va cancellato prima di pubblicare, e finché c'è il sito non si
+lascia pubblicare apposta.
+
+**Le fotografie** vanno nella cartella `src/blog/immagini/`, e si richiamano
+dall'articolo così:
+
+```
+![cosa si vede nella foto](./immagini/nome-del-file.jpg "La didascalia sotto")
+```
+
+Il nome del file non importa come sia scritto: maiuscole, spazi e accenti
+vengono sistemati al momento di pubblicare, e il richiamo dentro l'articolo
+viene corretto di conseguenza. La **copertina** — la foto grande in cima e
+nell'elenco — si mette nella riga `copertina:` della scheda in cima all'articolo.
+
+**Vedere com'è venuto, prima di pubblicarlo**
+
+```bash
+npm run dev
+```
+
+e si apre `http://localhost:4321/blog/`. Qui si vedono anche gli articoli con
+`bozza: true`, col bollino **Bozza**: sul sito pubblicato quelli non ci sono.
+È il cassetto, per scrivere oggi e pubblicare quando si vuole.
+
+**Pubblicare**
+
+```bash
+npm run blog
+```
+
+Sistema le fotografie, controlla che non sia rimasto niente a metà, ricostruisce
+il sito per scoprire gli errori prima di pubblicarli, mostra cosa sta per uscire
+e chiede conferma. Dopo il sì manda tutto su GitHub e il sito si rifà da solo in
+un minuto.
+
+Se qualcosa non torna si ferma e dice cosa, senza pubblicare niente.
+
 ## Pubblicare su Cloudflare Pages
 
 Serve il codice su GitHub (o GitLab). Poi da Cloudflare:

@@ -86,6 +86,7 @@ export const NAV = [
   { id: 'lavori',     testo: 'Cineteca',    href: '/#lavori' },
   { id: 'archivio',   testo: 'Archivio',    href: '/#tutti' },
   { id: 'fotografie', testo: 'Rullino',     href: '/fotografie' },
+  { id: 'blog',       testo: 'Blog',        href: '/blog' },
   { id: 'studio',     testo: 'Studio',      href: '/#studio' },
   { id: 'contatti',   testo: 'Contatti',    href: '/#contatti' },
 ];

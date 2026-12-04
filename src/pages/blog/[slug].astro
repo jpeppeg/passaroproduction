@@ -1,0 +1,123 @@
+---
+import '../../styles/global.css';
+import '../../styles/blog.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import TemaProva from '../../components/TemaProva.astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { articoli, dataLunga, dataMacchina, minutiDiLettura } from '../../data/blog.js';
+
+/* Una pagina per ogni articolo, costruita al momento della build.
+   Prima e dopo arrivano da qui e non dalla pagina: solo chi conosce
+   tutto l'elenco sa qual e' l'articolo accanto a questo. */
+export async function getStaticPaths() {
+  const elenco = await articoli();
+  return elenco.map((a, i) => ({
+    params: { slug: a.id },
+    props: {
+      articolo: a,
+      piuRecente: elenco[i - 1] || null,
+      piuVecchio: elenco[i + 1] || null,
+    },
+  }));
+}
+
+const { articolo, piuRecente, piuVecchio } = Astro.props;
+const { Content } = await render(articolo);
+const d = articolo.data;
+
+const minuti = minutiDiLettura(articolo.body);
+const titoloPagina = `${d.titolo} — Blog, Passaro Production`;
+const descrizione = d.sommario || `${d.titolo}, dal blog di Passaro Production.`;
+---
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{titoloPagina}</title>
+<meta name="description" content={descrizione} />
+
+<meta property="og:type" content="article" />
+<meta property="og:title" content={d.titolo} />
+<meta property="og:description" content={descrizione} />
+<meta property="og:image" content={new URL(d.copertina ? d.copertina.src : '/assets/logo.jpg', Astro.site).href} />
+<meta property="article:published_time" content={d.data.toISOString()} />
+
+<link rel="icon" href="/assets/logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&display=swap" rel="stylesheet" />
+
+<style>
+  main { padding-top: var(--header-h); }
+</style>
+<TemaProva />
+</head>
+<body>
+
+<SiteHeader attiva="blog" ricerca={false} />
+
+<main id="main">
+  <article class="post">
+
+    <p class="post__ritorno"><a href="/blog/">Blog</a></p>
+
+    <header class="post__testa">
+      {d.bozza && <span class="bollino-bozza">Bozza — non è sul sito pubblicato</span>}
+      {d.occhiello && <p class="occhiello">{d.occhiello}</p>}
+      <h1 class="post__titolo">{d.titolo}</h1>
+      {d.sommario && <p class="post__sommario">{d.sommario}</p>}
+      <p class="firma post__firma">
+        di {d.autore}
+        <span aria-hidden="true">·</span>
+        <time datetime={dataMacchina(d.data)}>{dataLunga(d.data)}</time>
+        <span aria-hidden="true">·</span>
+        {minuti} min di lettura
+      </p>
+    </header>
+
+    {d.copertina && (
+      <figure class="post__copertina">
+        <Image
+          src={d.copertina}
+          alt={d.didascalia || d.titolo}
+          widths={[700, 1100, 1600]}
+          sizes="(max-width: 1000px) 100vw, 1000px"
+          quality={82}
+          loading="eager"
+        />
+        {d.didascalia && <figcaption class="post__didascalia">{d.didascalia}</figcaption>}
+      </figure>
+    )}
+
+    <div class="post__corpo">
+      <Content />
+    </div>
+  </article>
+
+  {(piuRecente || piuVecchio) && (
+    <nav class="post__vicini" aria-label="Altri articoli">
+      {piuVecchio ? (
+        <a class="vicino vicino--prima" href={`/blog/${piuVecchio.id}/`}>
+          <span class="vicino__guida">Articolo precedente</span>
+          <span class="vicino__titolo">{piuVecchio.data.titolo}</span>
+        </a>
+      ) : <span></span>}
+
+      {piuRecente ? (
+        <a class="vicino vicino--dopo" href={`/blog/${piuRecente.id}/`}>
+          <span class="vicino__guida">Articolo successivo</span>
+          <span class="vicino__titolo">{piuRecente.data.titolo}</span>
+        </a>
+      ) : <span></span>}
+    </nav>
+  )}
+</main>
+
+<SiteFooter />
+</body>
+</html>

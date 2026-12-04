@@ -1,0 +1,148 @@
+---
+import '../../styles/global.css';
+import '../../styles/blog.css';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import TemaProva from '../../components/TemaProva.astro';
+import { Image } from 'astro:assets';
+import { articoli, dataCorta, dataLunga, dataMacchina } from '../../data/blog.js';
+
+const elenco = await articoli();
+
+/* Il primo articolo e' l'apertura e prende tutta la larghezza, come la
+   notizia di spalla sulla prima pagina di un quotidiano. Gli altri
+   scendono in colonne. Con un solo articolo non c'e' griglia e va
+   benissimo cosi'. */
+const apertura = elenco[0];
+const resto = elenco.slice(1);
+
+const oggi = dataLunga(new Date());
+---
+
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blog — Passaro Production</title>
+<meta name="description" content="Diari di lavorazione, appunti di mestiere e fotografia. Il blog di Passaro Production." />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Blog — Passaro Production" />
+<meta property="og:description" content="Diari di lavorazione, appunti di mestiere e fotografia." />
+<meta property="og:image" content="/assets/logo.jpg" />
+
+<link rel="icon" href="/assets/logo.jpg" />
+<link rel="alternate" type="application/rss+xml" title="Blog — Passaro Production" href="/blog/rss.xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&display=swap" rel="stylesheet" />
+
+<style>
+  /* L'header del sito e' fisso: senza questo scostamento la testata del
+     blog ci finirebbe sotto. */
+  main { padding-top: var(--header-h); }
+</style>
+<TemaProva />
+</head>
+<body>
+
+<SiteHeader attiva="blog" ricerca={false} />
+
+<main id="main">
+
+  <!-- ============ TESTATA ============ -->
+  <header class="testata">
+    <p class="testata__riga">Passaro Production</p>
+    <h1 class="testata__nome">Blog</h1>
+    <p class="testata__motto">Diari di lavorazione, appunti di mestiere, fotografia</p>
+    <p class="testata__data">
+      <time datetime={dataMacchina(new Date())}>{oggi}</time>
+      <span aria-hidden="true">·</span>
+      {elenco.length === 1 ? '1 articolo' : `${elenco.length} articoli`}
+    </p>
+  </header>
+
+  {elenco.length === 0 ? (
+    <div class="blog__vuoto">
+      <p>Non c'è ancora nessun articolo.</p>
+      <p>
+        Se ne scrive uno nuovo dal Terminale con <code>npm run post</code>:
+        il file si apre da solo e basta scriverci dentro.
+      </p>
+    </div>
+  ) : (
+    <>
+      <!-- ============ APERTURA ============ -->
+      <article class="apertura">
+        <a class="apertura__link" href={`/blog/${apertura.id}/`}>
+          {apertura.data.copertina && (
+            <div class="apertura__foto">
+              <Image
+                src={apertura.data.copertina}
+                alt={apertura.data.didascalia || apertura.data.titolo}
+                widths={[600, 900, 1400]}
+                sizes="(max-width: 900px) 100vw, 58vw"
+                quality={80}
+                loading="eager"
+              />
+            </div>
+          )}
+
+          <div class="apertura__testo">
+            {apertura.data.bozza && <span class="bollino-bozza">Bozza</span>}
+            {apertura.data.occhiello && <p class="occhiello">{apertura.data.occhiello}</p>}
+            <h2 class="apertura__titolo">{apertura.data.titolo}</h2>
+            {apertura.data.sommario && <p class="apertura__sommario">{apertura.data.sommario}</p>}
+            <p class="firma">
+              di {apertura.data.autore}
+              <span aria-hidden="true">·</span>
+              <time datetime={dataMacchina(apertura.data.data)}>{dataLunga(apertura.data.data)}</time>
+            </p>
+          </div>
+        </a>
+      </article>
+
+      <!-- ============ GLI ALTRI ============ -->
+      {resto.length > 0 && (
+        <section
+            class="colonne"
+            aria-label="Altri articoli"
+            style={`--colonne:${Math.min(3, resto.length)}; --colonne-stretto:${Math.min(2, resto.length)}`}
+          >
+          {resto.map((a) => (
+            <article class="scheda">
+              <a class="scheda__link" href={`/blog/${a.id}/`}>
+                {a.data.copertina && (
+                  <div class="scheda__foto">
+                    <Image
+                      src={a.data.copertina}
+                      alt={a.data.didascalia || a.data.titolo}
+                      widths={[400, 700]}
+                      sizes="(max-width: 700px) 100vw, 33vw"
+                      quality={78}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                {a.data.bozza && <span class="bollino-bozza">Bozza</span>}
+                {a.data.occhiello && <p class="occhiello">{a.data.occhiello}</p>}
+                <h3 class="scheda__titolo">{a.data.titolo}</h3>
+                {a.data.sommario && <p class="scheda__sommario">{a.data.sommario}</p>}
+                <p class="firma firma--piccola">
+                  <time datetime={dataMacchina(a.data.data)}>{dataCorta(a.data.data)}</time>
+                </p>
+              </a>
+            </article>
+          ))}
+        </section>
+      )}
+    </>
+  )}
+
+</main>
+
+<SiteFooter />
+</body>
+</html>

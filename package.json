@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "video": "node scripts/aggiorna-video.mjs",
-    "foto": "node scripts/aggiorna-foto.mjs"
+    "foto": "node scripts/aggiorna-foto.mjs",
+    "post": "node scripts/nuovo-post.mjs",
+    "blog": "node scripts/pubblica-blog.mjs"
   },
   "dependencies": {
     "astro": "^5.0.0"
