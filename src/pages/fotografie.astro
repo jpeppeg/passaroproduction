@@ -15,7 +15,18 @@ const moduli = import.meta.glob('../foto/*.{jpg,JPG,jpeg,JPEG,png,PNG,webp,avif}
 
 const scatti = Object.entries(moduli)
   .sort(([a], [b]) => a.localeCompare(b, 'it', { numeric: true, sensitivity: 'base' }))
-  .map(([percorso, mod]) => ({ immagine: mod.default }));
+  .map(([percorso, mod]) => ({
+    immagine: mod.default,
+    /* La parola dopo il numero nel nome del file. "still" e' il nome
+       normale e vuol dire foto singola; qualunque ALTRA parola marca una
+       serie, e le foto di una serie restano in fila anche dopo il
+       rimescolamento del giorno. Serve a 53-fragile.jpg e seguenti: sono
+       i quindici fotogrammi dell'abaco, e letti sparpagliati non
+       raccontano piu' niente. Per farne un'altra basta rinominare i file.
+       Le foto nuove le chiama "still" lo script, quindi di suo nessuna
+       serie nasce per sbaglio. */
+    serie: (percorso.match(/\/\d+-([a-z]+)\./i)?.[1] || 'still').toLowerCase(),
+  }));
 
 /* Due versioni per ogni scatto: una piccola per griglia e giostra, una
    grande per il visore. Senza, il visore scaricherebbe il file originale
@@ -26,7 +37,7 @@ const grandi = await Promise.all(
   )
 );
 
-const datiFoto = grandi.map((g) => ({ grande: g.src }));
+const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }));
 ---
 
 <!doctype html>
@@ -189,13 +200,27 @@ const datiFoto = grandi.map((g) => ({ grande: g.src }));
     const d = new Date();
     const rnd = seededRandom(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
 
+    /* Si rimescolano i BLOCCHI, non le singole foto. Un blocco e' una
+       foto da sola, oppure tutte le foto di fila che portano lo stesso
+       nome di serie. Cosi' il rullino cambia ogni giorno, ma una serie
+       non si spezza: resta nel suo ordine, che e' il motivo per cui e'
+       una serie. */
+    const blocchi = [];
+    FOTO.forEach((f, i) => {
+      const ultimo = blocchi[blocchi.length - 1];
+      const inSerie = f.serie && f.serie !== 'still';
+      if (inSerie && ultimo && ultimo.serie === f.serie) ultimo.indici.push(i);
+      else blocchi.push({ serie: f.serie, indici: [i] });
+    });
+
+    for (let i = blocchi.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [blocchi[i], blocchi[j]] = [blocchi[j], blocchi[i]];
+    }
+
     /* sequenza[posizione] = indice del file: e' l'ordine che si vede,
        ed e' anche quello che seguono le frecce del visore. */
-    const sequenza = Array.from({ length: N }, (_, i) => i);
-    for (let i = N - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [sequenza[i], sequenza[j]] = [sequenza[j], sequenza[i]];
-    }
+    const sequenza = blocchi.flatMap((b) => b.indici);
     const posizioneDi = new Map(sequenza.map((indiceFile, pos) => [indiceFile, pos]));
 
     /* Nella giostra la posizione decide l'angolo sul cerchio; nella griglia
