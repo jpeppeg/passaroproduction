@@ -3,6 +3,41 @@
 Riscritto il 6 dicembre 2026, dopo la domanda giusta: «si trova a un euro
 l'anno?».
 
+## COMPRATO — 6 dicembre 2026
+
+`passaroproduction.it` da Dynadot. 6,01 € il primo anno, rinnovo 4,97 €,
+scadenza 6 dicembre 2027.
+
+### Le due trappole che sono costate due ore
+
+Nessuna delle due veniva mai nominata dai messaggi d'errore, che parlavano
+d'altro. Stanno **entrambe nella scheda contatto**, non nel modulo del `.it`:
+`My Domains` → `Contact Records`.
+
+1. **Provincia** (`State/Province/Region`): ci va il **codice di due lettere**,
+   `MS`, non «Toscana» e non il nome della citta'. Con la provincia sbagliata
+   il contatto non e' valido per i `.it`: la tendina dei contatti in
+   `TLD Settings` → `IT Settings` resta **vuota**, il bottone «Select» resta
+   **spento**, e il modulo con nazionalita' e codice fiscale **non compare
+   affatto**. Si preme Submit su una cosa che non puo' funzionare.
+
+2. **Nome del registrante**: deve combaciare col codice fiscale. Il Registro
+   `.it` controlla: le prime tre lettere sono il cognome (`PSS` = Passaro), le
+   seconde tre il nome (`GPP` = Giuseppe). Col nome «Giuseppe Peppe» il server
+   rispondeva **500** anche mandando dati perfetti — verificato intercettando
+   la richiesta: partivano `nationality: IT` e un codice fiscale valido, e
+   veniva rifiutata lo stesso.
+
+L'ordine inoltre non si sblocca dalla cassa: i dati vanno messi in
+`TLD Settings` → `IT Settings`, e solo dopo il carrello passa.
+
+### Se un domani serve un altro `.it`
+
+Prima si sistema la scheda contatto (provincia a due lettere, nome come sui
+documenti), poi `IT Settings`, poi si compra. In quest'ordine sono cinque
+minuti.
+
+
 ## La risposta corta
 
 **No, un euro l'anno per sempre non esiste.** L'euro e' sempre e solo il
