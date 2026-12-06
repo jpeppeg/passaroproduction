@@ -394,7 +394,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
 
       function avvia() {
         if (inCorso || !inVista || document.hidden) return;
-        if (scorrendo && !trascinando) return;
+        if (scorrendo && intenzione !== 'giostra') return;
         ultimoIstante = 0;
         inCorso = requestAnimationFrame(ciclo);
       }
@@ -429,8 +429,17 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       }, { passive: true });
 
       const GRADI_PER_PIXEL = 0.28;
-      let xPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0;
+      let xPartenza = 0, yPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0;
       let cartaPremuta = null;
+
+      /* Col dito, un tocco sulla giostra puo' voler dire due cose diverse:
+         girare la ruota, oppure scorrere la pagina partendo da li'. Finche'
+         non si capisce quale, non si fa niente: null vuol dire "ancora da
+         capire". Prima la ruota partiva comunque, e lo scorrimento che
+         cominciava sopra la giostra si trascinava dietro il disegno della
+         ruota nello stesso fotogramma. Col mouse il dubbio non c'e': la
+         rotellina scorre, il trascinamento gira. */
+      let intenzione = null;
 
       scena.addEventListener('pointerdown', (e) => {
         /* Va letta ADESSO: da qui in poi la cattura del puntatore fara'
@@ -438,22 +447,41 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         cartaPremuta = e.target.closest ? e.target.closest('.giostra__carta') : null;
 
         trascinando = true;
+        intenzione = e.pointerType === 'touch' ? null : 'giostra';
         mossoDi = 0;
         xPartenza = xUltimo = e.clientX;
+        yPartenza = e.clientY;
         tUltimo = performance.now();
         rotPartenza = rotazione;
         velocita = 0;
         scena.classList.add('sta-trascinando');
         scena.setPointerCapture(e.pointerId);
-        avvia();     // se il ciclo era spento, la mano lo riaccende
+        if (intenzione === 'giostra') avvia();   // col mouse non c'e' dubbio
         $('#aiuto')?.classList.add('sparisci');
       });
 
       scena.addEventListener('pointermove', (e) => {
         if (!trascinando) return;
         const ora = performance.now();
-        const dx = e.clientX - xPartenza;
-        mossoDi = Math.max(mossoDi, Math.abs(dx));
+        let dx = e.clientX - xPartenza;
+        const dy = e.clientY - yPartenza;
+        mossoDi = Math.max(mossoDi, Math.hypot(dx, dy));
+
+        if (intenzione === null) {
+          /* Otto pixel di franchigia: sotto, e' ancora un tocco fermo e
+             potrebbe diventare l'apertura della foto. */
+          if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+          intenzione = Math.abs(dx) > Math.abs(dy) ? 'giostra' : 'pagina';
+          if (intenzione !== 'giostra') return;
+          /* Si riparte da qui, se no la ruota salterebbe degli otto pixel
+             spesi a capire che direzione aveva preso il dito. */
+          xPartenza = xUltimo = e.clientX;
+          rotPartenza = rotazione;
+          dx = 0;
+          avvia();
+        }
+        if (intenzione !== 'giostra') return;
+
         rotazione = rotPartenza + dx * GRADI_PER_PIXEL;
 
         /* Velocita' in gradi al SECONDO: cosi' la spinta finale e' la stessa
@@ -469,6 +497,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       function fineTrascinamento(e) {
         if (!trascinando) return;
         trascinando = false;
+        intenzione = null;
         scena.classList.remove('sta-trascinando');
         try { scena.releasePointerCapture(e.pointerId); } catch (_) {}
 
@@ -514,7 +543,25 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       });
 
       calcolaMisure();
-      window.addEventListener('resize', calcolaMisure);
+
+      /* Su iPhone la barra dell'indirizzo si nasconde e ricompare mentre si
+         scorre, e OGNI volta il browser manda un resize. Qui dentro si
+         rimisurava tutta la giostra e si riscrivevano gli stili di diciotto
+         carte: in mezzo a uno scorrimento e' esattamente l'impuntamento che
+         arriva "ogni tanto". Sul computer non succede mai, perche' la
+         finestra non cambia da sola: ecco perche' li' non si vedeva.
+
+         Della giostra conta solo la LARGHEZZA. Se quella non e' cambiata non
+         c'e' niente da rifare. E quando cambia davvero, si aspetta che la
+         mano abbia finito. */
+      let largoPrec = innerWidth;
+      let attesaMisure = 0;
+      window.addEventListener('resize', () => {
+        if (innerWidth === largoPrec) return;
+        largoPrec = innerWidth;
+        clearTimeout(attesaMisure);
+        attesaMisure = setTimeout(calcolaMisure, 150);
+      });
       disegna(false);     // una posa iniziale, anche se la ruota non parte
       avvia();
     }

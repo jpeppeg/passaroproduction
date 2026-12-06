@@ -54,7 +54,11 @@
      per quelle che non ha ancora disegnato, cosi' la barra di scorrimento
      non salta. */
   content-visibility:auto;
-  contain-intrinsic-size:auto 220px;
+  /* Nessuna riserva dichiarata a mano: l'altezza la decide gia' il formato
+     16:9 qui sotto, che e' esatta a ogni larghezza. Prima c'era scritto
+     220px fissi, e su un telefono un riquadro e' alto 93: il browser
+     teneva da parte due volte e mezza lo spazio che serviva, e doveva
+     rifare i conti proprio mentre scorrevi. */
   /* 16:9 come i fotogrammi: cosi' la miniatura non taglia niente e mostra
      l'inquadratura intera. Se un giorno carichi foto di altro formato,
      quelle verranno ritagliate al centro per tenere le righe allineate. */

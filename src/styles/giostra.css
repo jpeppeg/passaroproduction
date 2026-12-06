@@ -34,7 +34,11 @@
      stile di tutte le carte a ogni fotogramma, perche' le variabili si
      ereditano. */
   transform:translateZ(-520px) rotateY(0deg);
-  will-change:transform;
+  /* Niente will-change: una transform in tre dimensioni si prende gia' il
+     suo piano nella scheda video. Dichiararlo in piu' vuol dire tenere quel
+     piano occupato per sempre, anche a giostra ferma e anche quando e'
+     scrollata via: su un telefono e' memoria tolta alle fotografie, che poi
+     il sistema butta via e deve ricaricare mentre scorri. */
 }
 
 .giostra__carta{
