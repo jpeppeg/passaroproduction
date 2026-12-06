@@ -45,6 +45,13 @@
   border:0;
   background:#0d0d0d;
   overflow:hidden;
+  /* Il browser salta del tutto il disegno delle foto che non sono a
+     schermo, e con settantasei riquadri la differenza si sente mentre si
+     scorre. contain-intrinsic-size gli dice quanto spazio tenere da parte
+     per quelle che non ha ancora disegnato, cosi' la barra di scorrimento
+     non salta. */
+  content-visibility:auto;
+  contain-intrinsic-size:auto 220px;
   /* 16:9 come i fotogrammi: cosi' la miniatura non taglia niente e mostra
      l'inquadratura intera. Se un giorno carichi foto di altro formato,
      quelle verranno ritagliate al centro per tenere le righe allineate. */

@@ -53,16 +53,45 @@ if (header) {
      caricare: senza questo la misura resterebbe quella del fallback. */
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHeaderH);
 
-  let lastY = window.scrollY;
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY;
-    header.classList.toggle('is-stuck', y > 8);
+  /* Lo scorrimento manda eventi a raffica, anche piu' di uno per
+     fotogramma. Qui dentro si faceva una ricerca nel documento ogni volta
+     (il $('#menuToggle')) e si riscrivevano le classi della barra anche
+     quando non era cambiato niente: due modi per rallentare lo scorrimento
+     di ogni pagina del sito.
 
-    const menuAperto = $('#menuToggle')?.getAttribute('aria-expanded') === 'true';
-    if (!menuAperto && y > 260 && y > lastY) header.classList.add('is-hidden');
-    else header.classList.remove('is-hidden');
+     Adesso il bottone del menu si cerca una volta sola, il lavoro vero si
+     fa al massimo una volta per fotogramma, e le classi si toccano solo se
+     cambiano davvero. */
+  const bottoneMenu = $('#menuToggle');
+  let lastY = window.scrollY;
+  let inAttesa = false;
+  let eraFissa = null;
+  let eraNascosta = null;
+
+  function aggiornaBarra() {
+    inAttesa = false;
+    const y = window.scrollY;
+
+    const fissa = y > 8;
+    if (fissa !== eraFissa) {
+      header.classList.toggle('is-stuck', fissa);
+      eraFissa = fissa;
+    }
+
+    const menuAperto = bottoneMenu?.getAttribute('aria-expanded') === 'true';
+    const nascosta = !menuAperto && y > 260 && y > lastY;
+    if (nascosta !== eraNascosta) {
+      header.classList.toggle('is-hidden', nascosta);
+      eraNascosta = nascosta;
+    }
 
     lastY = y;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (inAttesa) return;
+    inAttesa = true;
+    requestAnimationFrame(aggiornaBarra);
   }, { passive: true });
 }
 

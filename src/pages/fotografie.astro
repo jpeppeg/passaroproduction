@@ -283,21 +283,50 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
 
       /* Le carte dietro vengono schiarite: senza, la ruota sembra piatta e
          non si capisce quale foto sia davanti. */
-      function disegna() {
+      /* L'indice di ogni carta letto UNA volta sola. Prima veniva ripreso
+         dal foglio di stile a ogni fotogramma, per ognuna delle settantasei
+         carte: leggere dal DOM a sessanta volte al secondo e' il modo piu'
+         facile per rendere lenta una pagina che non fa niente. */
+      const indici = carte.map((c) => Number(c.style.getPropertyValue('--i')) || 0);
+      const veloPrec = new Array(carte.length).fill(-1);
+      const zPrec = new Array(carte.length).fill(-1);
+
+      /* Il velo sulle carte lontane si muove di pochissimo: la ruota deriva
+         di 2,6 gradi al secondo. Quindi si riscrive solo quando cambia
+         davvero, non a ogni fotogramma. Di solito vuol dire zero scritture
+         invece di centocinquantadue. */
+      function disegna(soloAnello) {
         anello.style.setProperty('--rotazione', rotazione.toFixed(2) + 'deg');
-        carte.forEach((c) => {
-          const i = Number(c.style.getPropertyValue('--i')) || 0;
-          const angolo = (rotazione + i * passo) * Math.PI / 180;
-          const davanti = Math.cos(angolo);
-          c.style.setProperty('--velo', ((1 - (davanti + 1) / 2) * 0.72).toFixed(3));
-          c.style.zIndex = String(Math.round((davanti + 1) * 100));
-        });
+        if (soloAnello) return;
+
+        for (let k = 0; k < carte.length; k++) {
+          const davanti = Math.cos((rotazione + indici[k] * passo) * Math.PI / 180);
+          const velo = Math.round((1 - (davanti + 1) / 2) * 72) / 100;
+          const z = Math.round((davanti + 1) * 50);
+          if (velo !== veloPrec[k]) {
+            carte[k].style.setProperty('--velo', String(velo));
+            veloPrec[k] = velo;
+          }
+          if (z !== zPrec[k]) {
+            carte[k].style.zIndex = String(z);
+            zPrec[k] = z;
+          }
+        }
       }
 
       /* Tutto e' legato al TEMPO, non ai fotogrammi: su uno schermo a 120Hz
          un'animazione a fotogramma girerebbe al doppio della velocita' che ha
          su uno a 60Hz. */
       let ultimoIstante = 0;
+      let inCorso = 0;
+
+      /* Tre interruttori. La giostra girava SEMPRE: anche scrollata via in
+         fondo alla pagina, anche con la finestra in secondo piano. Una ruota
+         che nessuno guarda non deve consumare un fotogramma. */
+      let inVista = true;
+      let scorrendo = false;
+      let fermaScorrimento = 0;
+
       function ciclo(istante) {
         const dt = ultimoIstante ? Math.min((istante - ultimoIstante) / 1000, 0.05) : 0;
         ultimoIstante = istante;
@@ -310,9 +339,41 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
             rotazione += 2.6 * dt;                  // deriva lenta: 2,6 gradi al secondo
           }
         }
-        disegna();
-        requestAnimationFrame(ciclo);
+
+        /* Mentre la pagina scorre si muove solo l'anello, che e' una riga
+           sola e la scheda video se la cava da sola. Le settantasei carte
+           si risistemano quando il dito si ferma. */
+        disegna(scorrendo);
+        inCorso = requestAnimationFrame(ciclo);
       }
+
+      function avvia() {
+        if (inCorso || !inVista || document.hidden) return;
+        ultimoIstante = 0;
+        inCorso = requestAnimationFrame(ciclo);
+      }
+      function ferma() {
+        if (!inCorso) return;
+        cancelAnimationFrame(inCorso);
+        inCorso = 0;
+      }
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((voci) => {
+          inVista = voci[0].isIntersecting;
+          inVista ? avvia() : ferma();
+        }, { rootMargin: '120px' }).observe(scena);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        document.hidden ? ferma() : avvia();
+      });
+
+      addEventListener('scroll', () => {
+        scorrendo = true;
+        clearTimeout(fermaScorrimento);
+        fermaScorrimento = setTimeout(() => { scorrendo = false; disegna(false); }, 120);
+      }, { passive: true });
 
       const GRADI_PER_PIXEL = 0.28;
       let xPartenza = 0, rotPartenza = 0, xUltimo = 0, tUltimo = 0;
@@ -331,6 +392,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         velocita = 0;
         scena.classList.add('sta-trascinando');
         scena.setPointerCapture(e.pointerId);
+        avvia();     // se il ciclo era spento, la mano lo riaccende
         $('#aiuto')?.classList.add('sparisci');
       });
 
@@ -388,13 +450,14 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       scena.setAttribute('role', 'group');
       scena.setAttribute('aria-label', 'Giostra delle fotografie: usa le frecce per girarla');
       scena.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); velocita = -260; }
-        if (e.key === 'ArrowLeft')  { e.preventDefault(); velocita =  260; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); velocita = -260; avvia(); }
+        if (e.key === 'ArrowLeft')  { e.preventDefault(); velocita =  260; avvia(); }
       });
 
       calcolaMisure();
       window.addEventListener('resize', calcolaMisure);
-      requestAnimationFrame(ciclo);
+      disegna(false);     // una posa iniziale, anche se la ruota non parte
+      avvia();
     }
 
     /* ================================================ VISORE ===== */

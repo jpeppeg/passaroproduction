@@ -47,7 +47,9 @@
     rotateY(calc(var(--i) * var(--passo, 32.7deg)))
     translateZ(var(--raggio, 520px));
   transform-style:preserve-3d;
-  box-shadow:0 24px 60px rgba(0,0,0,.32);
+  /* Sessanta pixel di sfocatura per settantasei carte sono il disegno piu'
+     caro della pagina, e a occhio la differenza con trenta non si vede. */
+  box-shadow:0 14px 30px rgba(0,0,0,.34);
   transition:box-shadow .3s var(--ease);
 }
 
