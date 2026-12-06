@@ -17,9 +17,11 @@ Qualche esempio reale, visto il 6 dicembre 2026:
 |---|---|---|
 | `.online` da GoDaddy | 1,99 $ | **34,99 $** |
 | `.xyz` | 1-3 $ | 13-25 $ |
+| `.it` da Gandi | 5,99 $ | **39,98 $** |
 | `.it` da Aruba | 0,99 € | 9,99 € |
-| `.it` da OVHcloud | 3,59 € | **6,99 €** |
-| `.com` da Cloudflare | 11,17 $ | **11,17 $** |
+| `.it` da OVHcloud | 2,99 € + IVA | 8,99 € + IVA |
+| `.com` da Cloudflare | 11,17 $ | 11,17 $ |
+| **`.it` da Dynadot** | 6,01 € | **4,97 €** |
 
 L'ultima colonna e' l'unica che conta. Un dominio non si tiene un anno: se
 il sito va, quello e' il tuo indirizzo per dieci anni, e su dieci anni la
@@ -40,59 +42,87 @@ Se ti e' sembrato caro, quasi certamente stavi guardando un'estensione cara
 di suo: `.io`, `.dev`, `.photography`, `.studio` costano 30-60 $ l'anno
 ovunque, Cloudflare compreso.
 
-## La strada che costa meno davvero: il `.it`
+## La strada che costa meno davvero: il `.it` da Dynadot
 
-**6,99 € l'anno per sempre**, da OVHcloud. E' la meta' del `.com`, ed e'
-l'estensione giusta per uno che lavora in Italia.
+**4,97 € l'anno, per sempre.** Il primo anno 6,01 €, e dal secondo COSTA
+MENO: il rinnovo e' piu' basso della registrazione, non piu' alto. Letto il
+6 dicembre 2026 sul sito di Dynadot, che mostra i prezzi gia' in euro.
 
-Cloudflare il `.it` non lo vende, quindi si compra altrove e si fa un
-passaggio in piu'. E' quello dove di solito ci si incarta, percio' qui sotto
-c'e' scritto per intero: sono cinque minuti e non si paga niente.
+Dynadot e' un registrar americano del 2002, accreditato ICANN. Non fa il
+gioco della promozione: il prezzo e' quello, scritto in chiaro in una
+tabella da uno a dieci anni.
+
+Attenzione a una cosa che ho sbagliato io prima: i 6,99 € di OVHcloud erano
+un numero vecchio, preso da un confronto di aprile. Il sito di OVH oggi dice
+**8,99 € + IVA di rinnovo**, cioe' quasi 11 € l'anno. Ecco i prezzi veri di
+oggi, per lo stesso identico dominio `.it`:
+
+| Dove | Primo anno | **Rinnovo, ogni anno** |
+|---|---|---|
+| **Dynadot** | 6,01 € | **4,97 €** |
+| Internet.bs | ~6,60 $ | ~7,70 $ |
+| OVHcloud | 2,99 € + IVA | 8,99 € + IVA |
+| Aruba | 0,99 € | 9,99 € |
+| Hostinger | 5,99 $ | **16,99 $** |
+| Gandi | 5,99 $ | **39,98 $** |
+
+Gli ultimi due sono il gioco in piena luce: ti entrano in casa a sei dollari
+e ti chiedono quaranta l'anno dopo.
+
+Il `.it` si puo' registrare solo avendo un indirizzo nello Spazio Economico
+Europeo. Tu ce l'hai, non serve niente di speciale. E i dati di una persona
+fisica il registro italiano li nasconde da solo dal registro pubblico.
 
 ### Quale nome
 
-Controllati oggi, **sono tutti liberi**:
+Controllati il 6 dicembre 2026, **sono tutti liberi**:
 
-- **`passaro.it`** ← questo. Corto, e' il tuo cognome, e in italiano si detta
-  al telefono senza spiegare niente.
+- **`passaro.it`** ← questo. Corto, e' il tuo cognome, e al telefono lo detti
+  senza spiegare niente.
 - `giuseppepassaro.it`
 - `passaroproduction.it`
-- `passaroproduction.com`, `giuseppepassaro.com`, `passaroproduction.net`
 
 ### 1. Comprare
 
-1. `ovhcloud.com/it` → **Domini** → cerca `passaro.it`
-2. Nel carrello togli tutti gli extra che propongono: hosting, email, pacchetti
-   vari. Serve solo il dominio.
-3. Dati dell'intestatario: nome, cognome, indirizzo, telefono, email. Non sono
-   facoltativi, li impone chi gestisce i domini nel mondo. Per il `.it` di una
-   persona fisica sono nascosti dal registro pubblico in automatico.
-4. Carta e conferma. **Lascia acceso il rinnovo automatico** e tienici una
-   carta valida: perdere un dominio perche' e' scaduta la carta e' molto
-   peggio che perdere un account, perche' nel frattempo puo' comprarlo
-   chiunque.
+1. `dynadot.com` → nella barra in alto cerca `passaro.it`
+2. Mettilo nel carrello. Niente extra: niente hosting, niente email, niente
+   protezione a pagamento.
+3. Account nuovo con la mail di lavoro. **La password la scegli e la salvi
+   tu**, come per GitHub: nel portachiavi, non su un foglietto.
+4. Dati dell'intestatario: nome, cognome, indirizzo, telefono, email. Non
+   sono facoltativi, li impone chi gestisce i domini nel mondo.
+5. Carta e conferma. **Lascia acceso il rinnovo automatico** e tienici una
+   carta valida: perdere un dominio perche' e' scaduta la carta e' peggio che
+   perdere un account, perche' nel frattempo puo' comprarlo chiunque.
+
+Al momento di pagare controlla il totale: al prezzo scritto si aggiunge
+l'IVA, quindi conta sui 6 € il primo anno e sui 6 anche dopo.
 
 ### 2. Portare i server dei nomi su Cloudflare (gratis)
 
-Il dominio resta comprato da OVH; a dire dove sta il sito pensa Cloudflare.
+Il dominio resta comprato da Dynadot; a dire dove sta il sito pensa
+Cloudflare. E' il passaggio dove di solito ci si incarta, percio' e' scritto
+per intero: sono cinque minuti e non si paga niente.
 
-5. `dash.cloudflare.com` → **Add a domain** → scrivi `passaro.it` → piano
+6. `dash.cloudflare.com` → **Add a domain** → scrivi `passaro.it` → piano
    **Free**
-6. Cloudflare ti da' **due indirizzi** tipo `gina.ns.cloudflare.com` e
+7. Cloudflare ti da' **due indirizzi** tipo `gina.ns.cloudflare.com` e
    `rick.ns.cloudflare.com`. Copiali.
-7. Su OVH: **Domini** → `passaro.it` → scheda **Server DNS** → *Modifica i
-   server DNS* → cancella i due di OVH, incolla i due di Cloudflare → conferma.
-8. Torna su Cloudflare e premi **Check nameservers**.
+8. Su Dynadot: **My Domains** → `passaro.it` → **Nameservers** → scegli
+   *Custom Nameservers* (o "Name Servers") → cancella quelli di Dynadot,
+   incolla i due di Cloudflare → salva.
+9. Torna su Cloudflare e premi **Check nameservers**.
 
 Da qui ci vuole da venti minuti a qualche ora: e' il giro del mondo che fa
-l'informazione, non un errore. Cloudflare ti manda una mail quando e' pronto.
+l'informazione, non un errore. Cloudflare ti manda una mail quando e'
+pronto.
 
 ### 3. Attaccarlo al sito
 
-9. **Workers & Pages** → progetto **passaro** → scheda **Custom domains**
-10. **Set up a custom domain** → scrivi `passaro.it` → **Continue** →
+10. **Workers & Pages** → progetto **passaro** → scheda **Custom domains**
+11. **Set up a custom domain** → scrivi `passaro.it` → **Continue** →
     **Activate domain**
-11. Ripeti per `www.passaro.it`, se vuoi che funzioni anche col www
+12. Ripeti per `www.passaro.it`, se vuoi che funzioni anche col www
 
 Il certificato per il lucchetto arriva da solo: di solito un paio di minuti,
 al massimo un quarto d'ora. Finche' non e' pronto il browser puo' dare un
