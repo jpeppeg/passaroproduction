@@ -28,7 +28,12 @@
   position:absolute;
   inset:0;
   transform-style:preserve-3d;
-  transform:translateZ(calc(-1 * var(--raggio, 520px))) rotateY(var(--rotazione, 0deg));
+  /* Solo la posa di partenza, per il primo disegno prima che parta il
+     JavaScript. Da li' in poi la transform la scrive il JavaScript diritta
+     sull'elemento: passare da una variabile CSS costava il ricalcolo dello
+     stile di tutte le carte a ogni fotogramma, perche' le variabili si
+     ereditano. */
+  transform:translateZ(-520px) rotateY(0deg);
   will-change:transform;
 }
 
@@ -38,7 +43,10 @@
   width:var(--larghezza-carta, 320px);
   aspect-ratio:16/9;
   margin:0; padding:0; border:0;
-  background:#0d0d0d;
+  /* Il fondo dei riquadri e' quello della pagina, non il nero: finche'
+     la fotografia non e' arrivata non si deve vedere NIENTE, invece dei
+     rettangoli scuri che si accendevano uno a uno cambiando pagina. */
+  background:var(--paper);
   overflow:hidden;
   cursor:pointer;
   /* ogni carta ruota del suo passo e viene spinta in fuori sul raggio */

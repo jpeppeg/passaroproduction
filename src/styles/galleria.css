@@ -43,7 +43,10 @@
   display:block;
   padding:0;
   border:0;
-  background:#0d0d0d;
+  /* Il fondo dei riquadri e' quello della pagina, non il nero: finche'
+     la fotografia non e' arrivata non si deve vedere NIENTE, invece dei
+     rettangoli scuri che si accendevano uno a uno cambiando pagina. */
+  background:var(--paper);
   overflow:hidden;
   /* Il browser salta del tutto il disegno delle foto che non sono a
      schermo, e con settantasei riquadri la differenza si sente mentre si

@@ -264,6 +264,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       let indiciAttivi = [];
       let veloPrec = [];
       let zPrec = [];
+      let raggioOra = 520;
       const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let rotazione = 0;      // gradi
@@ -305,6 +306,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         }
 
         const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / quante) * 1.12;
+        raggioOra = Math.round(raggio);
 
         /* L'altezza della scena segue quella delle carte invece di essere un
            numero fisso: altrimenti sotto la ruota resterebbe una fascia vuota
@@ -318,7 +320,21 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
           c.style.setProperty('--passo', passo + 'deg');
           c.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
         });
-        anello.style.setProperty('--raggio', Math.round(raggio) + 'px');
+        posaAnello();
+      }
+
+      /* La posa dell'anello si scrive DIRITTA sulla sua transform, non
+         passando da una variabile CSS.
+
+         Le variabili CSS si ereditano: cambiare --rotazione sull'anello
+         obbligava il browser a ricalcolare lo stile di tutte le carte
+         sotto, settantasei volte a fotogramma, anche se nessuna di quelle
+         carte usava quella variabile. Era il motivo per cui la ruota
+         restava legnosa dopo tutte le altre sistemazioni. Scritta cosi',
+         un fotogramma tocca un elemento solo. */
+      function posaAnello() {
+        anello.style.transform =
+          'translateZ(' + -raggioOra + 'px) rotateY(' + rotazione.toFixed(2) + 'deg)';
       }
 
       /* Le carte dietro vengono schiarite: senza, la ruota sembra piatta e
@@ -328,7 +344,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
          davvero, non a ogni fotogramma. Di solito vuol dire zero scritture
          invece di centocinquantadue. */
       function disegna(soloAnello) {
-        anello.style.setProperty('--rotazione', rotazione.toFixed(2) + 'deg');
+        posaAnello();
         if (soloAnello) return;
 
         for (let k = 0; k < carteAttive.length; k++) {
@@ -372,15 +388,13 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
           }
         }
 
-        /* Mentre la pagina scorre si muove solo l'anello, che e' una riga
-           sola e la scheda video se la cava da sola. Le settantasei carte
-           si risistemano quando il dito si ferma. */
-        disegna(scorrendo);
+        disegna(false);
         inCorso = requestAnimationFrame(ciclo);
       }
 
       function avvia() {
         if (inCorso || !inVista || document.hidden) return;
+        if (scorrendo && !trascinando) return;
         ultimoIstante = 0;
         inCorso = requestAnimationFrame(ciclo);
       }
@@ -401,10 +415,17 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         document.hidden ? ferma() : avvia();
       });
 
+      /* Mentre il dito scorre la pagina la ruota si FERMA, e riparte un
+         sesto di secondo dopo. Prima continuava a girare: il filo
+         principale doveva disegnare la ruota e seguire lo scorrimento
+         nello stesso fotogramma, ed e' li' che lo scorrimento si
+         impuntava. Nessuno guarda la ruota mentre scorre la pagina, e il
+         momento in cui riprende non si vede perche' la rotazione non
+         avanza nel frattempo: riparte esattamente da dov'era. */
       addEventListener('scroll', () => {
-        scorrendo = true;
+        if (!scorrendo) { scorrendo = true; ferma(); }
         clearTimeout(fermaScorrimento);
-        fermaScorrimento = setTimeout(() => { scorrendo = false; disegna(false); }, 120);
+        fermaScorrimento = setTimeout(() => { scorrendo = false; avvia(); }, 160);
       }, { passive: true });
 
       const GRADI_PER_PIXEL = 0.28;
@@ -470,13 +491,19 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
 
       /* Solo lo scorrimento orizzontale gira la ruota: quello verticale deve
          restare libero di scorrere la pagina. */
+      /* passive: true, cioe' si rinuncia a preventDefault. Con un ascoltatore
+         NON passivo il browser deve aspettare la risposta del JavaScript prima
+         di muovere la pagina a ogni scatto della rotella: sopra la giostra lo
+         scorrimento verticale restava appeso al filo principale, ed era la
+         seconda meta' dell'impuntamento. Rinunciarci non costa niente: la
+         pagina non scorre in orizzontale, quindi non c'e' niente da impedire. */
       scena.addEventListener('wheel', (e) => {
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-          e.preventDefault();
           velocita += e.deltaX * 1.6;
+          avvia();
           $('#aiuto')?.classList.add('sparisci');
         }
-      }, { passive: false });
+      }, { passive: true });
 
       scena.setAttribute('tabindex', '0');
       scena.setAttribute('role', 'group');
