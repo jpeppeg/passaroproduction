@@ -78,6 +78,16 @@ const blog = defineCollection({
       /* Una nota piccola in fondo, dopo la chiusura: da dove viene il
          pezzo, chi ha fatto le foto. Una riga vuota fa un a capo. */
       nota: z.string().default(''),
+
+      /* ---- PER GOOGLE (tutti facoltativi) ----
+         Il titolo sul sito puo' essere corto e poetico ("La fila"), ma
+         chi cerca scrive "tesina storia dell'arte": il titolo blu nei
+         risultati di Google e le due righe grigie sotto si scrivono qui,
+         con le parole che la gente digita davvero. Senza, si usano
+         titolo e sommario. */
+      titoloRicerca: z.string().default(''),
+      descrizioneRicerca: z.string().default(''),
+      paroleChiave: z.array(z.string()).default([]),
     }),
 });
 

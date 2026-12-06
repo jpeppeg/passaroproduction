@@ -28,8 +28,39 @@ const { Content } = await render(articolo);
 const d = articolo.data;
 
 const minuti = minutiDiLettura(articolo.body);
-const titoloPagina = `${d.titolo} — Blog, Passaro Production`;
-const descrizione = d.sommario || `${d.titolo}, dal blog di Passaro Production.`;
+const titoloPagina = d.titoloRicerca || `${d.titolo} — Blog, Passaro Production`;
+const descrizione = d.descrizioneRicerca || d.sommario || `${d.titolo}, dal blog di Passaro Production.`;
+
+/* Per Google. L'indirizzo "canonico" dice qual e' l'originale quando
+   la stessa pagina risponde anche su pages.dev o su www: senza, Google
+   le conta come copie e le fa concorrere fra loro. */
+const indirizzo = new URL(`/blog/${articolo.id}/`, Astro.site).href;
+const immagine = new URL(d.copertina ? d.copertina.src : '/assets/logo.jpg', Astro.site).href;
+
+/* I "dati strutturati": una scheda invisibile che dice a Google, senza
+   doverlo indovinare, che questo e' un articolo, chi l'ha scritto,
+   quando, e di cosa parla. */
+const scheda = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.titoloRicerca || d.titolo,
+  name: d.titolo,
+  description: descrizione,
+  image: [immagine],
+  datePublished: d.data.toISOString(),
+  dateModified: d.data.toISOString(),
+  inLanguage: 'it-IT',
+  mainEntityOfPage: indirizzo,
+  url: indirizzo,
+  author: { '@type': 'Person', name: d.autore, url: new URL('/', Astro.site).href },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Passaro Production',
+    logo: { '@type': 'ImageObject', url: new URL('/assets/logo.jpg', Astro.site).href },
+  },
+  ...(d.paroleChiave.length ? { keywords: d.paroleChiave.join(', ') } : {}),
+  ...(d.occhiello ? { articleSection: d.occhiello } : {}),
+};
 ---
 
 <!doctype html>
@@ -40,11 +71,21 @@ const descrizione = d.sommario || `${d.titolo}, dal blog di Passaro Production.`
 <title>{titoloPagina}</title>
 <meta name="description" content={descrizione} />
 
+<link rel="canonical" href={indirizzo} />
+{d.bozza && <meta name="robots" content="noindex" />}
+
 <meta property="og:type" content="article" />
-<meta property="og:title" content={d.titolo} />
+<meta property="og:site_name" content="Passaro Production" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content={indirizzo} />
+<meta property="og:title" content={d.titoloRicerca || d.titolo} />
 <meta property="og:description" content={descrizione} />
-<meta property="og:image" content={new URL(d.copertina ? d.copertina.src : '/assets/logo.jpg', Astro.site).href} />
+<meta property="og:image" content={immagine} />
 <meta property="article:published_time" content={d.data.toISOString()} />
+<meta property="article:author" content={d.autore} />
+{d.paroleChiave.map((p) => <meta property="article:tag" content={p} />)}
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json" set:html={JSON.stringify(scheda)} />
 
 <link rel="icon" href="/assets/logo.jpg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -101,7 +142,13 @@ const descrizione = d.sommario || `${d.titolo}, dal blog di Passaro Production.`
       </div>
 
       {d.chiusura && (
-        <div class="racconto__chiusura"><p>{d.chiusura}</p></div>
+        <div class="racconto__chiusura">
+          <p>
+            {d.chiusura.split(/(?<=[.!?…])\s+/).map((frase, i) => (
+              <>{i > 0 && ' '}<span class="racconto__frase">{frase}</span></>
+            ))}
+          </p>
+        </div>
       )}
 
       {d.nota && (

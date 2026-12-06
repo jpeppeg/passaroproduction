@@ -511,13 +511,24 @@
 }
 .racconto__firma span{ display:block; }
 
-.racconto__sommario{ margin:46px 0 0; max-width:40ch; }
-.post--racconto .post__ritorno{ margin:34px 0 0; }
+/* Titolo, sommario e testo stanno sulla stessa colonna: lo stesso
+   bordo sinistro dall'alto in fondo, come in una rivista. 690px sono i
+   66 caratteri del testo a 18px. */
+.post--racconto{ --colonna:690px; }
+.post--racconto .post__corpo{ max-width:var(--colonna); }
+.racconto__testa{ max-width:calc(var(--colonna) + 60px); }
+.post--racconto .post__ritorno,
+.racconto__sommario{ max-width:var(--colonna); margin-left:auto; margin-right:auto; }
+.racconto__sommario{ margin-top:40px; font-size:23px; }
+.post--racconto .post__ritorno{ margin-top:34px; margin-bottom:0; }
 
 /* ---------------------------------------------------- le tavole */
 
 .tavola{
-  --alt:min(80vh, 920px);           /* la foto non supera questa altezza */
+  /* La foto non supera questa altezza: lo schermo meno l'intestazione
+     fissa del sito e lo spazio per la riga sotto, cosi' foto e riga si
+     vedono insieme senza scorrere. */
+  --alt:max(300px, min(calc(100vh - var(--header-h) - 150px), 920px));
   position:relative;
   width:100vw;
   margin:3.2em 0 3.2em calc(50% - 50vw);
@@ -544,6 +555,11 @@
   gap:16px;
   margin:16px 0 0;
 }
+
+/* Nelle foto affiancate il quadro puo' essere stretto: il numero va
+   sopra la riga, cosi' la riga ha tutta la larghezza della foto. */
+.tavola--gruppo .tavola__didascalia{ flex-direction:column; gap:6px; }
+.tavola--gruppo .tavola__riga{ font-size:clamp(15px, 1.25vw, 18px); }
 
 /* La riga non deve allargare il quadro oltre la foto. */
 .tavola__quadro figcaption{ width:0; min-width:100%; }
@@ -587,7 +603,7 @@
   margin:0;
 }
 .gruppo,
-.tavola--gruppo{ --alt:min(72vh, 760px); }
+.tavola--gruppo{ --alt:max(260px, min(calc(100vh - var(--header-h) - 190px), 760px)); }
 
 /* ---------------------------------------------------- la chiusura */
 
@@ -606,6 +622,9 @@
   line-height:1.2;
   color:#fff;
 }
+/* Ogni frase resta intera: se non ci stanno tutte su una riga, si va a
+   capo sul punto ("Non più una fila." / "Una mappa."), mai in mezzo. */
+.racconto__frase{ display:inline-block; }
 
 .post__nota{
   max-width:66ch;
@@ -621,7 +640,8 @@
 @media (max-width:760px){
   .post__misura{ padding:0 18px; }
   .racconto__testa{ padding-left:18px; padding-right:18px; }
-  .racconto__sommario{ margin-top:30px; }
+  .racconto__sommario{ margin-top:30px; font-size:19px; }
+  .racconto__testa{ max-width:none; }
   .tavola{ margin:2.4em 0 2.4em calc(50% - 50vw); padding:26px 12px 30px; }
   .tavola + .tavola{ margin-top:-2.4em; }
   .tavola__didascalia{ gap:12px; margin-top:12px; }
@@ -629,6 +649,13 @@
   /* Sul telefono le foto affiancate diventerebbero francobolli: si
      mettono una sotto l'altra, ognuna con la sua riga. */
   .gruppo__fila{ flex-direction:column; max-width:none; gap:26px; }
-  .gruppo__fila > .tavola__quadro{ flex:none; width:100%; }
+  .gruppo__fila > .tavola__quadro{
+    flex:none;
+    width:min(100%, calc(var(--alt) * var(--r, 1.5)));
+    margin:0 auto;
+  }
   .racconto__chiusura{ margin-top:60px; }
 }
+
+/* La nota sta sulla stessa colonna del testo. */
+.post--racconto .post__nota{ max-width:var(--colonna); }

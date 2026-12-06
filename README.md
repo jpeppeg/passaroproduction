@@ -145,6 +145,52 @@ e si apre `http://localhost:4321/blog/`. Qui si vedono anche gli articoli con
 I quattro articoli già presenti sono esempi scritti da Claude per mostrare come
 viene impaginata la pagina, e restano in bozza: online il blog parte vuoto.
 
+**Le tavole, come nei racconti fotografici**
+
+Se la didascalia comincia con un numero e una sbarra, la foto diventa una
+**tavola**: una fascia nera larga quanto lo schermo, la foto grande al centro,
+e sotto il numero piccolo con la riga in corsivo, come le slide di Miracoli e
+Personaggi.
+
+```
+![Le scatole in galleria](./immagini/brillo.jpg "13 | Warhol, 1964. Come quelle del supermercato.")
+```
+
+Due o tre foto scritte una sotto l'altra, **senza righe vuote in mezzo**,
+finiscono affiancate alla stessa altezza; sul telefono vanno una sotto l'altra.
+
+Nella scheda in cima all'articolo ci sono tre righe in più, tutte facoltative:
+
+- `racconto: true` mette la copertina grande su nero, senza scritte, e sotto il
+  titolo, sempre su nero;
+- `chiusura: "Non più una fila. Una mappa."` è la frase finale, da sola su una
+  fascia nera, come l'ultima slide;
+- `nota: "..."` è la riga piccola in fondo: da dove viene il pezzo, di chi sono
+  le foto.
+
+L'esempio completo è `src/blog/2026-12-06-la-fila-tesina-storia-dell-arte.md`.
+
+**Farsi trovare su Google**
+
+Il titolo sul sito può essere corto e poetico, ma chi cerca scrive altre parole.
+Nella scheda dell'articolo si possono aggiungere:
+
+- `titoloRicerca:` il titolo blu che compare nei risultati di Google;
+- `descrizioneRicerca:` le due righe grigie sotto;
+- `paroleChiave:` un elenco di parole che la gente digita davvero.
+
+Il resto lo fa il sito da solo: l'indirizzo canonico, la scheda invisibile che
+dice a Google che è un articolo e chi l'ha scritto, la mappa del sito
+(`/sitemap.xml`, dove le bozze non finiscono mai) e `robots.txt`. Anche il nome
+del file conta, perché diventa l'indirizzo: `la-fila-tesina-storia-dell-arte`
+dice a Google di cosa parla la pagina.
+
+La mappa del sito va consegnata **una volta sola** a Google Search Console
+(`https://search.google.com/search-console`): si aggiunge il dominio, si
+verifica con la riga che Google dà da incollare nei DNS di Cloudflare, e nella
+voce *Sitemap* si scrive `sitemap.xml`. Da lì in poi Google torna a leggerla da
+solo.
+
 **Pubblicare**
 
 ```bash
@@ -182,7 +228,7 @@ passaro-astro/
     ├── blog/                    gli articoli, un file per articolo
     ├── components/              testata, piede, pannello rotante
     ├── styles/                  i fogli di stile
-    └── plugins/                 didascalie sotto le foto degli articoli
+    └── plugins/                 didascalie e tavole delle foto degli articoli
 ```
 
 Le schede dei video non vengono costruite dal browser: le genera Astro durante

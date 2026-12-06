@@ -1,0 +1,6 @@
+# Tutto il sito puo' essere letto dai motori di ricerca.
+# La pagina di prova /pannello si esclude da sola con il suo meta noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://passaroproduction.it/sitemap.xml
