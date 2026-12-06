@@ -153,12 +153,13 @@ const scheda = {
       {d.chiusura && (
         <div class="slide slide--testo racconto__chiusura">
           <p class="slide__frase">
-            {d.chiusura.split(/(?<=[.!?…*])\s+/).map((frase, i) => {
-              const forte = frase.match(/^\*\*(.+)\*\*$/);
-              return (
-                <>{i > 0 && ' '}<span class="racconto__frase">{forte ? <strong>{forte[1]}</strong> : frase}</span></>
-              );
-            })}
+            {d.chiusura.split(/(?<=[.!?…*])\s+/).map((frase, i) => (
+              /* Il grassetto puo' stare anche a meta' frase:
+                 "Non sempre la piu' bella **e' la migliore.**" */
+              <>{i > 0 && ' '}<span class="racconto__frase">{frase.split(/(\*\*[^*]+\*\*)/).map((pezzo) =>
+                /^\*\*[^*]+\*\*$/.test(pezzo) ? <strong>{pezzo.slice(2, -2)}</strong> : pezzo
+              )}</span></>
+            ))}
           </p>
         </div>
       )}
