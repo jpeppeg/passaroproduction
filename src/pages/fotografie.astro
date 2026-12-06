@@ -249,7 +249,21 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
     let apriVisore = null;
 
     if (scena && anello && carte.length) {
-      const passo = 360 / N;
+      /* Quante fotografie stanno sulla ruota. Sul telefono NON tutte: ogni
+         carta e' un piano in uno spazio tridimensionale, e settantasei piani
+         che ruotano insieme sono piu' di quanto la scheda grafica di un
+         telefono regga con disinvoltura - di qui lo scorrimento che va a
+         scatti e poi si sblocca di colpo.
+         In vetrina ne gira una selezione; sotto, nella griglia, ci sono
+         tutte. L'ordine e' quello rimescolato del giorno, quindi la
+         selezione cambia da sola ogni mattina. */
+      const MAX_CARTE_STRETTO = 18;
+      let passo = 360 / N;
+      let quanteOra = -1;
+      let carteAttive = carte;
+      let indiciAttivi = [];
+      let veloPrec = [];
+      let zPrec = [];
       const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let rotazione = 0;      // gradi
@@ -264,7 +278,33 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         const larghezzaCarta = largo <= 760 ? Math.min(240, largo * 0.62)
                              : largo <= 1100 ? 280
                              : 340;
-        const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / N) * 1.12;
+
+        const quante = largo <= 760 ? Math.min(N, MAX_CARTE_STRETTO) : N;
+
+        /* Le carte in eccesso escono proprio dalla pagina: nascoste cosi'
+           non occupano un piano nello spazio tridimensionale, che e' il
+           punto. */
+        if (quante !== quanteOra) {
+          quanteOra = quante;
+          passo = 360 / quante;
+          carteAttive = [];
+          indiciAttivi = [];
+          carte.forEach((c) => {
+            const pos = posizioneDi.get(+c.dataset.indice);
+            if (pos < quante) {
+              c.style.display = '';
+              c.style.setProperty('--i', String(pos));
+              carteAttive.push(c);
+              indiciAttivi.push(pos);
+            } else {
+              c.style.display = 'none';
+            }
+          });
+          veloPrec = new Array(carteAttive.length).fill(-1);
+          zPrec = new Array(carteAttive.length).fill(-1);
+        }
+
+        const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / quante) * 1.12;
 
         /* L'altezza della scena segue quella delle carte invece di essere un
            numero fisso: altrimenti sotto la ruota resterebbe una fascia vuota
@@ -273,7 +313,7 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         scena.style.setProperty('--altezza-scena', Math.round(altezzaCarta * 1.85) + 'px');
         scena.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
 
-        carte.forEach((c) => {
+        carteAttive.forEach((c) => {
           c.style.setProperty('--raggio', Math.round(raggio) + 'px');
           c.style.setProperty('--passo', passo + 'deg');
           c.style.setProperty('--larghezza-carta', larghezzaCarta + 'px');
@@ -283,14 +323,6 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
 
       /* Le carte dietro vengono schiarite: senza, la ruota sembra piatta e
          non si capisce quale foto sia davanti. */
-      /* L'indice di ogni carta letto UNA volta sola. Prima veniva ripreso
-         dal foglio di stile a ogni fotogramma, per ognuna delle settantasei
-         carte: leggere dal DOM a sessanta volte al secondo e' il modo piu'
-         facile per rendere lenta una pagina che non fa niente. */
-      const indici = carte.map((c) => Number(c.style.getPropertyValue('--i')) || 0);
-      const veloPrec = new Array(carte.length).fill(-1);
-      const zPrec = new Array(carte.length).fill(-1);
-
       /* Il velo sulle carte lontane si muove di pochissimo: la ruota deriva
          di 2,6 gradi al secondo. Quindi si riscrive solo quando cambia
          davvero, non a ogni fotogramma. Di solito vuol dire zero scritture
@@ -299,16 +331,16 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         anello.style.setProperty('--rotazione', rotazione.toFixed(2) + 'deg');
         if (soloAnello) return;
 
-        for (let k = 0; k < carte.length; k++) {
-          const davanti = Math.cos((rotazione + indici[k] * passo) * Math.PI / 180);
+        for (let k = 0; k < carteAttive.length; k++) {
+          const davanti = Math.cos((rotazione + indiciAttivi[k] * passo) * Math.PI / 180);
           const velo = Math.round((1 - (davanti + 1) / 2) * 72) / 100;
           const z = Math.round((davanti + 1) * 50);
           if (velo !== veloPrec[k]) {
-            carte[k].style.setProperty('--velo', String(velo));
+            carteAttive[k].style.setProperty('--velo', String(velo));
             veloPrec[k] = velo;
           }
           if (z !== zPrec[k]) {
-            carte[k].style.zIndex = String(z);
+            carteAttive[k].style.zIndex = String(z);
             zPrec[k] = z;
           }
         }
@@ -546,12 +578,47 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
         if (e.key === 'ArrowLeft')  { e.preventDefault(); mostra(posizione - 1); }
       });
 
-      let xTocco = null;
-      visore.addEventListener('touchstart', (e) => { xTocco = e.touches[0].clientX; }, { passive: true });
+      /* Lo scorrimento con un dito cambia fotografia. Il punto e'
+         distinguerlo da tutto il resto: prima bastava che un dito finisse a
+         45 pixel di distanza da dove era partito, e quando si allarga con
+         DUE dita per ingrandire la foto le dita si allontanano eccome. Per
+         questo ingrandendo saltava all'immagine dopo.
+
+         Adesso il gesto cambia foto solo se e' davvero una scorsa: un dito
+         solo dall'inizio alla fine, piu' orizzontale che verticale,
+         abbastanza ampia e abbastanza svelta. E se la foto e' ingrandita non
+         cambia mai: li' il dito serve a spostarsi dentro l'immagine. */
+      let xTocco = null, yTocco = 0, tTocco = 0, gestoAnnullato = false;
+
+      const foteIngrandita = () =>
+        !!(window.visualViewport && window.visualViewport.scale > 1.05);
+
+      visore.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 1) { gestoAnnullato = true; xTocco = null; return; }
+        gestoAnnullato = false;
+        xTocco = e.touches[0].clientX;
+        yTocco = e.touches[0].clientY;
+        tTocco = performance.now();
+      }, { passive: true });
+
+      /* Se il secondo dito arriva a meta' strada, non era una scorsa: era un
+         ingrandimento cominciato con un dito solo. */
+      visore.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 1) { gestoAnnullato = true; xTocco = null; }
+      }, { passive: true });
+
       visore.addEventListener('touchend', (e) => {
-        if (xTocco === null) return;
+        if (xTocco === null || gestoAnnullato) { xTocco = null; return; }
+        if (e.touches.length) return;          // c'e' ancora un dito appoggiato
+        if (foteIngrandita()) { xTocco = null; return; }
+
         const dx = e.changedTouches[0].clientX - xTocco;
-        if (Math.abs(dx) > 45) mostra(posizione + (dx < 0 ? 1 : -1));
+        const dy = e.changedTouches[0].clientY - yTocco;
+        const durata = performance.now() - tTocco;
+
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4 && durata < 700) {
+          mostra(posizione + (dx < 0 ? 1 : -1));
+        }
         xTocco = null;
       }, { passive: true });
     }
