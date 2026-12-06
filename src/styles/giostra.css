@@ -62,7 +62,9 @@
   /* Sessanta pixel di sfocatura per settantasei carte sono il disegno piu'
      caro della pagina, e a occhio la differenza con trenta non si vede. */
   box-shadow:0 14px 30px rgba(0,0,0,.34);
-  transition:box-shadow .3s var(--ease);
+  /* Niente transizione sull'ombra: non cambia mai, e tenerla dichiarata
+     significa che ogni ridisegno della carta passa dal motore delle
+     animazioni per niente. */
 }
 
 .giostra__carta img{
@@ -74,14 +76,19 @@
 
 /* Velo che scurisce le carte man mano che si allontanano: lo spessore
    lo calcola il JavaScript in base a quanto sono girate. */
-.giostra__carta::after{
-  content:"";
+.giostra__velo{
   position:absolute; inset:0;
   /* Dissolve nel fondo della pagina, non nel bianco: col tema nero
      schiarire le carte lontane sarebbe il contrario di allontanarle. */
   background:var(--paper);
-  opacity:var(--velo, 0);
+  opacity:0;
   pointer-events:none;
+  /* Qui il will-change ci vuole, al contrario che sull'anello: e' una
+     tinta piatta, quindi il piano che si prende non costa quasi niente,
+     e in cambio cambiare l'opacita' diventa lavoro della sola scheda
+     video. Senza, ogni velo che cambia fa ridisegnare la carta intera,
+     fotografia e ombra sfocata comprese. */
+  will-change:opacity;
 }
 
 .giostra__aiuto{
@@ -116,7 +123,12 @@
 @media (max-width:760px){
   .giostra{ padding:18px 0 30px; }
   .giostra__scena{ height:var(--altezza-scena, 300px); }
-  .giostra__carta{ box-shadow:0 14px 34px rgba(0,0,0,.3); }
+  /* Sul telefono l'ombra e' meno sfocata. Il costo di disegnarla cresce
+     col raggio della sfocatura, e ogni carta va ridisegnata ogni volta
+     che la ruota la avvicina o la allontana abbastanza da cambiarne la
+     dimensione sullo schermo. A sedici pixel, su uno schermo di quella
+     misura, l'ombra si legge uguale. */
+  .giostra__carta{ box-shadow:0 10px 16px rgba(0,0,0,.34); }
   .giostra__aiuto{ margin-top:16px; font-size:10px; }
 }
 

@@ -110,6 +110,13 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
                   loading={i < 6 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
+                {/* Il velo che scurisce le carte lontane. Era un ::after, e
+                    un pseudo-elemento si pilota solo da una variabile CSS:
+                    cambiarla ridisegnava la carta, ombra compresa, diciotto
+                    volte a fotogramma. Da elemento vero prende un piano
+                    tutto suo nella scheda video e cambiare la sua opacita'
+                    non ridisegna piu' niente. */}
+                <i class="giostra__velo" aria-hidden="true"></i>
               </button>
             ))}
           </div>
@@ -262,8 +269,8 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
       let quanteOra = -1;
       let carteAttive = carte;
       let indiciAttivi = [];
+      let veli = [];
       let veloPrec = [];
-      let zPrec = [];
       let raggioOra = 520;
       const menoAnimazioni = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -301,8 +308,8 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
               c.style.display = 'none';
             }
           });
+          veli = carteAttive.map((c) => c.querySelector('.giostra__velo'));
           veloPrec = new Array(carteAttive.length).fill(-1);
-          zPrec = new Array(carteAttive.length).fill(-1);
         }
 
         const raggio = (larghezzaCarta / 2) / Math.tan(Math.PI / quante) * 1.12;
@@ -339,25 +346,29 @@ const datiFoto = grandi.map((g, i) => ({ grande: g.src, serie: scatti[i].serie }
 
       /* Le carte dietro vengono schiarite: senza, la ruota sembra piatta e
          non si capisce quale foto sia davanti. */
-      /* Il velo sulle carte lontane si muove di pochissimo: la ruota deriva
-         di 2,6 gradi al secondo. Quindi si riscrive solo quando cambia
-         davvero, non a ogni fotogramma. Di solito vuol dire zero scritture
-         invece di centocinquantadue. */
+      /* Il velo si riscrive solo quando cambia davvero, e l'opacita' si
+         scrive DIRITTA sull'elemento del velo: non su una variabile CSS
+         della carta, perche' le variabili si ereditano e cambiarle
+         rifaceva lo stile della fotografia dentro.
+
+         Sparito anche lo z-index. Lo si riscriveva per tutte e diciotto le
+         carte a ogni fotogramma, e cambiare z-index obbliga il browser a
+         rimettere in fila i piani del disegno. Non serviva: l'anello e' un
+         contenitore tridimensionale vero, e in uno spazio tridimensionale
+         e' la profondita' a dire chi sta davanti. Il browser lo sa gia'. */
       function disegna(soloAnello) {
         posaAnello();
         if (soloAnello) return;
 
         for (let k = 0; k < carteAttive.length; k++) {
           const davanti = Math.cos((rotazione + indiciAttivi[k] * passo) * Math.PI / 180);
-          const velo = Math.round((1 - (davanti + 1) / 2) * 72) / 100;
-          const z = Math.round((davanti + 1) * 50);
+          /* Il velo arriva allo stesso 0,72 di prima: l'aspetto non cambia.
+             Cambia il passo, da un centesimo a due: due centesimi di
+             opacita' l'occhio non li vede, ma dimezzano le scritture. */
+          const velo = Math.round((1 - (davanti + 1) / 2) * 36) * 2 / 100;
           if (velo !== veloPrec[k]) {
-            carteAttive[k].style.setProperty('--velo', String(velo));
+            veli[k].style.opacity = velo;
             veloPrec[k] = velo;
-          }
-          if (z !== zPrec[k]) {
-            carteAttive[k].style.zIndex = String(z);
-            zPrec[k] = z;
           }
         }
       }

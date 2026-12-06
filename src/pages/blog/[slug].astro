@@ -62,42 +62,100 @@ const descrizione = d.sommario || `${d.titolo}, dal blog di Passaro Production.`
 <SiteHeader attiva="blog" ricerca={false} />
 
 <main id="main">
-  <article class="post">
+  {d.racconto ? (
+    <!-- ============ RACCONTO ============
+         Come i racconti fotografici: prima la foto grande su nero, senza
+         scritte; poi il titolo, sempre su nero; poi il testo sul bianco,
+         con le tavole numerate che tornano sul nero. -->
+    <article class="post post--racconto">
+      <div class="racconto__nero">
+        {d.copertina && (
+          <figure class="racconto__apertura">
+            <Image
+              src={d.copertina}
+              alt={d.didascalia || d.titolo}
+              widths={[800, 1400, 2000]}
+              sizes="100vw"
+              quality={84}
+              loading="eager"
+            />
+          </figure>
+        )}
+        <header class="racconto__testa">
+          {d.bozza && <span class="bollino-bozza">Bozza — non è sul sito pubblicato</span>}
+          {d.occhiello && <p class="occhiello">{d.occhiello}</p>}
+          <h1 class="racconto__titolo">{d.titolo}</h1>
+          <p class="racconto__firma">
+            <span>{d.autore}</span>
+            <span><time datetime={dataMacchina(d.data)}>{dataLunga(d.data)}</time> · {minuti} min di lettura</span>
+          </p>
+        </header>
+      </div>
 
-    <p class="post__ritorno"><a href="/blog/">Blog</a></p>
+      <div class="post__misura">
+        <p class="post__ritorno"><a href="/blog/">Blog</a></p>
+        {d.sommario && <p class="post__sommario racconto__sommario">{d.sommario}</p>}
+        <div class="post__corpo">
+          <Content />
+        </div>
+      </div>
 
-    <header class="post__testa">
-      {d.bozza && <span class="bollino-bozza">Bozza — non è sul sito pubblicato</span>}
-      {d.occhiello && <p class="occhiello">{d.occhiello}</p>}
-      <h1 class="post__titolo">{d.titolo}</h1>
-      {d.sommario && <p class="post__sommario">{d.sommario}</p>}
-      <p class="firma post__firma">
-        di {d.autore}
-        <span aria-hidden="true">·</span>
-        <time datetime={dataMacchina(d.data)}>{dataLunga(d.data)}</time>
-        <span aria-hidden="true">·</span>
-        {minuti} min di lettura
-      </p>
-    </header>
+      {d.chiusura && (
+        <div class="racconto__chiusura"><p>{d.chiusura}</p></div>
+      )}
 
-    {d.copertina && (
-      <figure class="post__copertina">
-        <Image
-          src={d.copertina}
-          alt={d.didascalia || d.titolo}
-          widths={[700, 1100, 1600]}
-          sizes="(max-width: 1000px) 100vw, 1000px"
-          quality={82}
-          loading="eager"
-        />
-        {d.didascalia && <figcaption class="post__didascalia">{d.didascalia}</figcaption>}
-      </figure>
-    )}
+      {d.nota && (
+        <div class="post__misura">
+          <div class="post__nota">
+            {d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
+          </div>
+        </div>
+      )}
+    </article>
+  ) : (
+    <article class="post">
 
-    <div class="post__corpo">
-      <Content />
-    </div>
-  </article>
+      <p class="post__ritorno"><a href="/blog/">Blog</a></p>
+
+      <header class="post__testa">
+        {d.bozza && <span class="bollino-bozza">Bozza — non è sul sito pubblicato</span>}
+        {d.occhiello && <p class="occhiello">{d.occhiello}</p>}
+        <h1 class="post__titolo">{d.titolo}</h1>
+        {d.sommario && <p class="post__sommario">{d.sommario}</p>}
+        <p class="firma post__firma">
+          di {d.autore}
+          <span aria-hidden="true">·</span>
+          <time datetime={dataMacchina(d.data)}>{dataLunga(d.data)}</time>
+          <span aria-hidden="true">·</span>
+          {minuti} min di lettura
+        </p>
+      </header>
+
+      {d.copertina && (
+        <figure class="post__copertina">
+          <Image
+            src={d.copertina}
+            alt={d.didascalia || d.titolo}
+            widths={[700, 1100, 1600]}
+            sizes="(max-width: 1000px) 100vw, 1000px"
+            quality={82}
+            loading="eager"
+          />
+          {d.didascalia && <figcaption class="post__didascalia">{d.didascalia}</figcaption>}
+        </figure>
+      )}
+
+      <div class="post__corpo">
+        <Content />
+      </div>
+
+      {d.nota && (
+        <div class="post__nota">
+          {d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
+        </div>
+      )}
+    </article>
+  )}
 
   {(piuRecente || piuVecchio) && (
     <nav class="post__vicini" aria-label="Altri articoli">

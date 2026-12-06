@@ -65,6 +65,19 @@ const blog = defineCollection({
          NON finisce sul sito. E' il cassetto: si scrive oggi, si
          pubblica quando e' pronto. */
       bozza: z.boolean().default(false),
+
+      /* racconto: true impagina l'articolo come i racconti fotografici
+         (Miracoli, Personaggi, Il primo bottone): la copertina grande su
+         nero, senza scritte, e sotto il titolo, sempre su nero. */
+      racconto: z.boolean().default(false),
+
+      /* La frase finale, da sola su una fascia nera dopo l'ultimo
+         paragrafo: e' l'ultima slide dei racconti. */
+      chiusura: z.string().default(''),
+
+      /* Una nota piccola in fondo, dopo la chiusura: da dove viene il
+         pezzo, chi ha fatto le foto. Una riga vuota fa un a capo. */
+      nota: z.string().default(''),
     }),
 });
 

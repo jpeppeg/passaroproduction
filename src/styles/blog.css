@@ -448,3 +448,187 @@
   .post__vicini{ padding:26px 18px; grid-template-columns:1fr; gap:24px; }
   .vicino--dopo{ text-align:left; }
 }
+
+/* =========================================================
+   IL RACCONTO
+
+   Gli articoli con «racconto: true» sono impaginati come i racconti
+   fotografici (Miracoli, Personaggi, Il primo bottone): la foto
+   d'apertura grande su nero, senza scritte; il titolo su nero; il testo
+   sul bianco; le tavole numerate che tornano sul nero, a tutta
+   larghezza; la frase finale da sola, su nero.
+
+   Il nero non e' #000 ma lo stesso grigio quasi nero delle slide:
+   accanto al bianco della pagina il nero pieno "buca" lo schermo.
+   ========================================================= */
+
+:root{ --nero:#0f0f0f; --nero-testo:#f2f2f2; --nero-tenue:#8a8a8a; }
+
+/* Le fasce nere escono dalla colonna e prendono tutto lo schermo:
+   100vw comprende anche la barra di scorrimento, e quei pochi pixel in
+   piu' vanno tagliati, altrimenti la pagina scorre di lato. */
+.post--racconto{ max-width:none; padding:0; overflow-x:clip; }
+
+.post__misura{
+  max-width:var(--wrap-text);
+  margin:0 auto;
+  padding:0 30px;
+}
+
+.racconto__nero{
+  background:var(--nero);
+  color:var(--nero-testo);
+}
+
+.racconto__apertura{ margin:0; }
+.racconto__apertura img{
+  display:block;
+  width:100%; height:auto;
+  max-height:86vh;
+  object-fit:contain;
+}
+
+.racconto__testa{
+  max-width:var(--wrap-text);
+  margin:0 auto;
+  padding:clamp(44px, 7vw, 92px) 30px clamp(52px, 8vw, 104px);
+}
+
+.racconto__titolo{
+  font-family:var(--font-titolo);
+  margin:0;
+  font-size:clamp(58px, 11vw, 132px);
+  font-weight:400;
+  line-height:.98;
+  letter-spacing:-.01em;
+  color:#fff;
+}
+
+.racconto__firma{
+  margin:22px 0 0;
+  font-size:14px; font-weight:300; line-height:1.7;
+  color:var(--nero-tenue);
+}
+.racconto__firma span{ display:block; }
+
+.racconto__sommario{ margin:46px 0 0; max-width:40ch; }
+.post--racconto .post__ritorno{ margin:34px 0 0; }
+
+/* ---------------------------------------------------- le tavole */
+
+.tavola{
+  --alt:min(80vh, 920px);           /* la foto non supera questa altezza */
+  position:relative;
+  width:100vw;
+  margin:3.2em 0 3.2em calc(50% - 50vw);
+  padding:clamp(30px, 5vw, 70px) clamp(14px, 4vw, 56px);
+  background:var(--nero);
+  color:var(--nero-testo);
+}
+
+/* Una tavola subito dopo l'altra: si toccano, come due slide di fila. */
+.tavola + .tavola{ margin-top:-3.2em; padding-top:0; }
+
+/* Il quadro e' largo quanto la foto alla sua altezza massima, cosi'
+   la riga sotto parte dal bordo sinistro della foto anche quando la
+   foto e' verticale e sta in mezzo alla fascia. */
+.tavola__quadro{
+  width:min(100%, calc(var(--alt) * var(--r, 1.5)));
+  margin:0 auto;
+}
+.tavola__quadro img{ display:block; width:100%; height:auto; }
+
+.tavola__didascalia{
+  display:flex;
+  align-items:baseline;
+  gap:16px;
+  margin:16px 0 0;
+}
+
+/* La riga non deve allargare il quadro oltre la foto. */
+.tavola__quadro figcaption{ width:0; min-width:100%; }
+
+.tavola__numero{
+  flex:none;
+  font-size:11px; font-weight:400;
+  letter-spacing:.14em;
+  color:var(--nero-tenue);
+  font-variant-numeric:tabular-nums;
+}
+
+.tavola__riga{
+  font-family:var(--font-titolo);
+  font-style:italic;
+  font-size:clamp(16px, 1.5vw, 20px);
+  font-weight:400;
+  line-height:1.4;
+  color:var(--nero-testo);
+}
+
+/* ---------------------------------------------------- foto affiancate
+
+   Ogni foto prende una larghezza proporzionale al suo rapporto
+   (--r): e' il modo di tenerle tutte alla stessa altezza anche quando
+   una e' verticale e l'altra larghissima. --somma frena la fila quando
+   le foto sono tutte strette, altrimenti diventerebbero altissime. */
+
+.gruppo__fila{
+  --spazio:clamp(12px, 2vw, 28px);
+  display:flex;
+  align-items:flex-start;
+  gap:var(--spazio);
+  max-width:min(1500px, calc(var(--alt, 80vh) * var(--somma, 99) + var(--spazio) * (var(--quante, 2) - 1)));
+  margin:0 auto;
+}
+.gruppo__fila > .tavola__quadro{
+  flex:var(--r, 1) 1 0;
+  width:auto;
+  min-width:0;
+  margin:0;
+}
+.gruppo,
+.tavola--gruppo{ --alt:min(72vh, 760px); }
+
+/* ---------------------------------------------------- la chiusura */
+
+.racconto__chiusura{
+  margin-top:90px;
+  padding:clamp(100px, 16vw, 210px) 30px;
+  background:var(--nero);
+  text-align:center;
+}
+.racconto__chiusura p{
+  margin:0 auto;
+  max-width:22ch;
+  font-family:var(--font-titolo);
+  font-size:clamp(30px, 4.6vw, 56px);
+  font-weight:400;
+  line-height:1.2;
+  color:#fff;
+}
+
+.post__nota{
+  max-width:66ch;
+  margin:44px auto 0;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  font-size:13px; font-weight:300; line-height:1.65;
+  color:var(--ink-faint);
+}
+.post__nota p{ margin:0 0 .7em; }
+.post--racconto + .post__vicini{ margin-top:40px; }
+
+@media (max-width:760px){
+  .post__misura{ padding:0 18px; }
+  .racconto__testa{ padding-left:18px; padding-right:18px; }
+  .racconto__sommario{ margin-top:30px; }
+  .tavola{ margin:2.4em 0 2.4em calc(50% - 50vw); padding:26px 12px 30px; }
+  .tavola + .tavola{ margin-top:-2.4em; }
+  .tavola__didascalia{ gap:12px; margin-top:12px; }
+
+  /* Sul telefono le foto affiancate diventerebbero francobolli: si
+     mettono una sotto l'altra, ognuna con la sua riga. */
+  .gruppo__fila{ flex-direction:column; max-width:none; gap:26px; }
+  .gruppo__fila > .tavola__quadro{ flex:none; width:100%; }
+  .racconto__chiusura{ margin-top:60px; }
+}
