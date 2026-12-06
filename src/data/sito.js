@@ -75,8 +75,12 @@ export const FILMS = [
 export const AGGIORNATO = elenco.aggiornato || null;
 
 export const SOCIAL = {
-  youtube: 'https://www.youtube.com/@Jpeppeg',
+  /* Il canale del sito, non quello personale: chi clicca "YouTube" in
+     fondo si aspetta di trovare i lavori che ha appena visto qui, e
+     quelli stanno su @PassaroProduction. Prima puntava a @Jpeppeg. */
+  youtube: 'https://www.youtube.com/@PassaroProduction',
   instagram: 'https://www.instagram.com/jpeppeg/',
+  linkedin: 'https://www.linkedin.com/in/giuseppe-passaro-939983409/',
   email: 'giuseppepassarofoto@gmail.com',
 };
 
