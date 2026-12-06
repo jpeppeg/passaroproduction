@@ -10,11 +10,12 @@ import { articoli, dataCorta, dataLunga, dataMacchina } from '../../data/blog.js
 const elenco = await articoli();
 
 /* Il primo articolo e' l'apertura e prende tutta la larghezza, come la
-   notizia di spalla sulla prima pagina di un quotidiano. Gli altri
+   notizia di spalla sulla prima pagina di un quotidiano. Di solito e' il
+   piu' recente; uno con «inEvidenza: true» resta li' comunque. Gli altri
    scendono in colonne. Con un solo articolo non c'e' griglia e va
    benissimo cosi'. */
-const apertura = elenco[0];
-const resto = elenco.slice(1);
+const apertura = elenco.find((a) => a.data.inEvidenza) || elenco[0];
+const resto = elenco.filter((a) => a !== apertura);
 
 const oggi = dataLunga(new Date());
 ---

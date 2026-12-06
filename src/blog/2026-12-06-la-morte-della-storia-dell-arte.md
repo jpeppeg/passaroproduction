@@ -7,6 +7,7 @@ sommario: "A scuola l'arte si studia in fila: Giotto, poi Masaccio, poi Michelan
 copertina: ./immagini/la-fila-03-michelangelo.jpg
 didascalia: "Michelangelo, la Creazione di Adamo, Cappella Sistina, verso il 1511."
 racconto: true
+inEvidenza: true
 chiusura: "Non la storia dell'arte. **Le storie dell'arte.**"
 
 # I crediti delle foto, in fondo alla pagina. Il numero è quello della slide (00 = la copertina).

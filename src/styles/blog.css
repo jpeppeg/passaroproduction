@@ -132,9 +132,12 @@
 }
 
 .apertura__foto{ overflow:hidden; background:var(--line); }
+/* In apertura la copertina si vede INTERA, nel suo formato: tagliarla a
+   3:2 toglieva mezzo Adamo alla Creazione (6/12). Solo una copertina
+   verticale viene fermata a un'altezza ragionevole. */
 .apertura__foto img{
   width:100%; height:auto;
-  aspect-ratio:3 / 2;
+  max-height:72vh;
   object-fit:cover;
   transition:transform .6s var(--ease), filter .6s var(--ease);
 }
@@ -706,3 +709,9 @@
   white-space:nowrap;
 }
 .crediti__testo{ grid-column:2; }
+
+/* Anche la prima pagina del blog in bianco e nero: niente oro negli
+   occhielli e nei bollini (6/12, «tieni in bianco e nero»). */
+.testata,
+.apertura,
+.colonne{ --accent:var(--ink); }

@@ -71,6 +71,12 @@ const blog = defineCollection({
          nero, senza scritte, e sotto il titolo, sempre su nero. */
       racconto: z.boolean().default(false),
 
+      /* inEvidenza: true tiene l'articolo in apertura del blog, in grande,
+         anche quando ne escono di piu' recenti (6/12, Peppe: «metti questo
+         in prima pagina perche' e' molto bello»). Se sono due, vince il
+         piu' recente. */
+      inEvidenza: z.boolean().default(false),
+
       /* La frase finale, da sola su una fascia nera dopo l'ultimo
          paragrafo: e' l'ultima slide dei racconti. */
       chiusura: z.string().default(''),
