@@ -1,7 +1,7 @@
 ---
 titolo: "Qual è la cosa più duratura che l'uomo abbia mai costruito?"
 occhiello: "Analisi · Burial di Emilija Škarnulytė, 2022"
-data: 2026-12-06
+data: 2026-09-27T19:28:00+02:00
 autore: "Giuseppe Passaro"
 sommario: "Un documentario senza interviste, senza voce narrante, senza un solo protagonista umano. Su una centrale nucleare che viene smontata, e su scorie che dureranno centomila anni."
 copertina: ./immagini/burial-00-pitone.jpg

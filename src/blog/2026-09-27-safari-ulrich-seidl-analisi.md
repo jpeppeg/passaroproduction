@@ -1,7 +1,7 @@
 ---
 titolo: "Si può fare un film politico senza dire una parola?"
 occhiello: "Analisi · Safari di Ulrich Seidl, 2016"
-data: 2026-12-06
+data: 2026-09-27T10:29:00+02:00
 autore: "Giuseppe Passaro"
 sommario: "Turisti europei in vacanza di caccia in Namibia. Nessuna voce narrante, nessuna musica, nessun commento. Eppure alla fine sai esattamente cosa pensa il regista."
 copertina: ./immagini/safari-00-lavoratrice.jpg

@@ -17,7 +17,11 @@ const elenco = await articoli();
 const apertura = elenco.find((a) => a.data.inEvidenza) || elenco[0];
 const resto = elenco.filter((a) => a !== apertura);
 
-const oggi = dataLunga(new Date());
+/* La data in testata e' quella dell'ultimo articolo, non quella di oggi:
+   il sito si ricostruisce a ogni modifica, e con la data del giorno ogni
+   volta sembrava che gli articoli fossero usciti tutti oggi (6/12). */
+const ultima = elenco.length ? elenco[0].data.data : new Date();
+const oggi = dataLunga(ultima);
 ---
 
 <!doctype html>
@@ -59,7 +63,7 @@ const oggi = dataLunga(new Date());
     <h1 class="testata__nome">Blog</h1>
     <p class="testata__motto">Diari di lavorazione, appunti di mestiere, fotografia</p>
     <p class="testata__data">
-      <time datetime={dataMacchina(new Date())}>{oggi}</time>
+      <time datetime={dataMacchina(ultima)}>{oggi}</time>
       <span aria-hidden="true">·</span>
       {elenco.length === 1 ? '1 articolo' : `${elenco.length} articoli`}
     </p>

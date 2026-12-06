@@ -19,16 +19,23 @@ export async function articoli() {
     .sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
 }
 
+/* Le date si leggono sempre all'ora italiana. Il sito lo costruisce un
+   computer di Cloudflare che vive sull'ora di Londra: senza questa riga
+   un post pubblicato a mezzanotte e mezza del 6 ottobre usciva datato
+   5 ottobre (6/12: le date sono quelle dei suoi post, con l'ora). */
+const ROMA = 'Europe/Rome';
+
 /* 12 ottobre 2026 */
 export const dataLunga = (d) =>
-  new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ROMA }).format(d);
 
 /* 12 ott 2026 — per le schede, dove lo spazio e' poco */
 export const dataCorta = (d) =>
-  new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+  new Intl.DateTimeFormat('it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: ROMA }).format(d);
 
-/* Per l'attributo datetime del tag <time>: 2026-10-12 */
-export const dataMacchina = (d) => d.toISOString().slice(0, 10);
+/* Per l'attributo datetime del tag <time>: 2026-10-12 (lo svedese scrive
+   le date proprio cosi', anno-mese-giorno) */
+export const dataMacchina = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: ROMA }).format(d);
 
 /* Lettura stimata. Duecento parole al minuto e' la media di lettura
    di un adulto su schermo; si arrotonda sempre per eccesso perche'

@@ -1,7 +1,7 @@
 ---
 titolo: "La morte della storia dell'arte"
 occhiello: "Tesina · Storia dell'arte contemporanea"
-data: 2026-12-06
+data: 2026-09-18T08:48:00+02:00
 autore: "Giuseppe Passaro"
 sommario: "A scuola l'arte si studia in fila: Giotto, poi Masaccio, poi Michelangelo, ognuno un gradino più su. Qualcuno quella fila l'ha inventata. E nel Novecento qualcuno l'ha rotta."
 copertina: ./immagini/la-fila-03-michelangelo.jpg
