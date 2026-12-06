@@ -79,6 +79,12 @@ const blog = defineCollection({
          pezzo, chi ha fatto le foto. Una riga vuota fa un a capo. */
       nota: z.string().default(''),
 
+      /* I crediti delle foto, uno per riga, in fondo alla pagina sotto il
+         titoletto "Le immagini". Se la riga comincia col numero della
+         tavola ("05 | Picasso, ..."), il numero esce piccolo a sinistra,
+         come sotto la foto. */
+      crediti: z.array(z.string()).default([]),
+
       /* ---- PER GOOGLE (tutti facoltativi) ----
          Il titolo sul sito puo' essere corto e poetico ("La fila"), ma
          chi cerca scrive "tesina storia dell'arte": il titolo blu nei

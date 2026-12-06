@@ -31,6 +31,15 @@ const minuti = minutiDiLettura(articolo.body);
 const titoloPagina = d.titoloRicerca || `${d.titolo} — Blog, Passaro Production`;
 const descrizione = d.descrizioneRicerca || d.sommario || `${d.titolo}, dal blog di Passaro Production.`;
 
+/* I crediti delle foto: "05 | Picasso, ..." diventa numero spaziato e riga,
+   come sotto le tavole. */
+const crediti = d.crediti.map((riga) => {
+  const m = riga.match(/^\s*(\d{1,3})\s*[|·—–]\s*(.+)$/s);
+  return m
+    ? { numero: m[1].padStart(2, '0').split('').join(' '), testo: m[2].trim() }
+    : { numero: '', testo: riga };
+});
+
 /* Per Google. L'indirizzo "canonico" dice qual e' l'originale quando
    la stessa pagina risponde anche su pages.dev o su www: senza, Google
    le conta come copie e le fa concorrere fra loro. */
@@ -105,9 +114,9 @@ const scheda = {
 <main id="main">
   {d.racconto ? (
     <!-- ============ RACCONTO ============
-         Come i racconti fotografici: prima la foto grande su nero, senza
-         scritte; poi il titolo, sempre su nero; poi il testo sul bianco,
-         con le tavole numerate che tornano sul nero. -->
+         Come una presentazione: la foto grande in apertura, il titolo
+         sotto, poi il testo interrotto dalle slide (un'immagine alla volta
+         con la sua frase). Tutto sul bianco. -->
     <article class="post post--racconto">
       <div class="racconto__nero">
         {d.copertina && (
@@ -142,19 +151,32 @@ const scheda = {
       </div>
 
       {d.chiusura && (
-        <div class="racconto__chiusura">
-          <p>
-            {d.chiusura.split(/(?<=[.!?…])\s+/).map((frase, i) => (
-              <>{i > 0 && ' '}<span class="racconto__frase">{frase}</span></>
-            ))}
+        <div class="slide slide--testo racconto__chiusura">
+          <p class="slide__frase">
+            {d.chiusura.split(/(?<=[.!?…*])\s+/).map((frase, i) => {
+              const forte = frase.match(/^\*\*(.+)\*\*$/);
+              return (
+                <>{i > 0 && ' '}<span class="racconto__frase">{forte ? <strong>{forte[1]}</strong> : frase}</span></>
+              );
+            })}
           </p>
         </div>
       )}
 
-      {d.nota && (
+      {(d.nota || crediti.length > 0) && (
         <div class="post__misura">
           <div class="post__nota">
-            {d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
+            {crediti.length > 0 && (
+              <>
+                <h2 class="crediti__titolo">Le immagini</h2>
+                <ol class="crediti">
+                  {crediti.map((c) => (
+                    <li>{c.numero && <span class="crediti__numero">{c.numero}</span>}<span class="crediti__testo">{c.testo}</span></li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {d.nota && d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
           </div>
         </div>
       )}
@@ -196,9 +218,19 @@ const scheda = {
         <Content />
       </div>
 
-      {d.nota && (
+      {(d.nota || crediti.length > 0) && (
         <div class="post__nota">
-          {d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
+          {crediti.length > 0 && (
+            <>
+              <h2 class="crediti__titolo">Le immagini</h2>
+              <ol class="crediti">
+                {crediti.map((c) => (
+                  <li>{c.numero && <span class="crediti__numero">{c.numero}</span>}<span class="crediti__testo">{c.testo}</span></li>
+                ))}
+              </ol>
+            </>
+          )}
+          {d.nota && d.nota.split(/\n\s*\n/).map((riga) => <p>{riga}</p>)}
         </div>
       )}
     </article>

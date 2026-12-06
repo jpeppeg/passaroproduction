@@ -29,15 +29,29 @@
      ![Le scatole in galleria](./immagini/brillo.jpg "13 | Warhol, 1964. Come quelle del supermercato.")
 
    Due o tre foto scritte una sotto l'altra, senza righe vuote in mezzo,
-   finiscono AFFIANCATE, alla stessa altezza. Se hanno il numero stanno
-   sulla fascia nera; senza numero restano sul bianco.
+   finiscono AFFIANCATE, alla stessa altezza.
+
+   ---------------------------------------------------------
+   LE SLIDE (6/12)
+
+   Una foto da sola con il numero diventa una SLIDE, come in
+   PowerPoint: un riquadro grigio chiaro con la foto e, accanto o sotto,
+   la sua frase scritta grande. Le slide si alternano: foto a sinistra,
+   poi a destra. Nella frase i due asterischi fanno il grassetto:
+
+     ![Le scatole](./immagini/brillo.jpg "13 | **Warhol**, 1964. Come quelle del supermercato.")
+
+   Un paragrafo che comincia con » diventa una slide di SOLA SCRITTA,
+   per fare il punto:
+
+     » La differenza **non si vede più**.
    ========================================================= */
 
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 export function didascalie() {
-  return (albero, file) => visita(albero, cartellaDi(file));
+  return (albero, file) => visita(albero, { cartella: cartellaDi(file), slide: 0 });
 }
 
 /* La cartella dell'articolo: serve a trovare le foto sul disco per
@@ -51,22 +65,35 @@ function cartellaDi(file) {
 /* Si cammina sull'albero a mano invece di usare unist-util-visit:
    e' una ventina di righe e risparmia una dipendenza, che in un
    progetto che si ricostruisce da solo e' un guasto in meno. */
-function visita(nodo, cartella) {
+function visita(nodo, stato) {
   if (!nodo || !Array.isArray(nodo.children)) return;
 
   for (let i = 0; i < nodo.children.length; i++) {
     const figlio = nodo.children[i];
-    const figura = provaAConvertire(figlio, cartella);
+    const figura = slideDiTesto(figlio) || provaAConvertire(figlio, stato);
     if (figura) nodo.children[i] = figura;
-    else visita(figlio, cartella);
+    else visita(figlio, stato);
   }
+}
+
+/* "» La differenza **non si vede piu'**." -> una slide di sola scritta.
+   Il grassetto qui l'ha gia' fatto il Markdown: si toglie solo la » . */
+function slideDiTesto(nodo) {
+  if (nodo.type !== 'element' || nodo.tagName !== 'p') return null;
+  const primo = (nodo.children || [])[0];
+  if (!primo || primo.type !== 'text' || !/^\s*»\s/.test(primo.value)) return null;
+  primo.value = primo.value.replace(/^\s*»\s+/, '');
+  return el('div', { className: ['slide', 'slide--testo'] }, [
+    el('p', { className: ['slide__frase'] }, nodo.children),
+  ]);
 }
 
 /* "13 | Warhol, 1964. Come quelle..." -> numero 13 e la riga.
    Valgono anche il punto in alto e la lineetta: 13 · ...  13 — ... */
 const NUMERATA = /^\s*(\d{1,3})\s*[|·—–]\s*(.+)$/s;
 
-function provaAConvertire(nodo, cartella) {
+function provaAConvertire(nodo, stato) {
+  const cartella = stato.cartella;
   if (nodo.type !== 'element' || nodo.tagName !== 'p') return null;
 
   /* Gli a capo del Markdown arrivano qui come nodi di testo vuoti:
@@ -81,7 +108,7 @@ function provaAConvertire(nodo, cartella) {
   const foto = dentro.map((img) => leggi(img, cartella));
 
   if (foto.length === 1) {
-    return foto[0].numero ? tavola(foto[0]) : figuraSemplice(foto[0]);
+    return foto[0].numero ? slide(foto[0], stato.slide++) : figuraSemplice(foto[0]);
   }
 
   /* Piu' di tre affiancate diventano francobolli: meglio spezzare
@@ -111,8 +138,35 @@ function figuraSemplice({ img, riga }) {
   return el('figure', { className: ['post__figura'] }, figli);
 }
 
-function tavola(f) {
-  return el('figure', { className: ['tavola'] }, [quadro(f)]);
+/* La slide: la foto e la sua frase nello stesso riquadro. Le pari hanno
+   la foto a sinistra, le dispari a destra; le foto molto larghe
+   prendono tutta la riga e la frase va sotto (lo decide il CSS). */
+function slide({ img, numero, riga, rapporto }, quale) {
+  const classi = ['slide', quale % 2 ? 'slide--destra' : 'slide--sinistra'];
+  const scritta = [];
+  if (numero) scritta.push(el('span', { className: ['slide__numero'] }, [testo(spazia(numero))]));
+  if (riga) scritta.push(el('span', { className: ['slide__frase'] }, conGrassetti(riga)));
+  return el(
+    'figure',
+    { className: classi, style: rapporto ? `--r:${rapporto.toFixed(4)}` : undefined },
+    [
+      el('div', { className: ['slide__foto'] }, [img]),
+      el('figcaption', { className: ['slide__scritta'] }, scritta),
+    ]
+  );
+}
+
+/* Nel titolo di un'immagine il Markdown non lavora: i **grassetti** e
+   gli *corsivi* si fanno qui a mano. */
+function conGrassetti(riga) {
+  const nodi = [];
+  for (const pezzo of riga.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/)) {
+    if (!pezzo) continue;
+    if (/^\*\*[^*]+\*\*$/.test(pezzo)) nodi.push(el('strong', {}, [testo(pezzo.slice(2, -2))]));
+    else if (/^\*[^*]+\*$/.test(pezzo)) nodi.push(el('em', {}, [testo(pezzo.slice(1, -1))]));
+    else nodi.push(testo(pezzo));
+  }
+  return nodi;
 }
 
 function gruppo(foto) {

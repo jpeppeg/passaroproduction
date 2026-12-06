@@ -1,0 +1,4 @@
+# Indirizzi cambiati: Cloudflare manda chi arriva dal vecchio al nuovo (301 = spostato per sempre,
+# anche Google capisce che e' la stessa pagina).
+/blog/la-fila-tesina-storia-dell-arte   /blog/la-morte-della-storia-dell-arte/   301
+/blog/la-fila-tesina-storia-dell-arte/  /blog/la-morte-della-storia-dell-arte/   301

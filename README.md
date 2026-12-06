@@ -145,30 +145,37 @@ e si apre `http://localhost:4321/blog/`. Qui si vedono anche gli articoli con
 I quattro articoli già presenti sono esempi scritti da Claude per mostrare come
 viene impaginata la pagina, e restano in bozza: online il blog parte vuoto.
 
-**Le tavole, come nei racconti fotografici**
+**Le slide, un'immagine alla volta**
 
 Se la didascalia comincia con un numero e una sbarra, la foto diventa una
-**tavola**: una fascia nera larga quanto lo schermo, la foto grande al centro,
-e sotto il numero piccolo con la riga in corsivo, come le slide di Miracoli e
-Personaggi.
+**slide**, come in PowerPoint: un riquadro grigio chiaro con la foto e, accanto
+(o sotto, se la foto è molto larga), la sua frase scritta grande. Le slide si
+alternano: foto a sinistra, poi a destra. I due asterischi fanno il grassetto.
 
 ```
-![Le scatole in galleria](./immagini/brillo.jpg "13 | Warhol, 1964. Come quelle del supermercato.")
+![Le scatole](./immagini/brillo.jpg "13 | **Warhol**, 1964. Come quelle del supermercato.")
 ```
 
-Due o tre foto scritte una sotto l'altra, **senza righe vuote in mezzo**,
-finiscono affiancate alla stessa altezza; sul telefono vanno una sotto l'altra.
+Un paragrafo che comincia con `»` diventa una slide di **sola scritta**, per
+fare il punto:
 
-Nella scheda in cima all'articolo ci sono tre righe in più, tutte facoltative:
+```
+» La differenza **non si vede più**.
+```
 
-- `racconto: true` mette la copertina grande su nero, senza scritte, e sotto il
-  titolo, sempre su nero;
-- `chiusura: "Non più una fila. Una mappa."` è la frase finale, da sola su una
-  fascia nera, come l'ultima slide;
-- `nota: "..."` è la riga piccola in fondo: da dove viene il pezzo, di chi sono
-  le foto.
+Meglio una slide e poi il testo, non più immagini di fila. Nella scheda in cima
+all'articolo ci sono altre righe facoltative:
 
-L'esempio completo è `src/blog/2026-12-06-la-fila-tesina-storia-dell-arte.md`.
+- `racconto: true` mette la copertina a tutta larghezza e sotto il titolo, tutto
+  sul bianco;
+- `chiusura: "Non la storia dell'arte. **Le storie dell'arte.**"` è la frase
+  finale, da sola su una slide;
+- `crediti:` l'elenco dei crediti delle foto, uno per riga, col numero della
+  slide (`"05 | Picasso, ... © Succession Picasso."`): esce in fondo alla pagina
+  sotto «Le immagini»;
+- `nota: "..."` è la riga piccola in fondo.
+
+L'esempio completo è `src/blog/2026-12-06-la-morte-della-storia-dell-arte.md`.
 
 **Farsi trovare su Google**
 
@@ -182,8 +189,9 @@ Nella scheda dell'articolo si possono aggiungere:
 Il resto lo fa il sito da solo: l'indirizzo canonico, la scheda invisibile che
 dice a Google che è un articolo e chi l'ha scritto, la mappa del sito
 (`/sitemap.xml`, dove le bozze non finiscono mai) e `robots.txt`. Anche il nome
-del file conta, perché diventa l'indirizzo: `la-fila-tesina-storia-dell-arte`
-dice a Google di cosa parla la pagina.
+del file conta, perché diventa l'indirizzo: `la-morte-della-storia-dell-arte`
+dice a Google di cosa parla la pagina. Se un indirizzo cambia dopo la
+pubblicazione, il vecchio va rimandato al nuovo in `public/_redirects`.
 
 La mappa del sito va consegnata **una volta sola** a Google Search Console
 (`https://search.google.com/search-console`): si aggiunge il dominio, si

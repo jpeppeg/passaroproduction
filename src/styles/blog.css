@@ -452,22 +452,25 @@
 /* =========================================================
    IL RACCONTO
 
-   Gli articoli con «racconto: true» sono impaginati come i racconti
-   fotografici (Miracoli, Personaggi, Il primo bottone): la foto
-   d'apertura grande su nero, senza scritte; il titolo su nero; il testo
-   sul bianco; le tavole numerate che tornano sul nero, a tutta
-   larghezza; la frase finale da sola, su nero.
+   Gli articoli con «racconto: true» si leggono come una presentazione:
+   la foto d'apertura a tutta larghezza, il titolo sotto, e poi il testo
+   interrotto da SLIDE, un'immagine alla volta con la sua frase scritta
+   accanto, come in PowerPoint; ogni tanto una slide di sola scritta che
+   fa il punto.
 
-   Il nero non e' #000 ma lo stesso grigio quasi nero delle slide:
-   accanto al bianco della pagina il nero pieno "buca" lo schermo.
+   Tutto in bianco e nero, niente fasce nere e niente oro (6/12, Peppe:
+   «brutte le immagini con quel contorno nero e la scritta bianca»;
+   «il coso giallo e' brutto, tieni in bianco e nero»).
    ========================================================= */
 
-:root{ --nero:#0f0f0f; --nero-testo:#f2f2f2; --nero-tenue:#8a8a8a; }
-
-/* Le fasce nere escono dalla colonna e prendono tutto lo schermo:
-   100vw comprende anche la barra di scorrimento, e quei pochi pixel in
-   piu' vanno tagliati, altrimenti la pagina scorre di lato. */
-.post--racconto{ max-width:none; padding:0; overflow-x:clip; }
+.post--racconto{
+  --colonna:690px;
+  --slide-fondo:#f2f2f2;
+  --accent:var(--ink);          /* niente oro su questa pagina */
+  max-width:none;
+  padding:0;
+  overflow-x:clip;              /* le slide escono dalla colonna */
+}
 
 .post__misura{
   max-width:var(--wrap-text);
@@ -475,119 +478,155 @@
   padding:0 30px;
 }
 
-.racconto__nero{
-  background:var(--nero);
-  color:var(--nero-testo);
-}
+/* ---------------------------------------------------- l'apertura */
+
+.racconto__nero{ background:none; color:inherit; }   /* nome storico: ora e' bianco */
 
 .racconto__apertura{ margin:0; }
 .racconto__apertura img{
   display:block;
   width:100%; height:auto;
-  max-height:86vh;
-  object-fit:contain;
+  max-height:calc(100vh - var(--header-h));
+  object-fit:cover;
 }
 
 .racconto__testa{
-  max-width:var(--wrap-text);
+  max-width:calc(var(--colonna) + 60px);
   margin:0 auto;
-  padding:clamp(44px, 7vw, 92px) 30px clamp(52px, 8vw, 104px);
+  padding:clamp(40px, 6vw, 76px) 30px 0;
 }
+.racconto__testa .occhiello{ color:var(--ink-soft, #555); }
 
 .racconto__titolo{
   font-family:var(--font-titolo);
   margin:0;
-  font-size:clamp(58px, 11vw, 132px);
+  font-size:clamp(44px, 6.6vw, 88px);
   font-weight:400;
-  line-height:.98;
+  line-height:1.02;
   letter-spacing:-.01em;
-  color:#fff;
+  color:var(--ink);
 }
 
 .racconto__firma{
-  margin:22px 0 0;
+  margin:20px 0 0;
   font-size:14px; font-weight:300; line-height:1.7;
-  color:var(--nero-tenue);
+  color:var(--ink-faint);
 }
 .racconto__firma span{ display:block; }
 
-/* Titolo, sommario e testo stanno sulla stessa colonna: lo stesso
-   bordo sinistro dall'alto in fondo, come in una rivista. 690px sono i
-   66 caratteri del testo a 18px. */
-.post--racconto{ --colonna:690px; }
+/* Titolo, sommario e testo sulla stessa colonna: lo stesso bordo
+   sinistro dall'alto in fondo. 690px sono i 66 caratteri a 18px. */
 .post--racconto .post__corpo{ max-width:var(--colonna); }
-.racconto__testa{ max-width:calc(var(--colonna) + 60px); }
 .post--racconto .post__ritorno,
 .racconto__sommario{ max-width:var(--colonna); margin-left:auto; margin-right:auto; }
-.racconto__sommario{ margin-top:40px; font-size:23px; }
-.post--racconto .post__ritorno{ margin-top:34px; margin-bottom:0; }
+.racconto__sommario{ margin-top:34px; font-size:23px; }
+.post--racconto .post__ritorno{ margin-top:30px; margin-bottom:0; }
 
-/* ---------------------------------------------------- le tavole */
+/* Il grassetto si deve vedere: e' quello che resta a chi legge in
+   fretta. */
+.post--racconto .post__corpo strong{ font-weight:600; color:var(--ink); }
 
-.tavola{
-  /* La foto non supera questa altezza: lo schermo meno l'intestazione
-     fissa del sito e lo spazio per la riga sotto, cosi' foto e riga si
-     vedono insieme senza scorrere. */
-  --alt:max(300px, min(calc(100vh - var(--header-h) - 150px), 920px));
+/* ---------------------------------------------------- le slide
+
+   Un riquadro grigio chiaro largo piu' della colonna, come una slide
+   proiettata: la foto alta al massimo --alt, la frase accanto. Se la
+   foto e' troppo larga per lasciare spazio alla frase (Guernica, la
+   Citta' ideale), la frase va sotto da sola: lo fa flex-wrap. */
+
+.slide{
+  --alt:min(calc(100vh - var(--header-h) - 140px), 620px);
   position:relative;
-  width:100vw;
-  margin:3.2em 0 3.2em calc(50% - 50vw);
-  padding:clamp(30px, 5vw, 70px) clamp(14px, 4vw, 56px);
-  background:var(--nero);
-  color:var(--nero-testo);
-}
-
-/* Una tavola subito dopo l'altra: si toccano, come due slide di fila. */
-.tavola + .tavola{ margin-top:-3.2em; padding-top:0; }
-
-/* Il quadro e' largo quanto la foto alla sua altezza massima, cosi'
-   la riga sotto parte dal bordo sinistro della foto anche quando la
-   foto e' verticale e sta in mezzo alla fascia. */
-.tavola__quadro{
-  width:min(100%, calc(var(--alt) * var(--r, 1.5)));
-  margin:0 auto;
-}
-.tavola__quadro img{ display:block; width:100%; height:auto; }
-
-.tavola__didascalia{
+  left:50%;
+  transform:translateX(-50%);
+  width:min(1240px, calc(100vw - 48px));
+  margin:clamp(40px, 5vw, 64px) 0;
   display:flex;
-  align-items:baseline;
-  gap:16px;
-  margin:16px 0 0;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  background:var(--slide-fondo, #f2f2f2);
+}
+.slide--destra{ flex-direction:row-reverse; }
+
+.slide__foto{
+  flex:0 1 auto;
+  width:min(100%, calc(var(--alt) * var(--r, 1.5)));
+}
+.slide__foto img{ display:block; width:100%; height:auto; }
+
+.slide__scritta{
+  flex:1 1 320px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  padding:clamp(26px, 4vw, 60px);
 }
 
-/* Nelle foto affiancate il quadro puo' essere stretto: il numero va
-   sopra la riga, cosi' la riga ha tutta la larghezza della foto. */
-.tavola--gruppo .tavola__didascalia{ flex-direction:column; gap:6px; }
-.tavola--gruppo .tavola__riga{ font-size:clamp(15px, 1.25vw, 18px); }
-
-/* La riga non deve allargare il quadro oltre la foto. */
-.tavola__quadro figcaption{ width:0; min-width:100%; }
-
-.tavola__numero{
-  flex:none;
+.slide__numero{
   font-size:11px; font-weight:400;
-  letter-spacing:.14em;
-  color:var(--nero-tenue);
+  letter-spacing:.16em;
+  color:var(--ink-faint);
   font-variant-numeric:tabular-nums;
 }
 
+.slide__frase{
+  font-family:var(--font-titolo);
+  font-size:clamp(24px, 2.5vw, 38px);
+  font-weight:400;
+  line-height:1.18;
+  color:var(--ink);
+  text-wrap:balance;
+}
+.slide__frase strong{ font-weight:700; }
+
+/* La slide di sola scritta: per fare il punto. Niente foto, la frase
+   grande in mezzo. */
+.slide--testo{
+  min-height:clamp(220px, 28vw, 400px);
+  padding:clamp(40px, 6vw, 90px) clamp(26px, 6vw, 90px);
+  text-align:center;
+}
+.slide--testo .slide__frase{
+  margin:0;
+  max-width:24ch;
+  font-size:clamp(30px, 3.8vw, 56px);
+  line-height:1.15;
+}
+
+/* La frase finale e' una slide di sola scritta anche lei. Sta fuori
+   dalla colonna, quindi si centra da sola. */
+.racconto__chiusura{
+  left:auto; transform:none;
+  margin:clamp(56px, 7vw, 96px) auto 0;
+}
+.racconto__frase{ display:inline-block; }   /* ogni frase resta intera */
+
+/* ---------------------------------------------------- tavole e gruppi
+
+   Le foto affiancate (e le vecchie tavole) restano sul bianco. */
+
+.tavola{
+  --alt:max(300px, min(calc(100vh - var(--header-h) - 150px), 920px));
+  margin:3em 0;
+}
+.tavola__quadro{ width:min(100%, calc(var(--alt) * var(--r, 1.5))); margin:0 auto; }
+.tavola__quadro img{ display:block; width:100%; height:auto; }
+.tavola__quadro figcaption{ width:0; min-width:100%; }
+.tavola__didascalia{ display:flex; align-items:baseline; gap:14px; margin:12px 0 0; }
+.tavola--gruppo .tavola__didascalia{ flex-direction:column; gap:4px; }
+.tavola__numero{
+  flex:none;
+  font-size:11px; letter-spacing:.14em;
+  color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;
+}
 .tavola__riga{
   font-family:var(--font-titolo);
   font-style:italic;
-  font-size:clamp(16px, 1.5vw, 20px);
-  font-weight:400;
+  font-size:clamp(15px, 1.3vw, 18px);
   line-height:1.4;
-  color:var(--nero-testo);
+  color:var(--ink);
 }
-
-/* ---------------------------------------------------- foto affiancate
-
-   Ogni foto prende una larghezza proporzionale al suo rapporto
-   (--r): e' il modo di tenerle tutte alla stessa altezza anche quando
-   una e' verticale e l'altra larghissima. --somma frena la fila quando
-   le foto sono tutte strette, altrimenti diventerebbero altissime. */
-
 .gruppo__fila{
   --spazio:clamp(12px, 2vw, 28px);
   display:flex;
@@ -596,35 +635,11 @@
   max-width:min(1500px, calc(var(--alt, 80vh) * var(--somma, 99) + var(--spazio) * (var(--quante, 2) - 1)));
   margin:0 auto;
 }
-.gruppo__fila > .tavola__quadro{
-  flex:var(--r, 1) 1 0;
-  width:auto;
-  min-width:0;
-  margin:0;
-}
+.gruppo__fila > .tavola__quadro{ flex:var(--r, 1) 1 0; width:auto; min-width:0; margin:0; }
 .gruppo,
 .tavola--gruppo{ --alt:max(260px, min(calc(100vh - var(--header-h) - 190px), 760px)); }
 
-/* ---------------------------------------------------- la chiusura */
-
-.racconto__chiusura{
-  margin-top:90px;
-  padding:clamp(100px, 16vw, 210px) 30px;
-  background:var(--nero);
-  text-align:center;
-}
-.racconto__chiusura p{
-  margin:0 auto;
-  max-width:22ch;
-  font-family:var(--font-titolo);
-  font-size:clamp(30px, 4.6vw, 56px);
-  font-weight:400;
-  line-height:1.2;
-  color:#fff;
-}
-/* Ogni frase resta intera: se non ci stanno tutte su una riga, si va a
-   capo sul punto ("Non più una fila." / "Una mappa."), mai in mezzo. */
-.racconto__frase{ display:inline-block; }
+/* ---------------------------------------------------- la nota */
 
 .post__nota{
   max-width:66ch;
@@ -635,27 +650,59 @@
   color:var(--ink-faint);
 }
 .post__nota p{ margin:0 0 .7em; }
+.post--racconto .post__nota{ max-width:var(--colonna); }
 .post--racconto + .post__vicini{ margin-top:40px; }
+
+/* ---------------------------------------------------- telefono */
 
 @media (max-width:760px){
   .post__misura{ padding:0 18px; }
-  .racconto__testa{ padding-left:18px; padding-right:18px; }
-  .racconto__sommario{ margin-top:30px; font-size:19px; }
-  .racconto__testa{ max-width:none; }
-  .tavola{ margin:2.4em 0 2.4em calc(50% - 50vw); padding:26px 12px 30px; }
-  .tavola + .tavola{ margin-top:-2.4em; }
-  .tavola__didascalia{ gap:12px; margin-top:12px; }
+  .racconto__testa{ padding:34px 18px 0; max-width:none; }
+  .racconto__sommario{ margin-top:26px; font-size:19px; }
 
-  /* Sul telefono le foto affiancate diventerebbero francobolli: si
-     mettono una sotto l'altra, ognuna con la sua riga. */
-  .gruppo__fila{ flex-direction:column; max-width:none; gap:26px; }
-  .gruppo__fila > .tavola__quadro{
-    flex:none;
-    width:min(100%, calc(var(--alt) * var(--r, 1.5)));
-    margin:0 auto;
+  /* La slide prende tutto lo schermo: foto intera sopra, frase sotto. */
+  .slide,
+  .slide--destra{
+    width:100vw;
+    flex-direction:column;
+    align-items:stretch;
+    margin:36px 0;
   }
-  .racconto__chiusura{ margin-top:60px; }
+  /* Le foto verticali non superano due terzi dello schermo, cosi'
+     foto e frase si vedono insieme; ai lati resta il grigio della slide. */
+  .slide__foto{ width:100%; display:flex; justify-content:center; }
+  .slide__foto img{ width:auto; max-width:100%; max-height:66vh; }
+  .slide__scritta{ flex:none; padding:20px 18px 24px; gap:10px; }
+  .slide__frase{ font-size:23px; }
+  .slide--testo{ min-height:0; padding:52px 22px; }
+  .slide--testo .slide__frase{ font-size:31px; }
+  .racconto__chiusura{ margin-top:56px; }
+
+  .gruppo__fila{ flex-direction:column; max-width:none; gap:26px; }
+  .gruppo__fila > .tavola__quadro{ flex:none; width:min(100%, calc(var(--alt) * var(--r, 1.5))); margin:0 auto; }
 }
 
-/* La nota sta sulla stessa colonna del testo. */
-.post--racconto .post__nota{ max-width:var(--colonna); }
+/* ---- I crediti delle foto, in fondo all'articolo ----
+   Piccoli e grigi come la nota: chi li cerca li trova, chi legge non ci
+   inciampa. Il numero a sinistra e' lo stesso della tavola. */
+.crediti__titolo{
+  margin:0 0 14px;
+  font-family:inherit;
+  font-size:11px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-faint);
+}
+.crediti{ list-style:none; margin:0 0 1.6em; padding:0; }
+.crediti li{
+  display:grid;
+  grid-template-columns:3em 1fr;
+  gap:0 .5em;
+  margin:0 0 .5em;
+}
+.crediti__numero{
+  font-size:10.5px; letter-spacing:.14em;
+  font-variant-numeric:tabular-nums;
+  padding-top:.2em;
+  white-space:nowrap;
+}
+.crediti__testo{ grid-column:2; }
