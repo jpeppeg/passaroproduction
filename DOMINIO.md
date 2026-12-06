@@ -133,24 +133,24 @@ Controllati il 6 dicembre 2026, **sono tutti liberi**:
 Al momento di pagare controlla il totale: al prezzo scritto si aggiunge
 l'IVA, quindi conta sui 6 € il primo anno e sui 6 anche dopo.
 
-### 2. Portare i server dei nomi su Cloudflare (gratis)
+### 2. Portare i server dei nomi su Cloudflare (gratis) — FATTO 6 dicembre 2026
 
 Il dominio resta comprato da Dynadot; a dire dove sta il sito pensa
-Cloudflare. E' il passaggio dove di solito ci si incarta, percio' e' scritto
-per intero: sono cinque minuti e non si paga niente.
+Cloudflare.
 
-6. `dash.cloudflare.com` → **Add a domain** → scrivi `passaro.it` → piano
-   **Free**
-7. Cloudflare ti da' **due indirizzi** tipo `gina.ns.cloudflare.com` e
-   `rick.ns.cloudflare.com`. Copiali.
-8. Su Dynadot: **My Domains** → `passaro.it` → **Nameservers** → scegli
-   *Custom Nameservers* (o "Name Servers") → cancella quelli di Dynadot,
-   incolla i due di Cloudflare → salva.
-9. Torna su Cloudflare e premi **Check nameservers**.
+Su Dynadot si fa da: dominio → scheda **Settings** → riga **DNS Settings** →
+nella tendina si passa da *Dynadot Parking* a **Name Servers** → si scrivono i
+due indirizzi → **Save Name Server**. Messi questi:
 
-Da qui ci vuole da venti minuti a qualche ora: e' il giro del mondo che fa
-l'informazione, non un errore. Cloudflare ti manda una mail quando e'
-pronto.
+- `mario.ns.cloudflare.com`
+- `simone.ns.cloudflare.com`
+
+DNSSEC deve restare spento (su Dynadot risulta «Not Set»): acceso, il
+cambio di name server romperebbe il sito.
+
+Poi, su Cloudflare, **Check nameservers**. Da li' ci vuole da venti minuti a
+qualche ora: e' il giro del mondo che fa l'informazione, non un errore.
+Cloudflare manda una mail quando e' pronto.
 
 ### 3. Attaccarlo al sito
 
