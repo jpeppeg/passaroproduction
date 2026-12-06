@@ -1,5 +1,27 @@
 # Comprare il dominio e attaccarlo al sito
 
+## ONLINE dal 6 dicembre 2026, 20:11
+
+`https://passaroproduction.it` serve il sito. Certificato valido fino al
+6 marzo 2027, `http` reindirizza a `https`, tutte le pagine rispondono.
+
+**Quanto ci vuole davvero**, misurato:
+
+- Dynadot -> archivio del registro `.it`: **un minuto** (salvato 19:02,
+  archivio aggiornato 19:03:54).
+- Archivio -> rubrica DNS pubblica: **66 minuti** (20:09). E' il pezzo lento:
+  il `.it` rigenera la rubrica a scaglioni, non in tempo reale, e per un'ora
+  tutti i server del mondo rispondono ancora col vecchio.
+- Rubrica -> sito in piedi: **due minuti**.
+
+Durante l'attesa non c'e' niente da riprovare. I due comandi per capire a che
+punto si e', invece di fissare la pagina di Cloudflare:
+
+    whois passaroproduction.it | sed -n '/Nameservers/,/^$/p'   # l'archivio
+    dig +norecurse NS passaroproduction.it @194.0.16.215        # la rubrica
+
+Il primo si aggiorna subito, il secondo e' quello che conta.
+
 Riscritto il 6 dicembre 2026, dopo la domanda giusta: «si trova a un euro
 l'anno?».
 
