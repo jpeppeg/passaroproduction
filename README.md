@@ -29,7 +29,7 @@ npm run build && npm run preview
 
 Doppio clic su **«Pubblica su GitHub.command»**, nella cartella del sito.
 
-Chiede nome utente e password: il nome utente è `peppeleccatopa`, e al posto
+Chiede nome utente e password: il nome utente è `jpeppeg`, e al posto
 della password va il **token** (GitHub non accetta più le password per questa
 operazione dall'agosto 2021). Mentre si incolla il token non compare niente a
 schermo, nemmeno i pallini: è normale.
