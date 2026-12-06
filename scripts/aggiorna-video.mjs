@@ -211,10 +211,41 @@ async function principale() {
 
   if (!video.length) throw new Error('nessun video con anteprima: non riscrivo il file');
 
+  /* Il feed pubblico di YouTube restituisce solo gli ULTIMI QUINDICI
+     video. Finche' il canale ne aveva quindici andava bene; al
+     sedicesimo caricamento il piu' vecchio sparisce dal feed, e se qui
+     si riscrivesse l'elenco da zero sparirebbe anche dal sito, senza
+     che nessuno se ne accorga. E' successo il 6 dicembre 2026
+     pubblicando "Fragile": era uscito "il Flaneur | Cortometraggio
+     pt.02".
+
+     Quindi il feed non sostituisce l'elenco: lo aggiorna. I video che
+     il feed non nomina piu' restano come sono, in fondo e in ordine di
+     data.
+
+     Conseguenza da sapere: un video tolto da YouTube non sparisce piu'
+     da solo. Per levarlo si mette il suo ID in ESCLUSI dentro
+     ritocchi.js, che e' il posto fatto apposta. */
+  let precedenti = [];
+  try {
+    const giaScritto = JSON.parse(await readFile(USCITA, 'utf8'));
+    precedenti = Array.isArray(giaScritto?.video) ? giaScritto.video : [];
+  } catch {}
+
+  const nelFeed = new Set(video.map((v) => v.id));
+  const superstiti = precedenti.filter((v) => v && v.id && !nelFeed.has(v.id));
+  if (superstiti.length) {
+    console.log(`\ntenuti ${superstiti.length} video usciti dal feed (il feed ne da' solo 15):`);
+    for (const v of superstiti) console.log(`  ${v.id}  ${v.titoloYouTube}`);
+  }
+
+  const tutti = [...video, ...superstiti]
+    .sort((a, b) => String(b.pubblicato || '').localeCompare(String(a.pubblicato || '')));
+
   const nuovo = {
     canale: CANALE,
     aggiornato: new Date().toISOString(),
-    video,
+    video: tutti,
     extra,
   };
 
@@ -230,7 +261,7 @@ async function principale() {
   }
 
   await writeFile(USCITA, JSON.stringify(nuovo, null, 2) + '\n');
-  console.log(`\nscritto src/data/video.json con ${video.length} video`);
+  console.log(`\nscritto src/data/video.json con ${tutti.length} video`);
 }
 
 principale().catch((e) => {

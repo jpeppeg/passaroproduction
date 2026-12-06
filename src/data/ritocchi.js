@@ -46,6 +46,11 @@ export const ESCLUSI = [
    Quello che metti qui vince sulla data e resta in cima anche dopo che
    l'automa ha aggiunto video nuovi. Il resto scorre sotto come prima. */
 export const PRIMI = [
+  /* «Fragile», pubblicato il 6 dicembre 2026. Sta qui e non si muove:
+     e' il video che deve accogliere chi apre il sito. Non basta che sia
+     il piu' recente - questo elenco vince sulla data, quindi senza
+     scriverlo qui resterebbe sotto al trailer. */
+  'U_urEG73F5Q',   // Fragile
   'ie6f6dhUPNA',   // TRAILER | BIENNALE
   'CpierGEeDjU',   // La Maschera di un Artista di strada
   'VDKpKipOzGE',   // Dopo di LUI
