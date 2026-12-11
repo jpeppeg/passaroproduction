@@ -62,3 +62,15 @@ const { attiva = 'lavori', ricerca = true } = Astro.props;
     </ul>
   </nav>
 </div>
+
+<script is:inline>
+  /* VERSIONE PERSONALE DI PEPPE. Solo nel browser segnato da /camera-oscura/?chiave=…
+     la voce «Studio» diventa «Camera oscura» e la sezione Studio della home sparisce.
+     Per tutti gli altri il sito resta identico. */
+  try {
+    if (localStorage.getItem('passaro-mio') === '1') {
+      document.documentElement.classList.add('mio');
+      document.querySelectorAll('a[href="/#studio"]').forEach((a) => { a.textContent = 'Camera oscura'; a.href = '/camera-oscura/'; });
+    }
+  } catch (e) {}
+</script>

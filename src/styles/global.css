@@ -1076,3 +1076,6 @@ body.menu-open .site-header__nav{ display:none; }
   .card .card__play{ opacity:.92; }
   .card .card__thumb::after{ opacity:.55; }
 }
+
+/* Versione personale di Peppe (vedi SiteHeader): la sezione Studio non c'e'. */
+html.mio #studio{ display:none; }

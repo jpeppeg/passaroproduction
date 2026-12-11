@@ -1,0 +1,133 @@
+---
+/* =========================================================
+   CAMERA OSCURA — pagina privata di Peppe
+
+   Non e' nel menu di nessuno, non e' nella mappa del sito e Google
+   non la indicizza. Il browser di Peppe e' segnato una volta sola
+   aprendo /camera-oscura/?chiave=<CHIAVE>: da li' in poi, solo nel
+   suo browser, la voce «Studio» del menu diventa «Camera oscura».
+   Chi arriva qui senza il segno torna alla home.
+
+   Il tasto «Collega» apre l'app «Camera oscura» sul suo Mac
+   (indirizzo cameraoscura://apri): l'app accende il visore e apre
+   Sony Remote. Quando lui torna sulla pagina, dopo aver collegato
+   il Wi-Fi della FX3, la pagina passa al visore (localhost:8765).
+   ========================================================= */
+const CHIAVE = '1ac5e29a01';
+---
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow, noarchive" />
+<title>Camera oscura — Passaro Production</title>
+<link rel="icon" href="/assets/logo.jpg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+<script is:inline define:vars={{ CHIAVE }}>
+  /* chi non ha il segno torna alla home, prima ancora di vedere la pagina */
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('chiave') === CHIAVE) { localStorage.setItem('passaro-mio', '1'); history.replaceState(null, '', location.pathname); }
+    if (localStorage.getItem('passaro-mio') !== '1') location.replace('/');
+    else document.documentElement.classList.add('mio');
+  } catch (e) { location.replace('/'); }
+</script>
+<style is:inline>
+  :root { --ink: #000; --paper: #fff; --line: #e2e2e2; --soft: #555; --faint: #999; --oro: #c9a16e; --ease: cubic-bezier(.22,.61,.36,1); }
+  * { box-sizing: border-box; }
+  html { visibility: hidden; }
+  html.mio { visibility: visible; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink);
+    font-family: "Jost", "Futura PT", Futura, "Century Gothic", Helvetica, Arial, sans-serif; font-weight: 300; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 24px; overflow: hidden; }
+  .logo { width: min(50vh, 540px, 80vw); height: auto; display: block; animation: entra 1.6s var(--ease) both; }
+  @keyframes entra { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+  .nome { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; letter-spacing: .5em; margin-right: -.5em; text-transform: uppercase; color: var(--soft);
+    animation: entra 1.6s .25s var(--ease) both; }
+  .azione { margin-top: 46px; display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: 150px; animation: entra 1.6s .45s var(--ease) both; }
+  .btn { appearance: none; background: none; border: 1px solid var(--ink); color: var(--ink); font: inherit; cursor: pointer;
+    padding: 17px 64px; font-size: 13px; font-weight: 400; text-transform: uppercase; letter-spacing: .32em; margin-right: -.32em;
+    transition: background .35s var(--ease), color .35s var(--ease); }
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .nota { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); text-align: center; line-height: 2; }
+  .passi { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 13px; letter-spacing: .12em; color: var(--soft); }
+  .passi li { display: flex; align-items: center; gap: 16px; opacity: 0; animation: entra .9s var(--ease) both; }
+  .passi li:nth-child(2) { animation-delay: .35s; }
+  .passi li:nth-child(3) { animation-delay: .7s; }
+  .passi b { font-weight: 400; color: var(--ink); width: 18px; text-align: right; font-size: 11px; }
+  .filo { width: 220px; height: 1px; background: var(--line); position: relative; overflow: hidden; }
+  .filo::after { content: ''; position: absolute; inset: 0; width: 40%; background: var(--oro); animation: scorre 1.8s ease-in-out infinite; }
+  @keyframes scorre { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+  .vai { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+  .torna { position: fixed; left: 28px; bottom: 24px; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); text-decoration: none; }
+  .torna:hover { color: var(--ink); }
+  .data { position: fixed; right: 28px; bottom: 24px; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--faint); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <img class="logo" src="/assets/logo-nero.png" alt="Passaro Production" />
+  <div class="nome">Camera oscura</div>
+
+  <div class="azione" id="primo">
+    <button class="btn" id="collega" type="button">Collega</button>
+    <div class="nota">Accende il visore e apre Sony Remote sul Mac</div>
+  </div>
+
+  <div class="azione" id="secondo" hidden>
+    <div class="filo"></div>
+    <ol class="passi">
+      <li><b>1</b>Collega il Mac al Wi-Fi della FX3</li>
+      <li><b>2</b>In Sony Remote clicca la tua FX3</li>
+      <li><b>3</b>Torna qui: si apre il visore</li>
+    </ol>
+    <a class="vai" href="http://localhost:8765/">Apri subito il visore</a>
+  </div>
+
+  <div class="azione" id="manca" hidden>
+    <div class="nota">L'app «Camera oscura» non ha risposto.<br />Funziona solo sul tuo Mac.</div>
+    <button class="btn" id="riprova" type="button">Riprova</button>
+  </div>
+
+  <a class="torna" href="/">← Passaro Production</a>
+  <div class="data" id="data"></div>
+
+<script is:inline>
+  const $ = (id) => document.getElementById(id);
+  $('data').textContent = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  const VISORE = 'http://localhost:8765/';
+  /* Il tasto apre l'app; l'app accende il visore e porta davanti Sony Remote, quindi questa pagina
+     perde il primo piano. Quando Peppe torna qui (dopo il Wi-Fi della FX3), si passa al visore.
+     Un'assenza breve (la finestrella «Aprire Camera oscura?» del browser) non conta: serve che la
+     pagina sia rimasta dietro almeno 4 secondi, e che dal clic ne siano passati almeno 5. */
+  let clic = 0, via = 0, fuori = false, attesa = null;
+
+  function collega() {
+    clic = Date.now(); fuori = false; via = 0;
+    $('primo').hidden = true; $('manca').hidden = true; $('secondo').hidden = false;
+    location.href = 'cameraoscura://apri';
+    clearTimeout(attesa);
+    attesa = setTimeout(() => { if (!fuori && !via) { $('secondo').hidden = true; $('manca').hidden = false; } }, 20000);
+  }
+  function dietro() { if (!$('secondo').hidden && !via) via = Date.now(); }
+  function davanti() {
+    if ($('secondo').hidden || !via) return;
+    const assente = Date.now() - via; via = 0;
+    if (assente >= 4000 && Date.now() - clic >= 5000) {
+      fuori = true;
+      document.querySelector('.passi').innerHTML = '<li><b></b>Apro il visore…</li>';
+      setTimeout(() => { location.href = VISORE; }, 900);
+    } else { fuori = true; }
+  }
+  window.addEventListener('blur', dietro);
+  document.addEventListener('visibilitychange', () => (document.hidden ? dietro() : davanti()));
+  window.addEventListener('focus', davanti);
+
+  $('collega').onclick = collega;
+  $('riprova').onclick = collega;
+</script>
+</body>
+</html>
