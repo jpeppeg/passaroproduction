@@ -1,0 +1,14 @@
+Roba tolta dal sito ma non buttata.
+
+studio-terza.jpg
+  La scheda dello Studio col codice a barre e la donna col carrello,
+  tolta l'11 dicembre 2026. Per rimetterla: riporta il file in
+  public/assets/ e rimetti 'studio-terza' in fondo all'elenco COPERTINE,
+  in cima a src/pages/index.astro.
+
+  L'originale modificabile, senza cali di qualita', e' la pagina
+  "PASSARO - 14" del documento Canva DAHSA2b5t_0:
+  https://www.canva.com/design/DAHSA2b5t_0/edit
+
+Una copia di tutto questo sta anche su Drive, in
+SITO E BLOG / Sito - versione commerciale (11-12).
