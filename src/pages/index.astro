@@ -3,8 +3,6 @@ import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import TemaProva from '../components/TemaProva.astro';
-import RotatingPanel from '../components/RotatingPanel.astro';
-import fs from 'node:fs';
 import { FILMS, SOCIAL, ratioOf, thumbUrl } from '../data/sito.js';
 
 /* L'elenco dei video vive in src/data/sito.js, condiviso con le altre pagine.
@@ -19,32 +17,6 @@ const hero = FILMS[0];
    comunque i primi dieci in ordine di lista. */
 const TOP_MAX = 10;
 
-/* Le schede dello Studio sono le immagini che si posano in public/assets/,
-   senza testo sovrapposto: le scritte stanno gia' dentro le grafiche.
-
-   Non passano da astro:assets perche' il nome non e' noto quando si scrive
-   il codice: sono file che si posano nella cartella. Ciascuna entra SOLO se
-   esiste davvero, altrimenti pubblicare prima di aver posato l'immagine
-   metterebbe in home una scheda nera con un'immagine che non risponde. */
-/* 'studio-terza' - codice a barre, donna col carrello, «clicca il tasto
-   SCRIVICI» - e' uscita l'11 dicembre 2026: era la piu' da vetrina di
-   tutte, e rimandava a un tasto che adesso si chiama diversamente. Il
-   file sta in materiale-fuori-uso/, e l'originale modificabile e' la
-   pagina «PASSARO - 14» del documento Canva DAHSA2b5t_0. */
-const COPERTINE = ['studio-apertura', 'studio-seconda', 'studio-cucite', 'studio-chat'];
-const ESTENSIONI = ['jpg', 'jpeg', 'png', 'webp'];
-
-const cercaFile = (base) =>
-  ESTENSIONI
-    .map((e) => `${base}.${e}`)
-    .find((n) => fs.existsSync(new URL(`../../public/assets/${n}`, import.meta.url))) ?? null;
-
-/* L'ordine e' quello dell'elenco qui sopra. Per aggiungerne una basta posare
-   il file e scriverne il nome al posto giusto. */
-const SCHEDE_STUDIO = COPERTINE
-  .map(cercaFile)
-  .filter(Boolean)
-  .map((n) => ({ title: '', subtitle: '', image: `/assets/${n}` }));
 ---
 
 <!doctype html>
@@ -186,16 +158,6 @@ const SCHEDE_STUDIO = COPERTINE
       ))}
     </div>
     <p class="grid__empty" id="gridEmpty" hidden>Nessun lavoro trovato.</p>
-  </section>
-
-  <!-- ============ STUDIO ============ -->
-  <section class="editorial" id="studio" aria-labelledby="studioHead">
-    <div class="section-head">
-      <h2 class="section-head__title" id="studioHead">Studio</h2>
-    </div>
-    <div class="studio__pannello">
-      <RotatingPanel faces={SCHEDE_STUDIO} label="Studio: schede da sfogliare" />
-    </div>
   </section>
 
   <!-- ============ CONTATTI ============ -->

@@ -30,7 +30,7 @@ const CHIAVE = '1ac5e29a01';
   /* chi non ha il segno torna alla home, prima ancora di vedere la pagina */
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('chiave') === CHIAVE) { localStorage.setItem('passaro-mio', '1'); history.replaceState(null, '', location.pathname); }
+    if (q.get('chiave') === CHIAVE) { localStorage.setItem('passaro-mio', '1'); localStorage.setItem('passaro-dove', location.pathname); history.replaceState(null, '', location.pathname); }
     if (localStorage.getItem('passaro-mio') !== '1') location.replace('/');
     else document.documentElement.classList.add('mio');
   } catch (e) { location.replace('/'); }

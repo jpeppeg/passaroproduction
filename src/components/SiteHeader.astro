@@ -4,6 +4,24 @@ import { SOCIAL, NAV } from '../data/sito.js';
 /* `attiva` indica quale voce di menu evidenziare, e `ricerca` se mostrare
    la lente: la ricerca filtra l'archivio video, quindi ha senso solo in home. */
 const { attiva = 'lavori', ricerca = true } = Astro.props;
+
+/* VERSIONE PERSONALE DI PEPPE — questa spiegazione sta qui, fra i trattini,
+   perche' il frontmatter di Astro non finisce nella pagina pubblicata.
+
+   In fondo al file c'e' uno script di poche righe: se nel browser c'e' il
+   segno «passaro-mio», aggiunge ai due menu una voce in piu' che porta alla
+   sua pagina privata. Il segno lo mette la pagina stessa quando lui la apre
+   con la chiave.
+
+   Ne' l'indirizzo ne' il nome di quella voce sono scritti in chiaro nello
+   script: li deposita la pagina nel suo browser, e se mancano si ricompongono
+   da due stringhe in base64. Non e' una serratura — chiunque sa leggere il
+   base64 — ma evita che il nome salti all'occhio a chi guarda il codice di
+   una pagina qualsiasi del sito. La serratura e' la chiave, e il fatto che
+   quella pagina si nasconda e rimandi alla home a chi non ha il segno.
+
+   Prima dell'11 dicembre 2026 la voce prendeva il posto di «Studio». Lo
+   Studio e' stato tolto dal sito, quindi adesso la voce si aggiunge in fondo. */
 ---
 
 <a class="skip-link" href="#main">Vai al contenuto</a>
@@ -64,13 +82,23 @@ const { attiva = 'lavori', ricerca = true } = Astro.props;
 </div>
 
 <script is:inline>
-  /* VERSIONE PERSONALE DI PEPPE. Solo nel browser segnato da /camera-oscura/?chiave=…
-     la voce «Studio» diventa «Camera oscura» e la sezione Studio della home sparisce.
-     Per tutti gli altri il sito resta identico. */
+  /* Vedi la nota in cima a questo file. */
   try {
     if (localStorage.getItem('passaro-mio') === '1') {
       document.documentElement.classList.add('mio');
-      document.querySelectorAll('a[href="/#studio"]').forEach((a) => { a.textContent = 'Camera oscura'; a.href = '/camera-oscura/'; });
+      const dove = localStorage.getItem('passaro-dove') || atob('L2NhbWVyYS1vc2N1cmEv');
+      const nome = localStorage.getItem('passaro-nome') || atob('Q2FtZXJhIG9zY3VyYQ==');
+      const voce = (ul) => {
+        if (!ul || ul.querySelector('a[href="' + dove + '"]')) return;
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = dove;
+        a.textContent = nome;
+        li.appendChild(a);
+        ul.appendChild(li);
+      };
+      voce(document.querySelector('#mainNav ul'));
+      voce(document.querySelector('.menu-overlay__list'));
     }
   } catch (e) {}
 </script>
